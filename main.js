@@ -66,6 +66,15 @@ const I18N = {
     btnBatchHeaderTitle: 'خروجی دسته‌جمعی کل پوشه',
     folderModalTitle: 'خروجی دسته‌جمعی پوشه با نورا',
     folderModalDesc: 'همه یادداشت‌های Markdown پوشه انتخاب‌شده در یک فایل HTML واحد و یکپارچه قرار می‌گیرند.',
+    sectionNoteOrder: '📑 ترتیب و انتخاب یادداشت‌ها',
+    noteOrderHint: 'ترتیب فصل‌ها را با دکمه‌های بالا/پایین یا مرتب‌سازی سریع تنظیم کنید.',
+    sortAlphaAsc: 'آ → ی',
+    sortAlphaDesc: 'ی → آ',
+    sortMtimeDesc: 'جدیدترین',
+    sortMtimeAsc: 'قدیمی‌ترین',
+    toggleSelectAll: 'انتخاب همه',
+    btnMoveUp: 'انتقال به بالا',
+    btnMoveDown: 'انتقال به پایین',
     fieldSelectFolder: 'انتخاب پوشه از Vault',
     vaultRootLabel: 'ریشه Vault (/)',
     toggleSubfolders: 'شامل زیرپوشه‌ها هم باشد',
@@ -160,6 +169,7 @@ const I18N = {
     ],
     readingModes: [
       ['paginated', 'فصل‌به‌فصل (صفحه‌بندی)'],
+      ['book', 'کتابخوان (صفحه‌به‌صفحه با سوایپ)'],
       ['scroll', 'تمام اسکرول (پیوسته)']
     ],
     readerLangs: [
@@ -230,14 +240,14 @@ const I18N = {
     guideDownloadedNotice: 'راهنمای فارسی نورا در پوشه «Nora Guides» ذخیره شد.',
     guideDownloadFailedNotice: 'دانلود خودکار راهنما انجام نشد. می‌توانید از بخش راهنما در تنظیمات دوباره آن را دریافت کنید.',
     changelogTitle: 'تغییرات نورا', changelogButton: 'تغییرات',
-    changelogUpdated: 'نورا به‌روزرسانی شد؛ تغییرات این نسخه را مرور کنید.', changelogVersion: 'نسخه 1.2.0',
+    changelogUpdated: 'نورا به‌روزرسانی شد؛ تغییرات این نسخه را مرور کنید.', changelogVersion: 'نسخه 1.3.0',
     changelogItems: [
-      'پشتیبانی کامل از کالوت‌های ابسیدین (Callouts) شامل انواع رنگی و حالت‌های باز (+) و بسته (-).',
-      'اصلاح جهت خودکار متن (Auto Direction) به‌صورت پاراگراف‌به‌پاراگراف برای متون ترکیبی فارسی و انگلیسی.',
-      'نمایش متمایز نام فایل‌ها در خروجی یکپارچه پوشه به‌صورت بنر وسط‌چین بدون برهم زدن سلسله‌مراتب H1 و گروه‌بندی فهرست مطالب.',
-      'رفع باگ نمایش و هایلایت صفحه فعلی در فهرست مطالب (حالت صفحه‌بندی).',
-      'یکسان‌سازی فونت پیش‌فرض روی Vazirmatn (همراه با بارگذاری از Google Fonts) و افزودن امکان انتخاب فونت در تنظیمات و پنجره خروجی.',
-      'رفع محدودیت ذخیره هایلایت‌ها در localStorage برای یادداشت‌های دارای تصاویر Base64 و جلوگیری از تداخل پیوست‌های همنام در خروجی پوشه.'
+      'امکان تعیین ترتیب دلخواه یادداشت‌ها (مرتب‌سازی الفبایی، تاریخ ویرایش، جابه‌جایی دستی ↑/↓ و انتخاب/حذف تکی) در خروجی پوشه.',
+      'افزودن فرم کامل مشخصات جلد و اثر (عنوان، نویسنده، زیرعنوان، موضوع، سال، نوع اثر و توضیحات) به پنجره خروجی پوشه.',
+      'افزودن حالت مطالعه «کتابخوان» (صفحه‌به‌صفحه بدون اسکرول عمودی) با پشتیبانی از کشیدن انگشت (سوایپ چپ و راست) در گوشی و کلیدهای جهت‌دار.',
+      'فعال شدن تیک زدن چک‌باکس‌ها (Task Lists) در خروجی HTML همراه با ذخیره خودکار وضعیت در مرورگر.',
+      'اصلاح اندازه هدینگ‌های H5 و H6 در خروجی HTML هماهنگ با ابسیدین.',
+      'بهبود چیدمان فلکس و واکنش‌گرای دکمه‌ها در گوشی برای پنجره خروجی و نوار ابزار خوانشگر.'
     ],
 
     // Exported Reader UI
@@ -333,6 +343,7 @@ const I18N = {
       wWide: 'تمام عرض',
       setReadingMode: 'حالت مطالعه',
       rmPaginated: 'فصل‌به‌فصل',
+      rmBook: 'کتابخوان',
       rmScroll: 'تمام اسکرول',
       setFontFamily: 'قلم متن',
       setPalette: 'پالت رنگی',
@@ -368,6 +379,15 @@ const I18N = {
     btnBatchHeaderTitle: 'Batch export entire folder',
     folderModalTitle: 'Nora Batch Folder Exporter',
     folderModalDesc: 'Combine all Markdown notes in the selected folder into one Nora HTML Reader file.',
+    sectionNoteOrder: '📑 Note Order & Selection',
+    noteOrderHint: 'Sort notes automatically, reorder manually with ↑/↓, or uncheck notes to exclude.',
+    sortAlphaAsc: 'A → Z',
+    sortAlphaDesc: 'Z → A',
+    sortMtimeDesc: 'Newest',
+    sortMtimeAsc: 'Oldest',
+    toggleSelectAll: 'Select all',
+    btnMoveUp: 'Move up',
+    btnMoveDown: 'Move down',
     fieldSelectFolder: 'Select Vault Folder',
     vaultRootLabel: 'Vault Root (/)',
     toggleSubfolders: 'Include subfolders',
@@ -462,6 +482,7 @@ const I18N = {
     ],
     readingModes: [
       ['paginated', 'Paginated (By Section)'],
+      ['book', 'Book Reader (Page by Page / Swipe)'],
       ['scroll', 'Full Scroll (Continuous)']
     ],
     readerLangs: [
@@ -532,14 +553,14 @@ const I18N = {
     guideDownloadedNotice: 'The Nora user guide was saved in the “Nora Guides” folder.',
     guideDownloadFailedNotice: 'The guide could not be downloaded automatically. You can try again from Settings.',
     changelogTitle: 'Nora Changelog', changelogButton: 'Changelog',
-    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.2.0',
+    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.0',
     changelogItems: [
-      'Added full Obsidian Callout support including color variants and collapsible open (+) / closed (-) states.',
-      'Fixed Auto text direction to work per-paragraph for mixed Persian/English documents.',
-      'Replaced H1 file titles in merged folder exports with centered chapter banners and grouped parent/child Table of Contents.',
-      'Fixed active page highlighting in the Table of Contents in paginated mode.',
-      'Unified default reader font to Vazirmatn (with Google Fonts CDN support) and added font selection to Settings and Export modals.',
-      'Fixed localStorage quota issues when saving highlights on notes with Base64 images, and prevented duplicate attachment filename collisions in merged folder exports.'
+      'Added custom note ordering (A–Z, Z–A, newest/oldest, manual ↑/↓ reordering, and per-note checkboxes) in batch folder export.',
+      'Added full cover & metadata fields (title, author, subtitle, category, year, document type, description) to batch folder export.',
+      'Added Book Reader mode (page-by-page without vertical scrolling) with touch swipe navigation on mobile and keyboard arrows.',
+      'Made Markdown task checkboxes interactive in exported HTML with automatic localStorage persistence.',
+      'Fixed H5 and H6 heading sizes in exported HTML to match Obsidian typography.',
+      'Improved mobile flex button alignment across export dialogs and reader toolbars.'
     ],
 
     // Exported Reader UI
@@ -635,6 +656,7 @@ const I18N = {
       wWide: 'Full',
       setReadingMode: 'Reading Mode',
       rmPaginated: 'Paginated',
+      rmBook: 'Book',
       rmScroll: 'Full Scroll',
       setFontFamily: 'Font Family',
       setPalette: 'Color Palette',
@@ -1868,7 +1890,12 @@ function renderMarkdown(md, opts = {}) {
       while (i < lines.length && matchSame(lines[i])) {
         let item = lines[i++].replace(/^(\s*)([-*+]|\d+\.)\s+/, '');
         let task = item.match(/^\[([ xX])\]\s*(.*)$/);
-        items.push(`<li${dirAttr}>${task ? `<input type="checkbox" disabled ${task[1].toLowerCase() === 'x' ? 'checked' : ''}>${renderInline(task[2], inlineOpts)}` : renderInline(item, inlineOpts)}</li>`);
+        if (task) {
+          const isChecked = task[1].toLowerCase() === 'x';
+          items.push(`<li class="nora-task-item${isChecked ? ' is-checked' : ''}"${dirAttr}><label class="nora-task-label"><input type="checkbox" class="nora-task-cb"${isChecked ? ' checked' : ''}><span class="nora-task-text">${renderInline(task[2], inlineOpts)}</span></label></li>`);
+        } else {
+          items.push(`<li${dirAttr}>${renderInline(item, inlineOpts)}</li>`);
+        }
       }
       html += `<${tag}${dirAttr}>${items.join('')}</${tag}>`;
       continue;
@@ -1956,7 +1983,7 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
   const initFont = options.fontFamily || 'Vazirmatn';
   const size = parseInt(options.fontSize, 10) || 16;
   const initWidth = options.width || '850';
-  const initReadingMode = options.readingMode === 'scroll' ? 'scroll' : 'paginated';
+  const initReadingMode = options.readingMode === 'scroll' ? 'scroll' : (options.readingMode === 'book' ? 'book' : 'paginated');
   const splitMarkedChaptersOnly = options.splitMarkedChaptersOnly === true;
   const maxW = initWidth === '100%' ? '100%' : initWidth + 'px';
   const bodyMd = stripFrontmatter(mdText);
@@ -2018,6 +2045,7 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
     tocCoverSuffix: r.tocCoverSuffix,
     footerBrand: r.footerBrand,
     sectionWord: lang === 'fa' ? 'بخش' : 'Section',
+    pageWord: lang === 'fa' ? 'صفحه' : 'Page',
     ofWord: lang === 'fa' ? 'از' : 'of',
     imgRemoteFail: r.imgRemoteFail,
     imgRemoteOpen: r.imgRemoteOpen,
@@ -2379,16 +2407,42 @@ body.scroll-mode .chapter-page:last-child{padding-bottom:clamp(22px,5vw,60px)}
 body.scroll-mode .chapter-footer{display:none!important}
 body.scroll-mode .article{padding-bottom:0}
 body.scroll-mode .navrow{display:none}
+.book-viewport{display:block}
+body.book-mode .book{min-height:0}
+body.book-mode .chapter-page{
+  height:calc(100svh - 160px);min-height:420px;max-height:calc(100svh - 130px);
+  padding:22px 26px 46px;overflow:hidden;
+}
+body.book-mode .book-viewport{
+  width:100%;height:100%;overflow:hidden;position:relative;touch-action:pan-y;
+}
+body.book-mode .book-viewport>.article{
+  height:100%;padding:0;margin:0;
+  column-width:var(--book-col-w,100%);column-gap:var(--book-col-gap,32px);column-fill:auto;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);will-change:transform;
+}
+body.book-mode .article img,
+body.book-mode .article .md-figure img{max-height:calc(100svh - 290px);width:auto;object-fit:contain}
+body.book-mode .article pre,
+body.book-mode .article table,
+body.book-mode .article .nora-callout,
+body.book-mode .article .md-figure,
+body.book-mode .article .nora-mermaid-wrap,
+body.book-mode .article .nora-math-block,
+body.book-mode .article .nora-code-block{break-inside:avoid}
+body.book-mode .chapter-footer{bottom:12px;inset-inline:26px}
 .article{font-size:var(--reader-font);line-height:var(--reader-lh);overflow-wrap:anywhere;padding:0 0 56px}
-.article h1,.article h2,.article h3,.article h4{line-height:1.55;scroll-margin-top:90px}
+.article h1,.article h2,.article h3,.article h4,.article h5,.article h6{line-height:1.55;scroll-margin-top:90px}
 .article h1{font-size:2em;color:var(--accent);border-bottom:3px solid var(--line);padding-bottom:16px}
 .article h2{font-size:1.5em;color:var(--accent2);margin:2em 0 .7em;padding-inline-start:13px;border-inline-start:5px solid var(--accent2)}
 .article h3{font-size:1.22em;color:#c06b35;margin:1.6em 0 .55em}
 body.night .article h3{color:#f2b688}
-.article h4{font-size:1.08em;color:var(--accent)}
+.article h4{font-size:1.08em;color:var(--accent);margin:1.4em 0 .5em}
+.article h5{font-size:1.02em;color:var(--accent2);font-weight:700;margin:1.25em 0 .45em}
+.article h6{font-size:.96em;color:var(--muted);font-weight:700;margin:1.15em 0 .4em}
 .article p{margin:.85em 0}
 .article strong{color:var(--accent);font-weight:800}
-.article h1 strong,.article h2 strong,.article h3 strong,.article h4 strong{color:inherit;font-weight:inherit}
+.article h1 strong,.article h2 strong,.article h3 strong,.article h4 strong,.article h5 strong,.article h6 strong{color:inherit;font-weight:inherit}
 .article em{color:#b36b35}
 body.night .article em{color:#ebb485}
 .article a{color:var(--accent2);text-decoration:none;border-bottom:1px dashed currentColor}
@@ -2464,6 +2518,11 @@ body.night .article pre{
 .article img.md-zoomable{cursor:zoom-in;transition:transform .16s ease}
 .article img.md-zoomable:hover{transform:scale(1.008)}
 .article input{accent-color:var(--accent)}
+.article li.nora-task-item{list-style:none;margin-inline-start:-1.4em}
+.article .nora-task-label{display:inline-flex;align-items:baseline;gap:8px;cursor:pointer;user-select:none}
+.article .nora-task-cb{width:1.05em;height:1.05em;flex:0 0 auto;margin:0;cursor:pointer;transform:translateY(2px);accent-color:var(--accent)}
+.article .nora-task-text{transition:opacity .16s ease}
+.article li.nora-task-item.is-checked .nora-task-text{text-decoration:line-through;opacity:.62}
 .md-figure{margin:1.45em auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .md-figure img,.md-figure video{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(15,20,45,.10)}
 .md-figure figcaption{font-size:.84em;color:var(--muted);line-height:1.6;max-width:90%}
@@ -2709,6 +2768,8 @@ body.auto-dir .article h1,
 body.auto-dir .article h2,
 body.auto-dir .article h3,
 body.auto-dir .article h4,
+body.auto-dir .article h5,
+body.auto-dir .article h6,
 body.auto-dir .article blockquote,
 body.auto-dir .article td,
 body.auto-dir .article th{unicode-bidi:plaintext;text-align:start}
@@ -2835,11 +2896,11 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
 
 @media(max-width:720px){
   .readerbar{flex-wrap:wrap;gap:8px;padding:9px 10px}
-  .bar-start{order:1;flex:1 1 100%;min-width:0}
-  .bar-end{order:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;flex:1 1 100%;width:100%;min-width:0}
+  .bar-start{order:1;flex:1 1 100%;min-width:0;justify-content:space-between}
+  .bar-end{order:2;display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;flex:1 1 100%;width:100%;min-width:0}
   .bar-center{order:3;flex:1 1 100%;width:100%;max-width:none;min-width:0}
-  .bar-end .bar-btn{width:100%;min-width:0;min-height:42px;justify-content:center;padding:7px 4px;gap:3px}
-  .bar-end .bar-btn.icon-only{padding:7px 4px}
+  .bar-end .bar-btn{flex:1 1 0;min-width:0;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:7px 6px;gap:4px}
+  .bar-end .bar-btn.icon-only{padding:7px 6px}
   .btn-label-hide{display:none}
 }
 @media(max-width:600px){
@@ -2847,11 +2908,17 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
   .readerbar{top:4px;border-radius:13px}
   .book{border-radius:14px}
   .chapter-page{padding:22px 17px;min-height:70vh}
+  body.book-mode .chapter-page{height:calc(100svh - 195px);min-height:360px;max-height:calc(100svh - 170px);padding:16px 16px 40px}
+  body.book-mode .chapter-footer{inset-inline:16px;bottom:10px}
   .article h1{font-size:1.65em}
   .article h2{font-size:1.35em}
   .cover{min-height:80svh;padding:30px 18px}
   .cover h1{font-size:clamp(28px,8.5vw,42px)}
-  .navrow button{padding:9px 12px;font-size:12px}
+  .navrow{flex-wrap:wrap;gap:8px}
+  .navrow .page-indicator{flex:1 0 100%;order:-1;text-align:center;padding-bottom:2px}
+  .navrow button{flex:1 1 0;min-height:42px;padding:9px 12px;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center}
+  .settings-foot{flex-direction:column}
+  .settings-foot button{width:100%;min-height:40px}
 }
 @media print{
   body{padding:0;background:#fff;color:#111}
@@ -2878,7 +2945,7 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>${css}</style>${hasCustomCss ? `<style id="nora-custom-style">${customCssText}</style>` : ''}
 </head>
-<body class="${[dark ? 'night' : '', initReadingMode === 'scroll' ? 'scroll-mode' : '', autoDir ? 'auto-dir' : ''].filter(Boolean).join(' ')}" data-palette="${esc(initPalette)}">
+<body class="${[dark ? 'night' : '', initReadingMode === 'scroll' ? 'scroll-mode' : '', initReadingMode === 'book' ? 'book-mode' : '', autoDir ? 'auto-dir' : ''].filter(Boolean).join(' ')}" data-palette="${esc(initPalette)}">
 <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
 
 <nav class="readerbar">
@@ -2952,6 +3019,7 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
       <div class="set-label"><span>${esc(r.setReadingMode)}</span></div>
       <div class="seg-control">
         <button type="button" class="seg-btn" data-rm-val="paginated">${esc(r.rmPaginated)}</button>
+        <button type="button" class="seg-btn" data-rm-val="book">${esc(r.rmBook)}</button>
         <button type="button" class="seg-btn" data-rm-val="scroll">${esc(r.rmScroll)}</button>
       </div>
     </div>
@@ -3120,7 +3188,10 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
     const section=document.createElement('section');
     section.className='chapter-page';
     section.dataset.index=i;
-    section.append(p);
+    const viewport=document.createElement('div');
+    viewport.className='book-viewport';
+    viewport.append(p);
+    section.append(viewport);
     const foot=document.createElement('div');
     foot.className='chapter-footer';
     foot.innerHTML='<span>'+S.footerBrand+'</span><span>'+S.sectionWord+' '+nf(i+1)+' '+S.ofWord+' '+nf(pages.length)+'</span>';
@@ -3379,10 +3450,37 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
   const markBtn=document.querySelector('#markBtn');
   const posKey='nora-pos-v2-'+bookId;
   const prefsKey='nora-prefs-v3-'+bookId+${JSON.stringify(hasCustomCss ? '-' + shortHash(customCssText) : '')};
-  let current=-1;
+  const tasksKey='nora-tasks-'+bookId;
+  let current=-1, subPage=0, totalSubPages=1, bookStep=0;
+  const BOOK_GAP=32;
   const marksKey='nora-marks-'+bookId;
   let marks=[];
   try{marks=JSON.parse(localStorage.getItem(marksKey)||'[]')}catch(e){}
+
+  /* ===== چک‌باکس‌های تعاملی با ذخیره وضعیت ===== */
+  let savedTasks={};
+  try{savedTasks=JSON.parse(localStorage.getItem(tasksKey)||'{}')||{}}catch(e){}
+  function initTaskCheckboxes(){
+    sourceEl.querySelectorAll('input.nora-task-cb').forEach((cb,idx)=>{
+      cb.dataset.taskIdx=String(idx);
+      if(Object.prototype.hasOwnProperty.call(savedTasks,String(idx))){
+        cb.checked=!!savedTasks[String(idx)];
+      }
+      const li=cb.closest('li.nora-task-item');
+      if(li) li.classList.toggle('is-checked',cb.checked);
+    });
+  }
+  initTaskCheckboxes();
+  sourceEl.addEventListener('change',e=>{
+    const cb=e.target.closest('input.nora-task-cb');
+    if(!cb) return;
+    const li=cb.closest('li.nora-task-item');
+    if(li) li.classList.toggle('is-checked',cb.checked);
+    if(cb.dataset.taskIdx!==undefined){
+      savedTasks[cb.dataset.taskIdx]=cb.checked;
+      try{localStorage.setItem(tasksKey,JSON.stringify(savedTasks))}catch(err){}
+    }
+  });
 
   function updateMarkBtn(){
     const isBookmarked=current>=0&&marks.some(m=>m.page===current);
@@ -3393,6 +3491,107 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
     markBtn.title=label;
     markBtn.setAttribute('aria-label',label);
   }
+  function isBookMode(){return document.body.classList.contains('book-mode')}
+  function updateBookNavUi(){
+    if(current===-1){
+      indicator.textContent=docLabel+' '+S.tocCoverSuffix;
+      prev.disabled=true;prev.textContent=isRtl?('→ '+S.coverPage):('← '+S.coverPage);
+      next.disabled=all.length===0;next.textContent=isRtl?(S.startReading+' ←'):(S.startReading+' →');
+      return;
+    }
+    const secStr=S.sectionWord+' '+nf(current+1)+' '+S.ofWord+' '+nf(all.length);
+    if(isBookMode()){
+      const pgStr=S.pageWord+' '+nf(subPage+1)+' '+S.ofWord+' '+nf(totalSubPages);
+      indicator.textContent=all.length>1?(secStr+' · '+pgStr):pgStr;
+      prev.disabled=false;
+      const isFirst=current===0&&subPage===0;
+      prev.textContent=isFirst?(isRtl?('→ '+S.coverPage):('← '+S.coverPage)):(isRtl?('→ '+S.pageWord+' '+S.prevSection.split(' ')[1]||S.prevSection):('← '+S.prevSection));
+      if(!isFirst) prev.textContent=isRtl?('→ '+S.pageWord+' '+nf(Math.max(1,subPage))):('← '+S.pageWord+' '+nf(Math.max(1,subPage)));
+      if(!isFirst&&subPage===0) prev.textContent=isRtl?('→ '+S.prevSection):('← '+S.prevSection);
+      next.disabled=current===all.length-1&&subPage>=totalSubPages-1;
+      if(subPage<totalSubPages-1) next.textContent=isRtl?(S.pageWord+' '+nf(subPage+2)+' ←'):(S.pageWord+' '+nf(subPage+2)+' →');
+      else next.textContent=isRtl?(S.nextSection+' ←'):(S.nextSection+' →');
+      const footRight=all[current]&&all[current].querySelector('.chapter-footer span:last-child');
+      if(footRight) footRight.textContent=all.length>1?(secStr+' · '+pgStr):pgStr;
+    }else{
+      indicator.textContent=secStr;
+      prev.disabled=false;
+      prev.textContent=current===0?(isRtl?('→ '+S.coverPage):('← '+S.coverPage)):(isRtl?('→ '+S.prevSection):('← '+S.prevSection));
+      next.disabled=current===all.length-1;
+      next.textContent=isRtl?(S.nextSection+' ←'):(S.nextSection+' →');
+      const footRight=all[current]&&all[current].querySelector('.chapter-footer span:last-child');
+      if(footRight) footRight.textContent=secStr;
+    }
+  }
+  function layoutBookPage(targetSub){
+    if(!isBookMode()||current<0||!all[current]){
+      all.forEach(p=>{const a=p.querySelector('.article');if(a){a.style.transform='';a.style.removeProperty('--book-col-w')}});
+      totalSubPages=1;subPage=0;
+      updateBookNavUi();setProgress();
+      return;
+    }
+    const sec=all[current];
+    const vp=sec.querySelector('.book-viewport');
+    const art=sec.querySelector('.article');
+    if(!vp||!art) return;
+    const colW=Math.max(180,vp.clientWidth);
+    bookStep=colW+BOOK_GAP;
+    art.style.transition='none';
+    art.style.transform='translateX(0px)';
+    art.style.setProperty('--book-col-w',colW+'px');
+    art.style.setProperty('--book-col-gap',BOOK_GAP+'px');
+    void art.offsetWidth;
+    const sw=art.scrollWidth;
+    totalSubPages=Math.max(1,Math.round((sw+BOOK_GAP)/bookStep));
+    if(targetSub==='last') subPage=totalSubPages-1;
+    else if(typeof targetSub==='number') subPage=Math.max(0,Math.min(totalSubPages-1,targetSub));
+    else subPage=Math.max(0,Math.min(totalSubPages-1,subPage));
+    const offset=subPage*bookStep;
+    art.style.transform='translateX('+(isRtl?offset:-offset)+'px)';
+    requestAnimationFrame(()=>{art.style.transition=''});
+    updateBookNavUi();
+    setProgress();
+  }
+  function setSubPage(nextSub){
+    if(!isBookMode()||current<0||!all[current]) return;
+    const art=all[current].querySelector('.article');
+    if(!art) return;
+    subPage=Math.max(0,Math.min(totalSubPages-1,nextSub));
+    const offset=subPage*bookStep;
+    art.style.transform='translateX('+(isRtl?offset:-offset)+'px)';
+    updateBookNavUi();
+    setProgress();
+  }
+  function goNextPage(){
+    if(current===-1){show(0,true,0);return}
+    if(isBookMode()){
+      if(subPage<totalSubPages-1){setSubPage(subPage+1);return}
+      if(current<all.length-1){show(current+1,false,0);return}
+      return;
+    }
+    if(current<all.length-1) show(current+1,true);
+  }
+  function goPrevPage(){
+    if(current===-1) return;
+    if(isBookMode()){
+      if(subPage>0){setSubPage(subPage-1);return}
+      if(current>0){show(current-1,false,'last');return}
+      show(-1,true,0);
+      return;
+    }
+    show(current-1,true);
+  }
+  function jumpToElementInBook(el){
+    if(!isBookMode()||!el||current<0||!all[current]) return;
+    const vp=all[current].querySelector('.book-viewport');
+    if(!vp||!bookStep) return;
+    const vpRect=vp.getBoundingClientRect();
+    const elRect=el.getBoundingClientRect();
+    const currentOffset=subPage*bookStep;
+    const dist=isRtl?(vpRect.right-elRect.right+currentOffset):(elRect.left-vpRect.left+currentOffset);
+    const targetPage=Math.max(0,Math.min(totalSubPages-1,Math.floor((dist+8)/bookStep)));
+    setSubPage(targetPage);
+  }
   function setProgress(){
     if(document.body.classList.contains('scroll-mode')){
       const docH=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
@@ -3400,6 +3599,11 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
       return;
     }
     if(current<0){progress.style.width='0%';return}
+    if(isBookMode()){
+      const within=(subPage+1)/Math.max(1,totalSubPages);
+      progress.style.width=Math.max(0,Math.min(100,((current+within)/all.length)*100))+'%';
+      return;
+    }
     const page=all[current];
     if(!page) return;
     const top=page.offsetTop,height=page.offsetHeight||1;
@@ -3418,25 +3622,20 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
       g.classList.toggle('is-active-group',Boolean(g.querySelector('a.current')));
     });
   }
-  function show(n, shouldScroll=true){
+  function show(n, shouldScroll=true, targetSub=0){
     closeFnPop();
     current=Math.max(-1,Math.min(all.length-1,n));
     coverEl.classList.toggle('active',current===-1);
     all.forEach((p,i)=>p.classList.toggle('active',i===current));
-    if(current===-1){
-      indicator.textContent=docLabel+' '+S.tocCoverSuffix;
-      prev.disabled=true;prev.textContent=isRtl?('→ '+S.coverPage):('← '+S.coverPage);
-      next.disabled=all.length===0;next.textContent=isRtl?(S.startReading+' ←'):(S.startReading+' →');
-    }else{
-      indicator.textContent=S.sectionWord+' '+nf(current+1)+' '+S.ofWord+' '+nf(all.length);
-      prev.disabled=false;
-      prev.textContent=current===0?(isRtl?('→ '+S.coverPage):('← '+S.coverPage)):(isRtl?('→ '+S.prevSection):('← '+S.prevSection));
-      next.disabled=current===all.length-1;
-      next.textContent=isRtl?(S.nextSection+' ←'):(S.nextSection+' →');
-    }
     updateMarkBtn();
     syncActiveToc();
     try{localStorage.setItem(posKey,String(current))}catch(e){}
+    if(isBookMode()){
+      layoutBookPage(targetSub);
+      if(shouldScroll) window.scrollTo({top:0,behavior:'auto'});
+      return;
+    }
+    updateBookNavUi();
     if(shouldScroll){
       if(document.body.classList.contains('scroll-mode')){
         const targetEl=current===-1?coverEl:all[current];
@@ -3448,13 +3647,46 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
     setProgress();
   }
   window.addEventListener('scroll',setProgress,{passive:true});
+  let bookResizeTimer=null;
+  window.addEventListener('resize',()=>{
+    if(!isBookMode()) return;
+    clearTimeout(bookResizeTimer);
+    bookResizeTimer=setTimeout(()=>layoutBookPage(subPage),120);
+  });
+
+  /* ===== سوایپ لمسی چپ و راست در گوشی ===== */
+  const bookContainer=document.querySelector('.book');
+  let touchSx=0, touchSy=0, touchTime=0, touchIgnore=false;
+  bookContainer.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1) return;
+    if(document.body.classList.contains('scroll-mode')) return;
+    touchIgnore=Boolean(e.target.closest('pre,table,.nora-mermaid-wrap,.nora-math-block,.nora-svg-wrap,input,button,a,audio,video'));
+    touchSx=e.touches[0].clientX;
+    touchSy=e.touches[0].clientY;
+    touchTime=Date.now();
+  },{passive:true});
+  bookContainer.addEventListener('touchend',e=>{
+    if(touchIgnore||!touchTime||document.body.classList.contains('scroll-mode')) return;
+    const sel=window.getSelection();
+    if(sel&&!sel.isCollapsed) return;
+    const dt=Date.now()-touchTime;
+    touchTime=0;
+    if(dt>700||!e.changedTouches||!e.changedTouches.length) return;
+    const dx=e.changedTouches[0].clientX-touchSx;
+    const dy=e.changedTouches[0].clientY-touchSy;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){
+      if(isRtl){ if(dx>0) goNextPage(); else goPrevPage(); }
+      else{ if(dx<0) goNextPage(); else goPrevPage(); }
+    }
+  },{passive:true});
+
   let savedPos=-1;
   try{const rawPos=localStorage.getItem(posKey);if(rawPos!==null){const parsed=parseInt(rawPos,10);if(!Number.isNaN(parsed)) savedPos=parsed}}catch(e){}
-  show(savedPos,false);
-  startBtn.onclick=()=>show(0,true);
-  document.querySelector('#coverJumpBtn').onclick=()=>show(-1,true);
-  prev.onclick=()=>show(current-1,true);
-  next.onclick=()=>show(current+1,true);
+  show(savedPos,false,0);
+  startBtn.onclick=()=>show(0,true,0);
+  document.querySelector('#coverJumpBtn').onclick=()=>show(-1,true,0);
+  prev.onclick=()=>goPrevPage();
+  next.onclick=()=>goNextPage();
 
   /* ===== کشوی فهرست و کشوی تنظیمات ===== */
   const tocDrawer=document.querySelector('#tocDrawer'), tocShade=document.querySelector('#tocShade');
@@ -3485,8 +3717,8 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
       if(tocDrawer.classList.contains('open')){toggleToc(false);return}
     }
     if(e.target.matches('input,textarea,select')) return;
-    if(e.key==='ArrowLeft') show(isRtl?current+1:current-1,true);
-    if(e.key==='ArrowRight') show(isRtl?current-1:current+1,true);
+    if(e.key==='ArrowLeft'){ if(isRtl) goNextPage(); else goPrevPage(); }
+    if(e.key==='ArrowRight'){ if(isRtl) goPrevPage(); else goNextPage(); }
   });
 
   /* ===== مدیریت تنظیمات مدرن خوانشگر ===== */
@@ -3528,10 +3760,11 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
     document.querySelectorAll('[data-theme-val]').forEach(b=>b.classList.toggle('active',(b.dataset.themeVal==='dark')===!!prefs.night));
     document.querySelectorAll('[data-lh-val]').forEach(b=>b.classList.toggle('active',b.dataset.lhVal===String(prefs.lh||'2.05')));
     document.querySelectorAll('[data-width-val]').forEach(b=>b.classList.toggle('active',b.dataset.widthVal===String(wVal)));
-    const rmVal=prefs.readingMode==='scroll'?'scroll':'paginated';
+    const rmVal=prefs.readingMode==='scroll'?'scroll':(prefs.readingMode==='book'?'book':'paginated');
     document.body.classList.toggle('scroll-mode',rmVal==='scroll');
+    document.body.classList.toggle('book-mode',rmVal==='book');
     document.querySelectorAll('[data-rm-val]').forEach(b=>b.classList.toggle('active',b.dataset.rmVal===rmVal));
-    setProgress();
+    requestAnimationFrame(()=>layoutBookPage(subPage));
     document.querySelectorAll('[data-palette-val]').forEach(b=>b.classList.toggle('active',b.dataset.paletteVal===(prefs.palette||'default')));
     document.querySelectorAll('[data-cover-val]').forEach(b=>b.classList.toggle('active',b.dataset.coverVal===(prefs.cover||'aurora')));
     document.querySelectorAll('[data-hl-val]').forEach(b=>b.classList.toggle('active',b.dataset.hlVal===(prefs.hlColor||'yellow')));
@@ -3563,7 +3796,14 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
     if(href==='#cover'){show(-1,true);toggleToc(false);return}
     const id=href.slice(1);
     const target=all.map((p,i)=>({p,i,el:p.querySelector('#'+CSS.escape(id))})).find(x=>x.el);
-    if(target){show(target.i,false);setTimeout(()=>target.el.scrollIntoView({behavior:'smooth',block:'start'}),60);toggleToc(false)}
+    if(target){
+      show(target.i,false,0);
+      setTimeout(()=>{
+        if(isBookMode()) jumpToElementInBook(target.el);
+        else target.el.scrollIntoView({behavior:'smooth',block:'start'});
+      },60);
+      toggleToc(false);
+    }
   };
 
   const marksBox=document.querySelector('#marks');
@@ -3626,6 +3866,7 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
         });
       }
     });
+    initTaskCheckboxes();
   }catch(e){}
   function getSelectedTextSlices(root, range){
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
@@ -3938,12 +4179,25 @@ class NoraFolderExportModal extends Modal {
     super(app);
     this.plugin = plugin;
     this.initialFolder = initialFolder;
+    const initPath = initialFolder ? initialFolder.path : '/';
+    const initLabel = initPath === '/' ? 'Vault' : initPath.split('/').pop();
+    this.userEditedTitle = false;
+    this.userEditedFileName = false;
+    this.noteItems = [];
     this.state = {
-      folderPath: initialFolder ? initialFolder.path : '/',
+      folderPath: initPath,
       exportFolder: plugin.settings.exportFolder || 'Nora Exports',
       includeSubfolders: true,
       embedAttachments: plugin.settings.embedAttachments,
       openFolderAfter: true,
+      title: initLabel || 'Nora Collection',
+      fileName: safeFileName(initLabel || 'Nora-Collection') + '-Complete',
+      docType: plugin.settings.docType || '',
+      author: '',
+      subtitle: '',
+      category: '',
+      year: '',
+      description: '',
       theme: plugin.settings.theme,
       palette: plugin.settings.palette,
       coverStyle: plugin.settings.coverStyle,
@@ -3983,10 +4237,24 @@ class NoraFolderExportModal extends Modal {
       }
     };
     walk(folder);
-    return out.sort((a, b) => a.path.localeCompare(b.path));
+    return out.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+  }
+
+  syncNoteItems() {
+    const files = this.getMarkdownFilesInFolder(this.state.folderPath, this.state.includeSubfolders);
+    const prevMap = new Map(this.noteItems.map(item => [item.file.path, item.included]));
+    this.noteItems = files.map(file => ({
+      file,
+      included: prevMap.has(file.path) ? prevMap.get(file.path) : true
+    }));
+  }
+
+  getSelectedOrderedFiles() {
+    return this.noteItems.filter(item => item.included).map(item => item.file);
   }
 
   onOpen() {
+    this.syncNoteItems();
     this.renderForm();
   }
 
@@ -4007,7 +4275,8 @@ class NoraFolderExportModal extends Modal {
     titleWrap.createEl('h2', { text: t.folderModalTitle });
     titleWrap.createEl('p', { text: t.folderModalDesc });
 
-    const langBtn = header.createEl('button', {
+    const headerActions = header.createDiv({ cls: 'nora-header-actions' });
+    const langBtn = headerActions.createEl('button', {
       cls: 'nora-lang-switch',
       text: t.langSwitchLabel,
       attr: { title: t.langSwitchTitle, type: 'button' }
@@ -4017,36 +4286,65 @@ class NoraFolderExportModal extends Modal {
       this.renderForm();
     });
 
-    // انتخاب پوشه
-    const folders = this.getAllFolders();
-    const folderWrap = contentEl.createDiv({ cls: 'nora-field wide' });
+    // انتخاب پوشه و محل ذخیره
+    const folderGrid = contentEl.createDiv({ cls: 'nora-grid' });
+    const folderWrap = folderGrid.createDiv({ cls: 'nora-field' });
     folderWrap.createEl('label', { text: t.fieldSelectFolder });
     const folderSel = folderWrap.createEl('select');
-    folders.forEach(f => {
+    this.getAllFolders().forEach(f => {
       const label = f.path === '/' ? t.vaultRootLabel : f.path;
       const opt = folderSel.createEl('option', { value: f.path, text: label });
       if (f.path === state.folderPath) opt.selected = true;
     });
 
-    // محل ذخیره خروجی
-    const destWrap = contentEl.createDiv({ cls: 'nora-field wide' });
+    const destWrap = folderGrid.createDiv({ cls: 'nora-field' });
     destWrap.createEl('label', { text: t.fieldExportFolder });
     const destInput = destWrap.createEl('input', { type: 'text', attr: { placeholder: t.phExportFolder } });
     destInput.value = state.exportFolder || '';
 
-    // گزینه‌های پوشه
     const folderOptsRow = contentEl.createDiv({ cls: 'nora-toggle-row' });
-
     const subLabel = folderOptsRow.createEl('label');
     const subCb = subLabel.createEl('input', { type: 'checkbox' });
     subCb.checked = state.includeSubfolders;
     subLabel.appendText(t.toggleSubfolders);
 
-
     // آمار زنده فایل‌ها و مسیر خروجی
     const statsBar = contentEl.createDiv({ cls: 'nora-stats-bar' });
     const countPill = statsBar.createSpan({ cls: 'nora-stat-pill' });
     const destPill = statsBar.createSpan({ cls: 'nora-stat-pill' });
+
+    // بخش ترتیب و انتخاب یادداشت‌ها
+    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionNoteOrder });
+    const orderBox = contentEl.createDiv({ cls: 'nora-order-box' });
+    const orderToolbar = orderBox.createDiv({ cls: 'nora-order-toolbar' });
+    const orderListEl = orderBox.createDiv({ cls: 'nora-order-list' });
+
+    // بخش مشخصات جلد و معرفی اثر
+    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionCover });
+    const metaGrid = contentEl.createDiv({ cls: 'nora-grid' });
+
+    const addInput = (parent, label, key, placeholder = '', wide = false, multiline = false, onChangeCb = null) => {
+      const wrap = parent.createDiv({ cls: 'nora-field' + (wide ? ' wide' : '') });
+      wrap.createEl('label', { text: label });
+      const el = multiline
+        ? wrap.createEl('textarea', { attr: { placeholder, rows: '3' } })
+        : wrap.createEl('input', { type: 'text', attr: { placeholder } });
+      el.value = state[key] || '';
+      el.addEventListener('input', () => {
+        state[key] = el.value;
+        if (onChangeCb) onChangeCb(el.value);
+      });
+      return el;
+    };
+
+    const titleInput = addInput(metaGrid, t.fieldTitle, 'title', t.phTitle, false, false, () => { this.userEditedTitle = true; });
+    const fileNameInput = addInput(metaGrid, t.fieldFileName, 'fileName', t.phFileName, false, false, () => { this.userEditedFileName = true; });
+    addInput(metaGrid, t.fieldDocType, 'docType', t.phDocType);
+    addInput(metaGrid, t.fieldAuthor, 'author', t.phAuthor);
+    addInput(metaGrid, t.fieldSubtitle, 'subtitle', t.phSubtitle);
+    addInput(metaGrid, t.fieldCategory, 'category', t.phCategory);
+    addInput(metaGrid, t.fieldYear, 'year', t.phYear);
+    addInput(metaGrid, t.fieldDescription, 'description', t.phDescription, true, true);
 
     // تنظیمات ظاهر
     contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionStyle });
@@ -4095,8 +4393,7 @@ class NoraFolderExportModal extends Modal {
 
     // دکمه‌ها
     const actions = contentEl.createDiv({ cls: 'nora-actions' });
-    actions.createDiv({ cls: 'nora-actions-group' });
-    const rightGroup = actions.createDiv({ cls: 'nora-actions-group' });
+    const rightGroup = actions.createDiv({ cls: 'nora-actions-group nora-actions-full' });
     const startBtn = rightGroup.createEl('button', { cls: 'nora-btn primary', text: t.btnStartBatch });
 
     const getDestBase = () => {
@@ -4105,30 +4402,120 @@ class NoraFolderExportModal extends Modal {
       return normalizePath(`${baseExport}/${folderName}`);
     };
 
-    const refreshCount = () => {
-      const files = this.getMarkdownFilesInFolder(state.folderPath, state.includeSubfolders);
-      countPill.textContent = t.statFolderNotes(fmtNum(files.length, uiLang));
+    const refreshStats = () => {
+      const selectedCount = this.getSelectedOrderedFiles().length;
+      countPill.textContent = t.statFolderNotes(fmtNum(selectedCount, uiLang));
       destPill.textContent = t.statExportDest(getDestBase());
-      startBtn.disabled = files.length === 0;
+      startBtn.disabled = selectedCount === 0;
     };
+
+    const renderOrderList = () => {
+      orderListEl.empty();
+      if (!this.noteItems.length) {
+        orderListEl.createDiv({ cls: 'nora-order-empty', text: t.batchNoNotes });
+        refreshStats();
+        return;
+      }
+      const basePrefix = state.folderPath === '/' ? '' : state.folderPath + '/';
+      this.noteItems.forEach((item, idx) => {
+        const row = orderListEl.createDiv({ cls: 'nora-order-item' + (item.included ? '' : ' is-excluded') });
+        const cb = row.createEl('input', { type: 'checkbox', cls: 'nora-order-cb' });
+        cb.checked = item.included;
+        cb.addEventListener('change', () => {
+          item.included = cb.checked;
+          row.toggleClass('is-excluded', !item.included);
+          refreshStats();
+        });
+
+        row.createSpan({ cls: 'nora-order-idx', text: fmtNum(idx + 1, uiLang) });
+        const nameWrap = row.createDiv({ cls: 'nora-order-name' });
+        nameWrap.createSpan({ text: item.file.basename });
+        const rel = basePrefix && item.file.path.startsWith(basePrefix)
+          ? item.file.path.slice(basePrefix.length)
+          : item.file.path;
+        if (rel.includes('/')) {
+          nameWrap.createSpan({ cls: 'nora-order-sub', text: rel.slice(0, rel.lastIndexOf('/')) });
+        }
+
+        const moveBtns = row.createDiv({ cls: 'nora-order-moves' });
+        const upBtn = moveBtns.createEl('button', {
+          cls: 'nora-order-move-btn',
+          text: '↑',
+          attr: { type: 'button', title: t.btnMoveUp }
+        });
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx <= 0) return;
+          const tmp = this.noteItems[idx - 1];
+          this.noteItems[idx - 1] = this.noteItems[idx];
+          this.noteItems[idx] = tmp;
+          renderOrderList();
+        });
+
+        const downBtn = moveBtns.createEl('button', {
+          cls: 'nora-order-move-btn',
+          text: '↓',
+          attr: { type: 'button', title: t.btnMoveDown }
+        });
+        downBtn.disabled = idx === this.noteItems.length - 1;
+        downBtn.addEventListener('click', () => {
+          if (idx >= this.noteItems.length - 1) return;
+          const tmp = this.noteItems[idx + 1];
+          this.noteItems[idx + 1] = this.noteItems[idx];
+          this.noteItems[idx] = tmp;
+          renderOrderList();
+        });
+      });
+      refreshStats();
+    };
+
+    const addSortBtn = (label, comparator) => {
+      const btn = orderToolbar.createEl('button', { cls: 'nora-order-sort-btn', text: label, attr: { type: 'button' } });
+      btn.addEventListener('click', () => {
+        this.noteItems.sort(comparator);
+        renderOrderList();
+      });
+    };
+    addSortBtn(t.sortAlphaAsc, (a, b) => a.file.basename.localeCompare(b.file.basename, undefined, { numeric: true }));
+    addSortBtn(t.sortAlphaDesc, (a, b) => b.file.basename.localeCompare(a.file.basename, undefined, { numeric: true }));
+    addSortBtn(t.sortMtimeDesc, (a, b) => (b.file.stat ? b.file.stat.mtime : 0) - (a.file.stat ? a.file.stat.mtime : 0));
+    addSortBtn(t.sortMtimeAsc, (a, b) => (a.file.stat ? a.file.stat.mtime : 0) - (b.file.stat ? b.file.stat.mtime : 0));
+
+    const toggleAllBtn = orderToolbar.createEl('button', { cls: 'nora-order-sort-btn', text: t.toggleSelectAll, attr: { type: 'button' } });
+    toggleAllBtn.addEventListener('click', () => {
+      const allChecked = this.noteItems.every(x => x.included);
+      this.noteItems.forEach(x => { x.included = !allChecked; });
+      renderOrderList();
+    });
 
     destInput.addEventListener('input', () => {
       state.exportFolder = destInput.value;
-      refreshCount();
+      refreshStats();
     });
     folderSel.addEventListener('change', () => {
       state.folderPath = folderSel.value;
-      refreshCount();
+      const newLabel = state.folderPath === '/' ? 'Vault' : state.folderPath.split('/').pop();
+      if (!this.userEditedTitle) {
+        state.title = newLabel || 'Nora Collection';
+        titleInput.value = state.title;
+      }
+      if (!this.userEditedFileName) {
+        state.fileName = safeFileName(newLabel || 'Nora-Collection') + '-Complete';
+        fileNameInput.value = state.fileName;
+      }
+      this.syncNoteItems();
+      renderOrderList();
     });
     subCb.addEventListener('change', () => {
       state.includeSubfolders = subCb.checked;
-      refreshCount();
+      this.syncNoteItems();
+      renderOrderList();
     });
 
-    refreshCount();
+    renderOrderList();
 
     startBtn.addEventListener('click', async () => {
-      const files = this.getMarkdownFilesInFolder(state.folderPath, state.includeSubfolders);
+      const files = this.getSelectedOrderedFiles();
       if (!files.length) {
         new Notice(t.batchNoNotes);
         return;
@@ -4386,59 +4773,6 @@ class NoraGuideView extends ItemView {
     } else {
       sizer.innerHTML = renderMarkdown(this.markdown, { forExport: false, lang: this.language }).html;
     }
-    this.setupGuideToc(sizer);
-  }
-
-  setupGuideToc(root) {
-    const slugify = value => String(value || '')
-      .normalize('NFKC')
-      .toLocaleLowerCase()
-      .replace(/[\u064B-\u065F\u0670]/g, '')
-      .replace(/[يى]/g, 'ی')
-      .replace(/ك/g, 'ک')
-      .replace(/[\u200c\u200f\u202a-\u202e]/g, '')
-      .replace(/[^\p{L}\p{N}]+/gu, '-')
-      .replace(/^-+|-+$/g, '');
-
-    const headings = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')];
-    const used = new Map();
-
-    headings.forEach(heading => {
-      const base = slugify(heading.textContent);
-      if (!base) return;
-      const count = used.get(base) || 0;
-      used.set(base, count + 1);
-      const slug = count ? `${base}-${count}` : base;
-      heading.dataset.noraGuideSlug = slug;
-      if (!heading.id) heading.id = slug;
-      heading.style.scrollMarginTop = '20px';
-    });
-
-    root.querySelectorAll('a[href^="#"]').forEach(link => {
-      link.addEventListener('click', event => {
-        const raw = (link.getAttribute('href') || '').slice(1);
-        if (!raw) return;
-
-        let fragment = raw;
-        try { fragment = decodeURIComponent(raw); } catch (e) {}
-
-        const elementsWithId = [...root.querySelectorAll('[id]')];
-        let target = elementsWithId.find(el => el.id === fragment);
-
-        if (!target) {
-          const wantedSlug = slugify(fragment);
-          target = headings.find(heading => heading.dataset.noraGuideSlug === wantedSlug);
-        }
-        if (!target) return;
-
-        event.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (target.matches('h1,h2,h3,h4,h5,h6')) {
-          target.setAttribute('tabindex', '-1');
-          target.focus({ preventScroll: true });
-        }
-      });
-    });
   }
 
   async onClose() {
@@ -5155,15 +5489,24 @@ class NoraHtmlExporterPlugin extends Plugin {
     const mermaidMap = await renderMermaidBlocksMap(combinedMarkdown);
     const mathMap = await renderMathBlocksMap(combinedMarkdown);
     const customStyle = await resolveCustomCss(this.app, this.settings);
+    const finalTitle = (state.title || '').trim() || folderLabel || 'Nora Collection';
+    const finalDocType = (state.docType || '').trim() || (uiLang === 'fa' ? 'مجموعه یادداشت‌ها' : 'Note Collection');
+    const finalDescription = (state.description || '').trim() || (uiLang === 'fa'
+      ? `مجموعه‌ای شامل ${fmtNum(files.length, 'fa')} یادداشت از پوشه ${folderPath}`
+      : `A collection of ${files.length} notes from ${folderPath}`);
+    const finalFileName = safeFileName((state.fileName || '').trim() || (folderLabel || 'Nora-Collection') + '-Complete');
+
     const html = buildStandaloneHtml(combinedMarkdown, {
       customCss: customStyle.css,
       customCssName: customStyle.name,
-      title: folderLabel || 'Nora Collection',
-      fileName: safeFileName(folderLabel || 'Nora-Collection'),
-      docType: uiLang === 'fa' ? 'مجموعه یادداشت‌ها' : 'Note Collection',
-      description: uiLang === 'fa'
-        ? `مجموعه‌ای شامل ${files.length} یادداشت از پوشه ${folderPath}`
-        : `A collection of ${files.length} notes from ${folderPath}`,
+      title: finalTitle,
+      fileName: finalFileName,
+      docType: finalDocType,
+      author: (state.author || '').trim(),
+      subtitle: (state.subtitle || '').trim(),
+      category: (state.category || '').trim(),
+      year: (state.year || '').trim(),
+      description: finalDescription,
       theme: state.theme,
       palette: state.palette,
       coverStyle: state.coverStyle,
@@ -5184,7 +5527,7 @@ class NoraHtmlExporterPlugin extends Plugin {
     const targetDir = normalizePath(`${baseExport}/${folderName}`);
     await this.ensureFolderExists(targetDir);
 
-    const outName = safeFileName(folderLabel || 'Nora-Collection') + '-Complete.html';
+    const outName = finalFileName + '.html';
     const targetPath = normalizePath(`${targetDir}/${outName}`);
     await this.app.vault.adapter.write(targetPath, html);
 

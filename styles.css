@@ -1,4 +1,4 @@
-/* ===== Nora HTML Exporter v1.2.0 - Bilingual (FA / EN) Plugin Styles ===== */
+/* ===== Nora HTML Exporter v1.3.0 - Bilingual (FA / EN) Plugin Styles ===== */
 
 .nora-modal {
   font-family: 'Vazirmatn', 'IRANSans', var(--font-interface), system-ui, -apple-system, sans-serif;
@@ -388,10 +388,212 @@
   font-size: 40px;
 }
 
+/* ===== Folder Note Ordering List ===== */
+.nora-order-box {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 11px;
+  background: var(--background-secondary);
+  overflow: hidden;
+}
+
+.nora-order-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary-alt);
+}
+
+.nora-order-sort-btn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s;
+}
+
+.nora-order-sort-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.nora-order-list {
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nora-order-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.nora-order-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  transition: opacity 0.15s;
+}
+
+.nora-order-item.is-excluded {
+  opacity: 0.48;
+}
+
+.nora-order-cb {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.nora-order-idx {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nora-order-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.nora-order-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nora-order-sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.nora-order-moves {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nora-order-move-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nora-order-move-btn:hover:not(:disabled) {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.nora-order-move-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.nora-actions-full {
+  width: 100%;
+  justify-content: flex-end;
+}
+
 @media (max-width: 640px) {
   .nora-grid,
   .nora-grid-3 {
     grid-template-columns: 1fr;
+  }
+
+  .nora-modal-header {
+    flex-wrap: wrap;
+  }
+
+  .nora-header-actions {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+
+  .nora-header-actions .nora-lang-switch {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 36px;
+  }
+
+  .nora-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .nora-actions-group {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .nora-actions-group .nora-btn {
+    flex: 1 1 100%;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .nora-preview-controls {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nora-preview-controls select,
+  .nora-preview-controls button {
+    flex: 1 1 calc(50% - 6px);
+    min-height: 36px;
+    text-align: center;
   }
 }
 
