@@ -1,4 +1,4 @@
-/* ===== Nora HTML Exporter v1.3.0 - Bilingual (FA / EN) Plugin Styles ===== */
+/* ===== Nora HTML Exporter v1.3.1 - Bilingual (FA / EN) Plugin Styles ===== */
 
 .nora-modal {
   font-family: 'Vazirmatn', 'IRANSans', var(--font-interface), system-ui, -apple-system, sans-serif;
@@ -596,7 +596,6 @@
     text-align: center;
   }
 }
-
 
 /* ===== Guides, Changelog & Creator Support ===== */
 .nora-guides{margin-block:28px 24px;color:var(--text-normal)}

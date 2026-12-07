@@ -15,7 +15,8 @@ const {
   loadMermaid,
   loadMathJax,
   renderMath,
-  finishRenderMath
+  finishRenderMath,
+  moment
 } = require('obsidian');
 
 const VIEW_TYPE_NORA_PREVIEW = 'nora-html-live-preview';
@@ -240,14 +241,11 @@ const I18N = {
     guideDownloadedNotice: 'راهنمای فارسی نورا در پوشه «Nora Guides» ذخیره شد.',
     guideDownloadFailedNotice: 'دانلود خودکار راهنما انجام نشد. می‌توانید از بخش راهنما در تنظیمات دوباره آن را دریافت کنید.',
     changelogTitle: 'تغییرات نورا', changelogButton: 'تغییرات',
-    changelogUpdated: 'نورا به‌روزرسانی شد؛ تغییرات این نسخه را مرور کنید.', changelogVersion: 'نسخه 1.3.0',
+    changelogUpdated: 'نورا به‌روزرسانی شد؛ تغییرات این نسخه را مرور کنید.', changelogVersion: 'نسخه 1.3.1',
     changelogItems: [
-      'امکان تعیین ترتیب دلخواه یادداشت‌ها (مرتب‌سازی الفبایی، تاریخ ویرایش، جابه‌جایی دستی ↑/↓ و انتخاب/حذف تکی) در خروجی پوشه.',
-      'افزودن فرم کامل مشخصات جلد و اثر (عنوان، نویسنده، زیرعنوان، موضوع، سال، نوع اثر و توضیحات) به پنجره خروجی پوشه.',
-      'افزودن حالت مطالعه «کتابخوان» (صفحه‌به‌صفحه بدون اسکرول عمودی) با پشتیبانی از کشیدن انگشت (سوایپ چپ و راست) در گوشی و کلیدهای جهت‌دار.',
-      'فعال شدن تیک زدن چک‌باکس‌ها (Task Lists) در خروجی HTML همراه با ذخیره خودکار وضعیت در مرورگر.',
-      'اصلاح اندازه هدینگ‌های H5 و H6 در خروجی HTML هماهنگ با ابسیدین.',
-      'بهبود چیدمان فلکس و واکنش‌گرای دکمه‌ها در گوشی برای پنجره خروجی و نوار ابزار خوانشگر.'
+      'جایگزینی روش تشخیص زبان ابسیدین با API رسمی moment.locale برای انطباق کامل با استانداردهای افزونه‌های ابسیدین.',
+      'حذف پیمایش کامل فایل‌های Vault و استفاده از MetadataCache و دسترسی مستقیم پوشه‌ها برای یافتن پیوست‌ها و اسنیپت‌های CSS.',
+      'بهبود سازگاری با بررسی‌های خودکار افزونه‌های انجمن ابسیدین.'
     ],
 
     // Exported Reader UI
@@ -553,14 +551,11 @@ const I18N = {
     guideDownloadedNotice: 'The Nora user guide was saved in the “Nora Guides” folder.',
     guideDownloadFailedNotice: 'The guide could not be downloaded automatically. You can try again from Settings.',
     changelogTitle: 'Nora Changelog', changelogButton: 'Changelog',
-    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.0',
+    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.1',
     changelogItems: [
-      'Added custom note ordering (A–Z, Z–A, newest/oldest, manual ↑/↓ reordering, and per-note checkboxes) in batch folder export.',
-      'Added full cover & metadata fields (title, author, subtitle, category, year, document type, description) to batch folder export.',
-      'Added Book Reader mode (page-by-page without vertical scrolling) with touch swipe navigation on mobile and keyboard arrows.',
-      'Made Markdown task checkboxes interactive in exported HTML with automatic localStorage persistence.',
-      'Fixed H5 and H6 heading sizes in exported HTML to match Obsidian typography.',
-      'Improved mobile flex button alignment across export dialogs and reader toolbars.'
+      'Switched Obsidian language detection to the official moment.locale() API.',
+      'Removed full vault file enumeration in favor of MetadataCache link resolution and targeted folder traversal for attachments and CSS snippets.',
+      'Improved compliance with Obsidian Community Plugin automated review checks.'
     ],
 
     // Exported Reader UI
@@ -679,7 +674,9 @@ const I18N = {
 function resolveUiLang(settingVal) {
   if (settingVal === 'fa' || settingVal === 'en') return settingVal;
   try {
-    const obsLang = (window.localStorage && window.localStorage.getItem('language')) || '';
+    const obsLang = (moment && typeof moment.locale === 'function' && moment.locale())
+      || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang)
+      || '';
     if (/^fa/i.test(obsLang)) return 'fa';
     if (obsLang) return 'en';
   } catch (e) {}
@@ -978,16 +975,25 @@ function resolveVaultFile(app, rawTarget, sourcePath) {
   let tfile = app.metadataCache.getFirstLinkpathDest(cleanTarget, sourcePath || '');
   if (tfile instanceof TFile) return tfile;
 
-  const direct = app.vault.getAbstractFileByPath(normalizePath(cleanTarget));
+  const normalized = normalizePath(cleanTarget.replace(/^\.\//, ''));
+  const direct = app.vault.getAbstractFileByPath(normalized);
   if (direct instanceof TFile) return direct;
 
-  const lowerClean = normPath(cleanTarget);
-  const baseName = lowerClean.split('/').pop();
-  const allFiles = app.vault.getFiles();
-  return allFiles.find(f => normPath(f.path) === lowerClean)
-    || allFiles.find(f => normPath(f.path).endsWith('/' + lowerClean))
-    || allFiles.find(f => f.name.toLowerCase() === baseName)
-    || null;
+  if (sourcePath) {
+    const sourceDir = sourcePath.includes('/') ? sourcePath.slice(0, sourcePath.lastIndexOf('/')) : '';
+    if (sourceDir) {
+      const relDirect = app.vault.getAbstractFileByPath(normalizePath(`${sourceDir}/${cleanTarget}`));
+      if (relDirect instanceof TFile) return relDirect;
+    }
+  }
+
+  const baseName = normalized.split('/').pop();
+  if (baseName && baseName !== cleanTarget) {
+    const byBase = app.metadataCache.getFirstLinkpathDest(baseName, sourcePath || '');
+    if (byBase instanceof TFile) return byBase;
+  }
+
+  return null;
 }
 
 async function resolveAttachmentsMap(app, md, sourceFile, { forExport = true, embedAttachments = true } = {}) {
@@ -1253,18 +1259,24 @@ async function listVaultCssSnippets(app) {
   } catch (err) {
     console.warn('[Nora] Failed to list snippets folder:', err);
   }
-  try {
-    const vaultCss = app.vault.getFiles().filter(f => f.extension && f.extension.toLowerCase() === 'css');
-    for (const f of vaultCss) {
-      const norm = normalizePath(f.path);
-      const name = norm.split('/').pop() || '';
-      if (!isNoraCss(name)) continue;
-      if (!seen.has(norm)) {
-        seen.add(norm);
-        items.push({ path: norm, label: `📄 ${norm}` });
+  for (const candidateDir of ['Snippets', 'snippets']) {
+    try {
+      const folder = app.vault.getAbstractFileByPath(candidateDir);
+      if (folder instanceof TFolder) {
+        for (const child of folder.children || []) {
+          if (child instanceof TFile && child.extension && child.extension.toLowerCase() === 'css') {
+            const norm = normalizePath(child.path);
+            const name = child.name || '';
+            if (!isNoraCss(name)) continue;
+            if (!seen.has(norm)) {
+              seen.add(norm);
+              items.push({ path: norm, label: `📄 ${norm}` });
+            }
+          }
+        }
       }
-    }
-  } catch (err) {}
+    } catch (err) {}
+  }
   return items.sort((a, b) => a.label.localeCompare(b.label));
 }
 
@@ -4211,10 +4223,16 @@ class NoraFolderExportModal extends Modal {
   }
 
   getAllFolders() {
-    const folders = this.app.vault.getAllLoadedFiles()
-      .filter(f => f instanceof TFolder)
-      .sort((a, b) => a.path.localeCompare(b.path));
-    return folders;
+    const folders = [];
+    const walk = dir => {
+      folders.push(dir);
+      for (const child of dir.children || []) {
+        if (child instanceof TFolder) walk(child);
+      }
+    };
+    const root = this.app.vault.getRoot();
+    if (root instanceof TFolder) walk(root);
+    return folders.sort((a, b) => a.path.localeCompare(b.path));
   }
 
   getMarkdownFilesInFolder(folderPath, includeSubfolders) {

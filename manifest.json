@@ -1,11 +1,11 @@
 {
-  "id": "nora-html-exporter",
-  "name": "Nora HTML Exporter",
-  "version": "1.3.0",
-  "minAppVersion": "1.4.0",
-  "description": "Bilingual (FA/EN) plugin to export notes or entire folders as standalone Nora HTML Reader files, including a single merged HTML book with embedded Vault attachments.",
-  "author": "Saeed",
-  "authorUrl": "",
-  "isDesktopOnly": false,
-  "fundingUrl": "https://reymit.ir/singhaf9270"
+	"id": "nora-html-exporter",
+	"name": "Nora HTML Exporter",
+	"version": "1.3.1",
+	"minAppVersion": "1.4.0",
+	"description": "Bilingual (FA/EN) plugin to export notes or entire folders as standalone Nora HTML Reader files, including a single merged HTML book with embedded Vault attachments.",
+	"author": "Saeed",
+	"authorUrl": "",
+	"isDesktopOnly": false,
+	"fundingUrl": "https://reymit.ir/singhaf9270"
 }
