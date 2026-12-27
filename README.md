@@ -12,6 +12,8 @@ Create beautiful, standalone HTML reading experiences from your Obsidian notes. 
 - **Live preview:** Preview a note in an Obsidian side panel.
 - **Bilingual interface:** Persian and English plugin UI and exported reader.
 - **Reader customization:** Light/dark mode, color palettes, cover styles, text direction, font size, and page width.
+- **Distraction-free reading:** A dedicated focus mode with an unobtrusive on-page control bar, quick access to the table of contents, and reader settings while staying in the book.
+- **Remote reader themes:** Browse Nora themes hosted on GitHub, preview them in a realistic sample book, and install a selected theme directly into Obsidian snippets.
 - **Interactive reader:** Table of contents, text search, bookmarks, highlights, annotations, footnotes, and print/PDF support.
 - **Frontmatter metadata:** Use note metadata for the exported cover and document details.
 
