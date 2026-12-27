@@ -123,7 +123,8 @@ const en = {
     readingModes: [
       ['paginated', 'Paginated (By Section)'],
       ['book', 'Book Reader (Page by Page / Swipe)'],
-      ['scroll', 'Full Scroll (Continuous)']
+      ['scroll', 'Full Scroll (Continuous)'],
+      ['focus', 'Distraction-free reading']
     ],
     readerLangs: [
       ['auto', 'Auto-detect from note'],
@@ -178,6 +179,16 @@ const en = {
     setCustomCssFileDesc: 'Lists only .css files in Obsidian snippets (or your Vault) whose filename starts with "nora" (e.g., nora-sepia.css).',
     setCustomCssNone: 'None (Disabled)',
     setCustomCssRefresh: 'Refresh snippets list',
+    setRemoteSnippetsName: 'Nora themes on GitHub',
+    setRemoteSnippetsDesc: 'Browse Nora CSS themes online, preview them, and download them into your Obsidian snippets folder.',
+    setRemoteSnippetsBrowse: 'Browse and download themes',
+    remoteSnippetsTitle: 'Nora themes',
+    remoteSnippetsLoading: 'Loading themes…',
+    remoteSnippetsFailed: 'Could not load themes. Check your internet connection and try again.',
+    remoteSnippetPreview: 'Preview',
+    remoteSnippetDownload: 'Download & activate',
+    remoteSnippetDownloaded: 'Theme downloaded and activated for the reader.',
+    remoteSnippetPreviewHint: 'This is a sample preview of the selected theme.',
     setCustomCssName: 'Custom CSS',
     setCustomCssDesc: 'Inline CSS rules injected at the end of the exported HTML reader stylesheet (overrides default styles and custom CSS file).',
     setCustomCssPh: '.article h1 { color: #c2513d; }\n.article p { text-align: justify; }',
@@ -193,11 +204,13 @@ const en = {
     guideDownloadedNotice: 'The Nora user guide was saved in the “Nora Guides” folder.',
     guideDownloadFailedNotice: 'The guide could not be downloaded automatically. You can try again from Settings.',
     changelogTitle: 'Nora Changelog', changelogButton: 'Changelog',
-    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.1',
+    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.2',
     changelogItems: [
       'Switched Obsidian language detection to the official moment.locale() API.',
       'Removed full vault file enumeration in favor of MetadataCache link resolution and targeted folder traversal for attachments and CSS snippets.',
-      'Improved compliance with Obsidian Community Plugin automated review checks.'
+      'Improved compliance with Obsidian Community Plugin automated review checks.',
+      'Added an online GitHub CSS theme browser with preview and direct download.',
+      'Added a responsive distraction-free reading mode for desktop and mobile.'
     ],
 
     // Exported Reader UI
@@ -295,6 +308,7 @@ const en = {
       rmPaginated: 'Paginated',
       rmBook: 'Book',
       rmScroll: 'Full Scroll',
+      rmFocus: 'Focus reading',
       setFontFamily: 'Font Family',
       setPalette: 'Color Palette',
       setCoverStyle: 'Cover Style',

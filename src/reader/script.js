@@ -384,6 +384,7 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     markBtn.setAttribute('aria-label',label);
   }
   function isBookMode(){return document.body.classList.contains('book-mode')}
+  function isFocusMode(){return document.body.classList.contains('focus-mode')}
   function updateBookNavUi(){
     if(current===-1){
       indicator.textContent=docLabel+' '+S.tocCoverSuffix;
@@ -485,7 +486,7 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     setSubPage(targetPage);
   }
   function setProgress(){
-    if(document.body.classList.contains('scroll-mode')){
+    if(document.body.classList.contains('scroll-mode')||isFocusMode()){
       const docH=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
       progress.style.width=Math.max(0,Math.min(100,(window.scrollY/docH)*100))+'%';
       return;
@@ -652,9 +653,10 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     document.querySelectorAll('[data-theme-val]').forEach(b=>b.classList.toggle('active',(b.dataset.themeVal==='dark')===!!prefs.night));
     document.querySelectorAll('[data-lh-val]').forEach(b=>b.classList.toggle('active',b.dataset.lhVal===String(prefs.lh||'2.05')));
     document.querySelectorAll('[data-width-val]').forEach(b=>b.classList.toggle('active',b.dataset.widthVal===String(wVal)));
-    const rmVal=prefs.readingMode==='scroll'?'scroll':(prefs.readingMode==='book'?'book':'paginated');
-    document.body.classList.toggle('scroll-mode',rmVal==='scroll');
+    const rmVal=['scroll','focus','book'].includes(prefs.readingMode)?prefs.readingMode:'paginated';
+    document.body.classList.toggle('scroll-mode',rmVal==='scroll'||rmVal==='focus');
     document.body.classList.toggle('book-mode',rmVal==='book');
+    document.body.classList.toggle('focus-mode',rmVal==='focus');
     document.querySelectorAll('[data-rm-val]').forEach(b=>b.classList.toggle('active',b.dataset.rmVal===rmVal));
     requestAnimationFrame(()=>layoutBookPage(subPage));
     document.querySelectorAll('[data-palette-val]').forEach(b=>b.classList.toggle('active',b.dataset.paletteVal===(prefs.palette||'default')));
@@ -672,7 +674,17 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
   document.querySelectorAll('[data-theme-val]').forEach(b=>b.onclick=()=>{prefs.night=b.dataset.themeVal==='dark';applyPrefs()});
   document.querySelectorAll('[data-lh-val]').forEach(b=>b.onclick=()=>{prefs.lh=b.dataset.lhVal;applyPrefs()});
   document.querySelectorAll('[data-width-val]').forEach(b=>b.onclick=()=>{prefs.width=b.dataset.widthVal;applyPrefs()});
-  document.querySelectorAll('[data-rm-val]').forEach(b=>b.onclick=()=>{prefs.readingMode=b.dataset.rmVal;applyPrefs()});
+  document.querySelectorAll('[data-rm-val]').forEach(b=>b.onclick=()=>{
+    const nextMode=b.dataset.rmVal;
+    if(nextMode==='focus'&&prefs.readingMode!=='focus') prefs.previousReadingMode=prefs.readingMode||'scroll';
+    prefs.readingMode=nextMode;applyPrefs();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&isFocusMode()){
+      prefs.readingMode=prefs.previousReadingMode||'scroll';
+      applyPrefs();
+    }
+  });
   document.querySelectorAll('[data-palette-val]').forEach(b=>b.onclick=()=>{prefs.palette=b.dataset.paletteVal;applyPrefs()});
   document.querySelectorAll('[data-cover-val]').forEach(b=>b.onclick=()=>{prefs.cover=b.dataset.coverVal;if(prefs.palette==='custom')prefs.palette=fallbackPalette;applyPrefs()});
   document.querySelectorAll('[data-hl-val]').forEach(b=>b.onclick=()=>{prefs.hlColor=b.dataset.hlVal;applyPrefs()});

@@ -29,7 +29,7 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
   const initFont = options.fontFamily || 'Vazirmatn';
   const size = parseInt(options.fontSize, 10) || 16;
   const initWidth = options.width || '850';
-  const initReadingMode = options.readingMode === 'scroll' ? 'scroll' : (options.readingMode === 'book' ? 'book' : 'paginated');
+  const initReadingMode = ['scroll', 'book', 'focus'].includes(options.readingMode) ? options.readingMode : 'paginated';
   const splitMarkedChaptersOnly = options.splitMarkedChaptersOnly === true;
   const maxW = initWidth === '100%' ? '100%' : initWidth + 'px';
   const bodyMd = stripFrontmatter(mdText);
@@ -153,7 +153,7 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>${css}</style>${hasCustomCss ? `<style id="nora-custom-style">${customCssText}</style>` : ''}
 </head>
-<body class="${[dark ? 'night' : '', initReadingMode === 'scroll' ? 'scroll-mode' : '', initReadingMode === 'book' ? 'book-mode' : '', autoDir ? 'auto-dir' : ''].filter(Boolean).join(' ')}" data-palette="${esc(initPalette)}">
+<body class="${[dark ? 'night' : '', initReadingMode === 'scroll' ? 'scroll-mode' : '', initReadingMode === 'book' ? 'book-mode' : '', initReadingMode === 'focus' ? 'focus-mode' : '', autoDir ? 'auto-dir' : ''].filter(Boolean).join(' ')}" data-palette="${esc(initPalette)}">
 <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
 
 <nav class="readerbar">
@@ -229,6 +229,7 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
         <button type="button" class="seg-btn" data-rm-val="paginated">${esc(r.rmPaginated)}</button>
         <button type="button" class="seg-btn" data-rm-val="book">${esc(r.rmBook)}</button>
         <button type="button" class="seg-btn" data-rm-val="scroll">${esc(r.rmScroll)}</button>
+        <button type="button" class="seg-btn" data-rm-val="focus">${esc(r.rmFocus)}</button>
       </div>
     </div>
 

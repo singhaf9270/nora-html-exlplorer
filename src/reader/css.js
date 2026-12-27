@@ -316,6 +316,18 @@ body.scroll-mode .chapter-page:last-child{padding-bottom:clamp(22px,5vw,60px)}
 body.scroll-mode .chapter-footer{display:none!important}
 body.scroll-mode .article{padding-bottom:0}
 body.scroll-mode .navrow{display:none}
+/* Focus reader: متن بدون اجزای رابط کاربری، مناسب دسکتاپ و موبایل */
+body.focus-mode{padding:0;background:var(--paper)}
+body.focus-mode .progress,body.focus-mode .readerbar,body.focus-mode .cover,body.focus-mode .bookmarks,body.focus-mode .navrow,body.focus-mode .chapter-footer,body.focus-mode .toc-shade,body.focus-mode .toc-drawer,body.focus-mode .settings-shade,body.focus-mode .settings-drawer,body.focus-mode #searchStatus,body.focus-mode .fn-popover{display:none!important}
+body.focus-mode .book{max-width:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+body.focus-mode .chapter-page,body.focus-mode .chapter-page.active{display:block;height:auto;min-height:0;max-height:none;overflow:visible;padding:0;border:0}
+body.focus-mode .book-viewport{height:auto;overflow:visible}
+body.focus-mode .book-viewport>.article{height:auto;column-width:auto;column-gap:0;column-fill:auto;transform:none!important;transition:none;padding:36px 24px 64px;margin:0 auto;max-width:780px}
+body.focus-mode .article{font-size:var(--reader-font);line-height:var(--reader-lh);color:var(--ink)}
+body.focus-mode .article h1,body.focus-mode .article h2,body.focus-mode .article h3,body.focus-mode .article h4{border:0;padding-inline:0;color:var(--ink)}
+body.focus-mode .article blockquote{border:0;border-inline-start:2px solid var(--line);border-radius:0;background:transparent;padding-inline:1em}
+body.focus-mode .article pre,body.focus-mode .article table,body.focus-mode .article .nora-callout,body.focus-mode .article .md-embed-card,body.focus-mode .article .nora-mermaid-wrap{box-shadow:none;border-radius:0}
+@media(max-width:600px){body.focus-mode .book-viewport>.article{padding:28px 20px 52px;max-width:100%;font-size:clamp(16px,4.4vw,var(--reader-font));line-height:1.95}body.focus-mode .article h1{font-size:1.65em}body.focus-mode .article h2{font-size:1.35em;margin-top:1.7em}body.focus-mode .article img,body.focus-mode .article video{max-width:100%;height:auto}}
 .book-viewport{display:block}
 body.book-mode .book{min-height:0}
 body.book-mode .chapter-page{
