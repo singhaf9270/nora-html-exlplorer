@@ -267,6 +267,12 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
   </div>
 </aside>
 
+<div class="focus-controls" id="focusControls" aria-label="Reader controls">
+  <button type="button" id="focusTocBtn" title="${esc(r.tocHeading)}" aria-label="${esc(r.tocHeading)}">☷</button>
+  <button type="button" id="focusSettingsBtn" title="${esc(r.settingsTitle)}" aria-label="${esc(r.settingsTitle)}">Aa</button>
+  <button type="button" id="focusExitBtn" title="${esc(r.rmScroll)}" aria-label="${esc(r.rmScroll)}">↗</button>
+</div>
+
 <div id="fnPopover" class="fn-popover" role="dialog" aria-hidden="true">
   <div class="fn-pop-head">
     <span class="fn-pop-badge" id="fnPopBadge"></span>
