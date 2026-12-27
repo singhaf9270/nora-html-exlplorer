@@ -204,11 +204,13 @@ const en = {
     guideDownloadedNotice: 'The Nora user guide was saved in the “Nora Guides” folder.',
     guideDownloadFailedNotice: 'The guide could not be downloaded automatically. You can try again from Settings.',
     changelogTitle: 'Nora Changelog', changelogButton: 'Changelog',
-    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.1',
+    changelogUpdated: 'Nora has been updated. Review what is new in this version.', changelogVersion: 'Version 1.3.2',
     changelogItems: [
       'Switched Obsidian language detection to the official moment.locale() API.',
       'Removed full vault file enumeration in favor of MetadataCache link resolution and targeted folder traversal for attachments and CSS snippets.',
-      'Improved compliance with Obsidian Community Plugin automated review checks.'
+      'Improved compliance with Obsidian Community Plugin automated review checks.',
+      'Added an online GitHub CSS theme browser with preview and direct download.',
+      'Added a responsive distraction-free reading mode for desktop and mobile.'
     ],
 
     // Exported Reader UI
