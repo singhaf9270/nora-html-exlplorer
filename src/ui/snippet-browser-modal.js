@@ -29,6 +29,7 @@ class NoraSnippetBrowserModal extends Modal {
     this.listEl = this.contentEl.createDiv({ cls: 'nora-remote-snippet-list' });
     this.previewFrame = this.contentEl.createEl('iframe', { cls: 'nora-remote-snippet-preview' });
     this.previewFrame.setAttribute('title', t.remoteSnippetPreview);
+    this.previewFrame.setAttribute('sandbox', '');
     this.previewFrame.style.width = '100%';
     this.previewFrame.style.height = '270px';
     this.previewFrame.style.border = '1px solid var(--background-modifier-border)';
@@ -94,7 +95,7 @@ class NoraSnippetBrowserModal extends Modal {
       if (!css.trim()) throw new Error('Empty CSS snippet');
       const configDir = (this.app.vault && this.app.vault.configDir) || '.obsidian';
       const folder = normalizePath(configDir + '/snippets');
-      if (!(await this.app.vault.adapter.exists(folder))) await this.app.vault.createFolder(folder);
+      if (!(await this.app.vault.adapter.exists(folder))) await this.app.vault.adapter.mkdir(folder);
       const path = normalizePath(folder + '/' + this.selected.name);
       await this.app.vault.adapter.write(path, css);
       await this.onDownloaded(path);
