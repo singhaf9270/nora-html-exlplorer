@@ -123,7 +123,8 @@ const fa = {
     readingModes: [
       ['paginated', 'فصل‌به‌فصل (صفحه‌بندی)'],
       ['book', 'کتابخوان (صفحه‌به‌صفحه با سوایپ)'],
-      ['scroll', 'تمام اسکرول (پیوسته)']
+      ['scroll', 'تمام اسکرول (پیوسته)'],
+      ['focus', 'مطالعهٔ خالص (بدون نوار و ابزار)']
     ],
     readerLangs: [
       ['auto', 'تشخیص خودکار از متن'],
@@ -178,6 +179,16 @@ const fa = {
     setCustomCssFileDesc: 'فقط فایل‌های CSS موجود در پوشه snippets ابسیدین (یا Vault) که نامشان با nora شروع می‌شود نمایش داده می‌شوند (مثل nora-sepia.css).',
     setCustomCssNone: 'بدون فایل CSS (غیرفعال)',
     setCustomCssRefresh: 'به‌روزرسانی لیست اسنیپت‌ها',
+    setRemoteSnippetsName: 'قالب‌های آمادهٔ نورا در GitHub',
+    setRemoteSnippetsDesc: 'قالب‌های CSS مخزن نورا را آنلاین ببینید، پیش‌نمایش بگیرید و در پوشه Snippets ابسیدین دانلود کنید.',
+    setRemoteSnippetsBrowse: 'مشاهده و دانلود قالب‌ها',
+    remoteSnippetsTitle: 'قالب‌های آمادهٔ نورا',
+    remoteSnippetsLoading: 'در حال دریافت فهرست قالب‌ها…',
+    remoteSnippetsFailed: 'دریافت قالب‌ها ناموفق بود. اتصال اینترنت را بررسی و دوباره تلاش کنید.',
+    remoteSnippetPreview: 'پیش‌نمایش',
+    remoteSnippetDownload: 'دانلود و فعال‌سازی',
+    remoteSnippetDownloaded: 'قالب دانلود و برای خوانشگر فعال شد.',
+    remoteSnippetPreviewHint: 'این پیش‌نمایش نمونه‌ای از ظاهر متن با قالب انتخاب‌شده است.',
     setCustomCssName: 'کد CSS سفارشی (Custom CSS)',
     setCustomCssDesc: 'کدهای CSS دلخواه شما که در انتهای استایل خوانشگر HTML تزریق می‌شوند (با اولویت بالاتر از استایل پیش‌فرض و فایل CSS).',
     setCustomCssPh: '.article h1 { color: #c2513d; }\n.article p { text-align: justify; }',
@@ -295,6 +306,7 @@ const fa = {
       rmPaginated: 'فصل‌به‌فصل',
       rmBook: 'کتابخوان',
       rmScroll: 'تمام اسکرول',
+      rmFocus: 'مطالعهٔ خالص',
       setFontFamily: 'قلم متن',
       setPalette: 'پالت رنگی',
       setCoverStyle: 'طرح جلد',

@@ -3,6 +3,7 @@
 const { PluginSettingTab, Setting } = require('obsidian');
 const { listVaultCssSnippets } = require('../utils/custom-css');
 const { NoraChangelogModal } = require('./changelog-modal');
+const { NoraSnippetBrowserModal } = require('./snippet-browser-modal');
 const { noraSupportLogo } = require('./support-logo');
 const { fa } = require('../i18n/fa');
 const { I18N } = require('../i18n/index');
@@ -230,6 +231,16 @@ class NoraSettingTab extends PluginSettingTab {
         .onClick(() => { void populateSnippets(); }));
 
     void populateSnippets();
+
+    new Setting(containerEl)
+      .setName(t.setRemoteSnippetsName)
+      .setDesc(t.setRemoteSnippetsDesc)
+      .addButton(button => button.setButtonText(t.setRemoteSnippetsBrowse).setCta().onClick(() => new NoraSnippetBrowserModal(this.app, this.plugin, async path => {
+        this.plugin.settings.customCssPath = path;
+        await this.plugin.saveSettings();
+        this.plugin.refreshOpenPreviews();
+        this.display();
+      }).open()));
 
     new Setting(containerEl)
       .setName(t.setCustomCssName)

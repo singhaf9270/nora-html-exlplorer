@@ -123,7 +123,8 @@ const en = {
     readingModes: [
       ['paginated', 'Paginated (By Section)'],
       ['book', 'Book Reader (Page by Page / Swipe)'],
-      ['scroll', 'Full Scroll (Continuous)']
+      ['scroll', 'Full Scroll (Continuous)'],
+      ['focus', 'Distraction-free reading']
     ],
     readerLangs: [
       ['auto', 'Auto-detect from note'],
@@ -178,6 +179,16 @@ const en = {
     setCustomCssFileDesc: 'Lists only .css files in Obsidian snippets (or your Vault) whose filename starts with "nora" (e.g., nora-sepia.css).',
     setCustomCssNone: 'None (Disabled)',
     setCustomCssRefresh: 'Refresh snippets list',
+    setRemoteSnippetsName: 'Nora themes on GitHub',
+    setRemoteSnippetsDesc: 'Browse Nora CSS themes online, preview them, and download them into your Obsidian snippets folder.',
+    setRemoteSnippetsBrowse: 'Browse and download themes',
+    remoteSnippetsTitle: 'Nora themes',
+    remoteSnippetsLoading: 'Loading themes…',
+    remoteSnippetsFailed: 'Could not load themes. Check your internet connection and try again.',
+    remoteSnippetPreview: 'Preview',
+    remoteSnippetDownload: 'Download & activate',
+    remoteSnippetDownloaded: 'Theme downloaded and activated for the reader.',
+    remoteSnippetPreviewHint: 'This is a sample preview of the selected theme.',
     setCustomCssName: 'Custom CSS',
     setCustomCssDesc: 'Inline CSS rules injected at the end of the exported HTML reader stylesheet (overrides default styles and custom CSS file).',
     setCustomCssPh: '.article h1 { color: #c2513d; }\n.article p { text-align: justify; }',
@@ -295,6 +306,7 @@ const en = {
       rmPaginated: 'Paginated',
       rmBook: 'Book',
       rmScroll: 'Full Scroll',
+      rmFocus: 'Focus reading',
       setFontFamily: 'Font Family',
       setPalette: 'Color Palette',
       setCoverStyle: 'Cover Style',
