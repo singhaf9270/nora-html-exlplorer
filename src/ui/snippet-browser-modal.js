@@ -48,8 +48,8 @@ class NoraSnippetBrowserModal extends Modal {
     this.selectedTitle = stageHead.createEl('strong', { text: isFa ? 'پیش‌نمایش قالب' : 'Theme preview' });
     stageHead.createEl('span', { text: isFa ? 'نمای نزدیک به کتاب‌خوان نورا' : 'Nora reader preview' });
     const directionControls = stageHead.createDiv({ cls: 'nora-snippet-direction-controls', attr: { role: 'group', 'aria-label': isFa ? 'جهت نمایش پیش‌نمایش' : 'Preview text direction' } });
-    this.rtlBtn = directionControls.createEl('button', { text: t.remoteSnippetRtl, attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'rtl') } });
-    this.ltrBtn = directionControls.createEl('button', { text: t.remoteSnippetLtr, attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'ltr') } });
+    this.rtlBtn = directionControls.createEl('button', { text: t.remoteSnippetRtl, cls: this.previewDirection === 'rtl' ? 'is-active' : '', attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'rtl') } });
+    this.ltrBtn = directionControls.createEl('button', { text: t.remoteSnippetLtr, cls: this.previewDirection === 'ltr' ? 'is-active' : '', attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'ltr') } });
     this.rtlBtn.addEventListener('click', () => this.setPreviewDirection('rtl'));
     this.ltrBtn.addEventListener('click', () => this.setPreviewDirection('ltr'));
     this.previewFrame = stage.createEl('iframe', { cls: 'nora-remote-snippet-preview' });
