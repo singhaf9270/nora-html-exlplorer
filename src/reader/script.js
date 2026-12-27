@@ -601,6 +601,36 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
   document.querySelector('#settingsClose').onclick=()=>toggleSettings(false);
   setShade.onclick=()=>toggleSettings(false);
 
+  const focusControls=document.querySelector('#focusControls');
+  let focusControlsTimer=null;
+  const hideFocusControls=()=>{
+    if(!focusControls) return;
+    focusControls.classList.remove('visible');
+    clearTimeout(focusControlsTimer);
+  };
+  const showFocusControls=()=>{
+    if(!focusControls||!isFocusMode()) return;
+    focusControls.classList.add('visible');
+    clearTimeout(focusControlsTimer);
+    focusControlsTimer=setTimeout(()=>{
+      if(!setDrawer.classList.contains('open')&&!tocDrawer.classList.contains('open')) hideFocusControls();
+    },3600);
+  };
+  document.querySelector('#focusSettingsBtn').onclick=()=>{showFocusControls();toggleSettings(true)};
+  document.querySelector('#focusTocBtn').onclick=()=>{showFocusControls();toggleToc(true)};
+  document.querySelector('#focusExitBtn').onclick=()=>{
+    prefs.readingMode=prefs.previousReadingMode&&prefs.previousReadingMode!=='focus'?prefs.previousReadingMode:'scroll';
+    applyPrefs();
+    hideFocusControls();
+  };
+  document.addEventListener('click',e=>{
+    if(!isFocusMode()||e.target.closest('.focus-controls,.settings-drawer,.toc-drawer,.settings-shade,.toc-shade,a,button,input,textarea,select,video,audio,pre,table')) return;
+    if(focusControls.classList.contains('visible')) hideFocusControls();
+    else showFocusControls();
+  });
+  document.querySelector('#settingsClose').addEventListener('click',()=>{if(isFocusMode())showFocusControls()});
+  document.querySelector('#tocClose').addEventListener('click',()=>{if(isFocusMode())showFocusControls()});
+
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
       if(mmdLb.classList.contains('open')){closeMmdLb();return}
@@ -666,6 +696,7 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     if(!isPreview){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch(e){}}
   }
   applyPrefs();
+  if(isFocusMode()) showFocusControls();
 
   document.querySelector('#smaller').onclick=()=>{prefs.size=Math.max(12,(prefs.size||16)-1);applyPrefs()};
   document.querySelector('#bigger').onclick=()=>{prefs.size=Math.min(28,(prefs.size||16)+1);applyPrefs()};
