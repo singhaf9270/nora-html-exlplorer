@@ -17,6 +17,12 @@ Create beautiful, standalone HTML reading experiences from your Obsidian notes. 
 - **Interactive reader:** Table of contents, text search, bookmarks, highlights, annotations, footnotes, and print/PDF support.
 - **Frontmatter metadata:** Use note metadata for the exported cover and document details.
 
+## What's new in 1.3.3
+
+Version 1.3.3 brings together the structural and development improvements from the 1.3.2 cycle with the latest reader and theme-gallery updates. It adds a more usable focus-reading control bar, quick access to the table of contents and reader settings, and a redesigned remote theme browser with a realistic bilingual book preview. The codebase is organized into dedicated modules, and GitHub Actions provides automated checks and release builds.
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete release notes.
+
 ## Installation
 
 ### Community plugins
