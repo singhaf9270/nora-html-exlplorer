@@ -634,9 +634,11 @@
 @media(max-width:480px){.nora-channel-grid{gap:6px}.nora-support a.nora-channel{padding:12px 4px 10px}.nora-channel-logo{width:36px;height:36px}.nora-channel-handle{display:none}.nora-donation{padding:12px;gap:10px}.nora-support a.nora-donation-button{width:100%}}
 
 /* ===== Remote Nora theme gallery ===== */
-.modal.nora-snippet-browser{width:min(1040px,94vw);max-width:1040px}
-.modal.nora-snippet-browser .modal-content{padding:0;overflow:hidden}
-.nora-snippet-browser-content{padding:22px!important;direction:inherit}
+.modal.nora-snippet-browser{width:min(1040px,94vw);max-width:1040px;max-height:90vh}
+.modal.nora-snippet-browser .modal-content{padding:0;overflow-y:auto;overflow-x:hidden;max-height:88vh;overscroll-behavior:contain}
+.nora-snippet-browser-content{padding:22px!important}
+.nora-snippet-browser-content.nora-snippet-rtl{direction:rtl;text-align:right}
+.nora-snippet-browser-content.nora-snippet-ltr{direction:ltr;text-align:left}
 .nora-snippet-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
 .nora-snippet-heading h2{margin:0 0 5px;font-size:20px;font-weight:800}
 .nora-snippet-heading p{margin:0;color:var(--text-muted);font-size:12.5px;line-height:1.7}
@@ -660,19 +662,31 @@
 .nora-snippet-stage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
 .nora-snippet-stage-head strong{font-size:13px;font-weight:800}
 .nora-snippet-stage-head span{font-size:10.5px;color:var(--text-faint)}
+.nora-snippet-direction-controls{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--background-modifier-border);border-radius:9px;background:var(--background-secondary);direction:ltr;flex-shrink:0}
+.nora-snippet-direction-controls button{min-height:28px;padding:3px 9px;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
+.nora-snippet-direction-controls button.is-active{background:var(--interactive-accent);color:var(--text-on-accent,#fff)}
+.nora-snippet-preview-status{font-size:11px;color:var(--text-muted);line-height:1.5;min-height:18px}
+.nora-snippet-rtl .nora-snippet-header,.nora-snippet-rtl .nora-snippet-stage-head{direction:rtl}
+.nora-snippet-ltr .nora-snippet-header,.nora-snippet-ltr .nora-snippet-stage-head{direction:ltr}
+.nora-snippet-rtl .nora-snippet-row-arrow{transform:scaleX(-1)}
+.nora-remote-snippet-row{min-height:58px}
+.nora-remote-snippet-row:focus-visible,.nora-snippet-direction-controls button:focus-visible,.nora-remote-snippet-actions button:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:2px}
 .nora-remote-snippet-preview{display:block;width:100%;height:430px;min-height:330px;border:1px solid var(--background-modifier-border);border-radius:13px;background:#f3f5fb}
-.nora-remote-snippet-actions{display:flex;justify-content:flex-end;align-items:center;padding-top:2px}
-.nora-remote-snippet-actions button{min-width:150px;min-height:38px;border-radius:10px;font-weight:750}
+.nora-remote-snippet-actions{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;align-items:center;padding:10px 0 2px;background:var(--background-primary);border-top:1px solid var(--background-modifier-border)}
+.nora-remote-snippet-actions button{min-width:190px;min-height:44px;border-radius:10px;font-weight:750}
 @media(max-width:720px){
   .modal.nora-snippet-browser{width:calc(100vw - 20px);max-width:none}
   .nora-snippet-browser-content{padding:15px!important}
   .nora-snippet-layout{grid-template-columns:1fr;gap:12px;min-height:0}
-  .nora-remote-snippet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:185px;overflow:auto}
+  .nora-remote-snippet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px;overflow:auto}
   .nora-remote-snippet-row{padding:8px;gap:7px}
   .nora-snippet-swatch{width:27px;height:34px;flex-basis:27px}
   .nora-snippet-row-copy strong{font-size:11px}
   .nora-snippet-filename{display:none}
   .nora-snippet-stage-head span{display:none}
-  .nora-remote-snippet-preview{height:360px;min-height:300px}
-  .nora-remote-snippet-actions button{width:100%}
+  .nora-snippet-stage-head{flex-wrap:wrap}
+  .nora-snippet-direction-controls{margin-inline-start:auto}
+  .nora-remote-snippet-preview{height:320px;min-height:260px}
+  .nora-remote-snippet-actions{padding:9px 0 calc(8px + env(safe-area-inset-bottom))}
+  .nora-remote-snippet-actions button{width:100%;min-height:46px}
 }
