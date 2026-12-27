@@ -170,7 +170,7 @@ class NoraSnippetBrowserModal extends Modal {
     const requestId = ++this.previewRequestId;
     this.downloadBtn.disabled = true;
     this.previewStatus.setText(this.plugin.getUiLang() === 'fa' ? 'در حال بارگذاری پیش‌نمایش…' : 'Loading preview…');
-    this.selectedTitle.setText(item.name.replace(/^Nora\\s*-\\s*/i, '').replace(/\\.css$/i, ''));
+    this.selectedTitle.setText(item.name.replace(/^Nora\s*-\s*/i, '').replace(/\.css$/i, ''));
     this.rows.forEach((row, name) => {
       const active = name === item.name;
       row.classList.toggle('is-selected', active);
