@@ -20,10 +20,12 @@ jobs:
     name: Build and publish release
     runs-on: ubuntu-latest
     steps:
-      - name: Check out tagged source
+      - name: Check out release source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          # For manual runs, build the selected version from the current main commit.
+          # For tag pushes, github.sha is already the tagged commit.
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -72,7 +74,9 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # If the tag does not exist yet, create it at the exact commit we just built.
             gh release create "$RELEASE_TAG" \
+              --target "$GITHUB_SHA" \
               --title "Nora HTML Exporter $RELEASE_TAG" \
               --generate-notes
           fi
