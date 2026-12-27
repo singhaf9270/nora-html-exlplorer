@@ -1,0 +1,34 @@
+# Changelog
+
+## 1.3.3
+
+This release combines the improvements introduced during the 1.3.2 and 1.3.3 development cycle.
+
+### Reader and export experience
+- Export a single Obsidian note as a standalone HTML book with a customizable cover and reading appearance.
+- Export an entire folder and its optional subfolders as one merged HTML book, with each note becoming a chapter.
+- Choose the heading level used to identify chapters in merged folder exports.
+- Embed local Vault images and supported attachments so exported books can be read offline.
+- Preview notes inside Obsidian before exporting and use saved defaults for quick export.
+- Customize the reader with light and dark themes, color palettes, cover styles, text direction, font size, and page width.
+- Use the reader's table of contents, search, bookmarks, highlights, annotations, footnotes, and print/PDF support.
+- Keep the plugin interface and exported reader in Persian or English, with RTL/LTR layout support.
+
+### New in the 1.3.3 reader
+- Added a floating, e-book-style control bar to distraction-free reading mode.
+- Added quick access to the table of contents and typography/reader settings while staying in focus mode.
+- Added a direct control to leave focus mode and return to the regular reading layout.
+- Controls appear when the reader is tapped or clicked and fade away after a short period to keep the page uncluttered.
+- Reworked the remote theme gallery with a clearer theme list and a larger preview area.
+- Added a more realistic sample-book preview in Persian and English, including headings, paragraphs, quotations, and lists.
+- Improved the theme gallery's responsive layout for smaller screens.
+
+### Engineering and maintenance
+- Reorganized the plugin into focused source modules for attachments, Markdown rendering, metadata, reader generation, interface components, translations, and shared utilities.
+- Added automated lint and build checks through GitHub Actions.
+- Added a GitHub Actions release workflow to build and publish plugin release assets.
+- Improved the release workflow to support the repository's numeric version tags and to handle manual release runs more reliably.
+
+### Compatibility
+- Minimum supported Obsidian version: 1.4.0.
+- Supports Obsidian desktop and mobile.
