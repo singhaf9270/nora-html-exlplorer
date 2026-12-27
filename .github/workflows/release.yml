@@ -4,7 +4,13 @@ on:
   push:
     tags:
       - 'v*'
-      - '1.*'
+      - '*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to build and publish (for example 1.3.2)'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -17,7 +23,7 @@ jobs:
       - name: Check out tagged source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -30,7 +36,7 @@ jobs:
 
       - name: Verify tag and plugin versions
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -60,12 +66,22 @@ jobs:
           test -s manifest.json
           test -s styles.css
 
-      - name: Publish GitHub Release
+      - name: Create release if needed
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" \
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --title "Nora HTML Exporter $RELEASE_TAG" \
+              --generate-notes
+          fi
+
+      - name: Upload or replace release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
             main.js manifest.json styles.css \
-            --title "Nora HTML Exporter $RELEASE_TAG" \
-            --generate-notes
+            --clobber
