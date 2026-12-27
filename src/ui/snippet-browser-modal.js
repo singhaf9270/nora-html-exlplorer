@@ -13,6 +13,9 @@ class NoraSnippetBrowserModal extends Modal {
     this.items = [];
     this.selected = null;
     this.rows = new Map();
+    this.previewDirection = plugin.getUiLang() === 'fa' ? 'rtl' : 'ltr';
+    this.previewRequestId = 0;
+    this.currentCss = '';
   }
 
   async onOpen() {
@@ -26,6 +29,8 @@ class NoraSnippetBrowserModal extends Modal {
     const isFa = this.plugin.getUiLang() === 'fa';
     this.contentEl.empty();
     this.contentEl.addClass('nora-snippet-browser-content');
+    this.contentEl.addClass(isFa ? 'nora-snippet-rtl' : 'nora-snippet-ltr');
+    this.contentEl.setAttribute('dir', isFa ? 'rtl' : 'ltr');
 
     const header = this.contentEl.createDiv({ cls: 'nora-snippet-header' });
     const heading = header.createDiv({ cls: 'nora-snippet-heading' });
@@ -42,20 +47,40 @@ class NoraSnippetBrowserModal extends Modal {
     const stageHead = stage.createDiv({ cls: 'nora-snippet-stage-head' });
     this.selectedTitle = stageHead.createEl('strong', { text: isFa ? 'پیش‌نمایش قالب' : 'Theme preview' });
     stageHead.createEl('span', { text: isFa ? 'نمای نزدیک به کتاب‌خوان نورا' : 'Nora reader preview' });
+    const directionControls = stageHead.createDiv({ cls: 'nora-snippet-direction-controls', attr: { role: 'group', 'aria-label': isFa ? 'جهت نمایش پیش‌نمایش' : 'Preview text direction' } });
+    this.rtlBtn = directionControls.createEl('button', { text: t.remoteSnippetRtl, attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'rtl') } });
+    this.ltrBtn = directionControls.createEl('button', { text: t.remoteSnippetLtr, attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'ltr') } });
+    this.rtlBtn.addEventListener('click', () => this.setPreviewDirection('rtl'));
+    this.ltrBtn.addEventListener('click', () => this.setPreviewDirection('ltr'));
     this.previewFrame = stage.createEl('iframe', { cls: 'nora-remote-snippet-preview' });
     this.previewFrame.setAttribute('title', t.remoteSnippetPreview);
     this.previewFrame.setAttribute('sandbox', '');
     this.previewFrame.setAttribute('loading', 'lazy');
     this.previewFrame.srcdoc = this.buildPreviewDocument('', isFa);
 
+    this.previewStatus = stage.createDiv({ cls: 'nora-snippet-preview-status', text: isFa ? 'برای نصب، قالب را انتخاب کنید.' : 'Select a theme to install it.' });
     this.actionsEl = stage.createDiv({ cls: 'nora-remote-snippet-actions' });
     this.downloadBtn = this.actionsEl.createEl('button', { text: t.remoteSnippetDownload, cls: 'mod-cta' });
+    this.downloadBtn.setAttribute('aria-label', t.remoteSnippetDownload);
     this.downloadBtn.disabled = true;
     this.downloadBtn.addEventListener('click', () => { void this.downloadSelected(); });
   }
 
-  buildPreviewDocument(css, isFa) {
-    const direction = isFa ? 'rtl' : 'ltr';
+  setPreviewDirection(direction) {
+    this.previewDirection = direction === 'rtl' ? 'rtl' : 'ltr';
+    this.rtlBtn.classList.toggle('is-active', this.previewDirection === 'rtl');
+    this.ltrBtn.classList.toggle('is-active', this.previewDirection === 'ltr');
+    this.rtlBtn.setAttribute('aria-pressed', String(this.previewDirection === 'rtl'));
+    this.ltrBtn.setAttribute('aria-pressed', String(this.previewDirection === 'ltr'));
+    if (this.currentCss) this.renderPreview();
+  }
+
+  renderPreview() {
+    this.previewFrame.srcdoc = this.buildPreviewDocument(this.currentCss, this.plugin.getUiLang() === 'fa', this.previewDirection);
+  }
+
+  buildPreviewDocument(css, isFa, direction) {
+    direction = direction || (isFa ? 'rtl' : 'ltr');
     const sample = isFa
       ? `<div class="readerbar"><span class="brand">NORA</span><span class="preview-meta">مطالعه آرام و متمرکز</span><span>☷　Aa</span></div>
         <main class="book">
@@ -142,8 +167,10 @@ class NoraSnippetBrowserModal extends Modal {
   async preview(item) {
     const t = I18N[this.plugin.getUiLang()];
     this.selected = item;
+    const requestId = ++this.previewRequestId;
     this.downloadBtn.disabled = true;
-    this.selectedTitle.setText(item.name.replace(/^Nora\s*-\s*/i, '').replace(/\.css$/i, ''));
+    this.previewStatus.setText(this.plugin.getUiLang() === 'fa' ? 'در حال بارگذاری پیش‌نمایش…' : 'Loading preview…');
+    this.selectedTitle.setText(item.name.replace(/^Nora\\s*-\\s*/i, '').replace(/\\.css$/i, ''));
     this.rows.forEach((row, name) => {
       const active = name === item.name;
       row.classList.toggle('is-selected', active);
@@ -153,26 +180,33 @@ class NoraSnippetBrowserModal extends Modal {
       const response = await requestUrl({ url: item.download_url, method: 'GET' });
       const css = String(response.text || '');
       if (!css.trim()) throw new Error('Empty CSS snippet');
-      this.previewFrame.srcdoc = this.buildPreviewDocument(css, this.plugin.getUiLang() === 'fa');
+      if (requestId !== this.previewRequestId) return;
+      this.currentCss = css;
+      this.renderPreview();
+      this.previewStatus.setText(this.plugin.getUiLang() === 'fa' ? 'پیش‌نمایش آماده است؛ برای نصب روی دکمه زیر بزنید.' : 'Preview ready. Use the button below to install this theme.');
       this.downloadBtn.disabled = false;
     } catch (error) {
+      if (requestId !== this.previewRequestId) return;
       console.error('[Nora] Failed to preview snippet:', error);
+      this.previewStatus.setText(t.remoteSnippetsFailed);
       new Notice(t.remoteSnippetsFailed);
     }
   }
 
   async downloadSelected() {
     if (!this.selected) return;
+    const item = this.selected;
     const t = I18N[this.plugin.getUiLang()];
     this.downloadBtn.disabled = true;
+    this.downloadBtn.setText(t.remoteSnippetInstalling);
     try {
-      const response = await requestUrl({ url: this.selected.download_url, method: 'GET' });
+      const response = await requestUrl({ url: item.download_url, method: 'GET' });
       const css = String(response.text || '');
       if (!css.trim()) throw new Error('Empty CSS snippet');
       const configDir = (this.app.vault && this.app.vault.configDir) || '.obsidian';
       const folder = normalizePath(configDir + '/snippets');
       if (!(await this.app.vault.adapter.exists(folder))) await this.app.vault.adapter.mkdir(folder);
-      const path = normalizePath(folder + '/' + this.selected.name);
+      const path = normalizePath(folder + '/' + item.name);
       await this.app.vault.adapter.write(path, css);
       await this.onDownloaded(path);
       new Notice(t.remoteSnippetDownloaded);
@@ -180,12 +214,15 @@ class NoraSnippetBrowserModal extends Modal {
     } catch (error) {
       console.error('[Nora] Failed to download snippet:', error);
       new Notice(t.remoteSnippetsFailed);
+      this.downloadBtn.setText(t.remoteSnippetDownload);
       this.downloadBtn.disabled = false;
     }
   }
 
   onClose() {
     this.contentEl.removeClass('nora-snippet-browser-content');
+    this.contentEl.removeClass('nora-snippet-rtl');
+    this.contentEl.removeClass('nora-snippet-ltr');
     this.contentEl.empty();
   }
 }
