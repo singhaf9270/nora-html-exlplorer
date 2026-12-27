@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tag and plugin versions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          const tagVersion = process.env.RELEASE_TAG.replace(/^v/, '');
+          if (!pkg.version || pkg.version !== manifest.version) {
+            console.error(`Version mismatch: package.json=${pkg.version}, manifest.json=${manifest.version}`);
+            process.exit(1);
+          }
+          if (tagVersion !== pkg.version) {
+            console.error(`Tag ${process.env.RELEASE_TAG} does not match plugin version ${pkg.version}`);
+            process.exit(1);
+          }
+          console.log(`Preparing Nora HTML Exporter ${pkg.version}`);
+          NODE
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build plugin
+        run: npm run build
+
+      - name: Verify release files
+        run: |
+          test -s main.js
+          test -s manifest.json
+          test -s styles.css
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            main.js manifest.json styles.css \
+            --title "Nora HTML Exporter $RELEASE_TAG" \
+            --generate-notes
