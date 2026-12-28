@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.4
+
+### Maintenance and compatibility
+- Fixed the Community Plugins manifest validation error by removing the redundant product name from the plugin description.
+- Removed an unsupported text-justification declaration from the Editorial Minimal reader theme while preserving justified paragraph alignment.
+- Added GitHub artifact attestations for the release assets so their build provenance can be verified.
+- Updated the release workflow permissions required to generate provenance attestations.
+- Kept the configured project support link unchanged.
+
 ## 1.3.3
 
 This release combines the improvements introduced during the 1.3.2 and 1.3.3 development cycle.
