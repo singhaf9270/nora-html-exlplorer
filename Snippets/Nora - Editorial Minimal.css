@@ -14,7 +14,6 @@ body.night .book {
 /* ۲. تایپوگرافی تمیز و هم‌ترازی پاراگراف‌ها */
 .article p {
   text-align: justify;
-  text-justify: inter-word;
   margin: 1.05em 0;
 }
 
