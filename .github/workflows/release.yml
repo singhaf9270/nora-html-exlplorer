@@ -2,13 +2,15 @@ name: Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
       - '*.*.*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing version tag to build and publish (for example 1.3.4)'
+        description: 'Version tag to build and publish (for example 1.3.4)'
         required: true
         type: string
 
@@ -36,9 +38,39 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify tag and plugin versions
+      - name: Determine release tag
+        id: release
         env:
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag || '' }}
+        run: |
+          RELEASE_TAG="$INPUT_TAG"
+          if [ -z "$RELEASE_TAG" ]; then
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              RELEASE_TAG="$(node -p "require('./package.json').version")"
+            else
+              RELEASE_TAG="$GITHUB_REF_NAME"
+            fi
+          fi
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "Preparing release tag: $RELEASE_TAG"
+
+      - name: Avoid republishing an existing version on ordinary main pushes
+        id: release_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ] && gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Release $RELEASE_TAG already exists; skipping this main-branch push."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify tag and plugin versions
+        if: steps.release_guard.outputs.skip != 'true'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -57,18 +89,22 @@ jobs:
           NODE
 
       - name: Run ESLint
+        if: steps.release_guard.outputs.skip != 'true'
         run: npm run lint
 
       - name: Build plugin
+        if: steps.release_guard.outputs.skip != 'true'
         run: npm run build
 
       - name: Verify release files
+        if: steps.release_guard.outputs.skip != 'true'
         run: |
           test -s main.js
           test -s manifest.json
           test -s styles.css
 
       - name: Attest release assets
+        if: steps.release_guard.outputs.skip != 'true'
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
@@ -77,9 +113,10 @@ jobs:
             styles.css
 
       - name: Create release if needed
+        if: steps.release_guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
@@ -89,9 +126,10 @@ jobs:
           fi
 
       - name: Upload or replace release assets
+        if: steps.release_guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           gh release upload "$RELEASE_TAG" \
             main.js manifest.json styles.css \
