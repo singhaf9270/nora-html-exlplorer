@@ -25,6 +25,7 @@
 - Quick export keeps the note's `docType`; exporting only writes properties you actually changed.
 - First install no longer shows an "updated" popup; the guide refreshes after updates; guide table-of-contents links work.
 - The rebuilt `main.js` in the repository matches the source again.
+- Restored the Community Plugins manifest description so the community listing review passes.
 
 ## 1.3.4
 
