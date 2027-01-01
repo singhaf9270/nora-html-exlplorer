@@ -120,7 +120,7 @@
 }
 .nora-ui input[type="checkbox"].nora-switch::after {
   content: ''; display: block; position: absolute; top: 2px; left: 2px; right: auto; bottom: auto; width: 16px; height: 16px;
-  border: 0; border-radius: 50%; background: #fff; -webkit-mask: none; mask: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
   transform: none; transition: transform .15s;
 }
 .nora-ui input[type="checkbox"].nora-switch:checked {background: var(--interactive-accent);}
@@ -168,7 +168,7 @@
 .modal.nora-gallery-modal .modal-content {display: flex; flex-direction: column; overflow: hidden;}
 .nora-gallery {flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);}
 .nora-gallery-side {display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--nora-line); background: var(--nora-raised);}
-.nora-gallery-status {display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 7px; row-gap: 2px; padding: 9px 12px; border-bottom: 1px solid var(--nora-line); color: var(--text-muted); font-size: 11.5px; line-height: 1.7;}
+.nora-gallery-status {display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 7px; padding: 9px 12px; border-bottom: 1px solid var(--nora-line); color: var(--text-muted); font-size: 11.5px; line-height: 1.7;}
 .nora-gallery-status button.nora-btn {grid-column: 2; justify-self: start;}
 .nora-gallery-status.is-online .nora-icon {color: var(--color-green);}
 .nora-gallery-status.is-ratelimit .nora-icon, .nora-gallery-status.is-offline .nora-icon {color: var(--color-orange);}
@@ -568,7 +568,7 @@
   .nora-ui .nora-card {margin-inline: 10px;}
   .nora-pills {margin-inline: 10px;}
   .nora-footer {padding-inline: 12px;}
-  .nora-footer-group, .nora-footer-group.is-end {display: contents;}
+   .nora-footer-group, .nora-footer-group.is-end {display: flex; flex-wrap: wrap; align-items: center;}
   .nora-footer button.nora-btn {flex: 1 1 120px; min-height: 40px;}
   .nora-footer button.nora-btn.primary {order: 2; flex: 1 1 100%;}
   .nora-gallery-toolbar button.nora-btn {flex: 1 1 auto;}
