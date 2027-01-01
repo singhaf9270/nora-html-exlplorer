@@ -1,229 +1,418 @@
 'use strict';
 
-const { Modal, Notice, requestUrl, normalizePath } = require('obsidian');
-const { I18N } = require('../i18n');
+const { Modal, Notice, Platform } = require('obsidian');
+const { I18N } = require('../i18n/index');
+const { buildStandaloneHtml } = require('../reader/build-html');
+const { BUILTIN_THEMES, themeInfo, snippetPath, listRemoteThemes, fetchRemoteCss, themeLook } = require('../utils/themes');
+const { plain, prepareModal, modalHeader, icon, button, segmented, themeThumb } = require('./components');
 
-const SNIPPETS_API = 'https://api.github.com/repos/singhaf9270/nora-html-exlplorer/contents/Snippets?ref=main';
+/* =========================================================
+   گالری قالب‌های آمادهٔ نورا
+   Built-in themes show immediately; GitHub only refreshes them.
+   ========================================================= */
+
+const DEVICE_WIDTH = { desktop: 1080, mobile: 390 };
+const sameCss = (a, b) => String(a).replace(/\r\n?/g, '\n').trim() === String(b).replace(/\r\n?/g, '\n').trim();
+
+const SAMPLES = {
+  fa: {
+    title: 'هنرِ خواندنِ عمیق',
+    docType: 'کتابخانهٔ نورا',
+    subtitle: 'یادداشت‌هایی دربارهٔ تمرکز و لذت مطالعه',
+    author: 'نورا',
+    md: [
+      '# قدرت یک صفحه در هر بار',
+      'خواندن فقط عبور چشم از روی واژه‌ها نیست؛ **فرصتی برای مکث** و ساختن معنایی تازه است. با ==هایلایت==، [پیوند](https://obsidian.md) و `کد درون‌خطی` ظاهر متن را بسنجید.',
+      '## آرام‌تر بخوانیم',
+      '> گاهی یک جملهٔ خوب، دریچه‌ای تازه به جهان باز می‌کند.',
+      '- خوانایی و تضاد رنگی مناسب\n- فاصله‌گذاری متعادل\n    - میان بندها و تیترها\n- [x] هماهنگ در روز و شب',
+      '| ویژگی | مقدار |\n| --- | --- |\n| فونت | وزیرمتن |\n| حالت | روز و شب |',
+      '```js\nconst page = 1; // نمونهٔ کد\n```',
+      '---',
+      'پاراگراف پایانی برای دیدن فاصله‌ها و رنگ پس‌زمینه.'
+    ].join('\n\n')
+  },
+  en: {
+    title: 'The Art of Deep Reading',
+    docType: 'Nora Library',
+    subtitle: 'Notes on focus and the joy of reading',
+    author: 'Nora',
+    md: [
+      '# One page at a time',
+      'Reading is more than moving your eyes across words; it is **a chance to pause** and build new meaning. Judge the look of ==highlights==, [links](https://obsidian.md) and `inline code`.',
+      '## Read at a gentler pace',
+      '> Sometimes a single good sentence opens a new window on the world.',
+      '- Readable text and contrast\n- Balanced spacing\n    - between paragraphs and headings\n- [x] Works in light and dark',
+      '| Feature | Value |\n| --- | --- |\n| Font | Vazirmatn |\n| Mode | Light and dark |',
+      '```js\nconst page = 1; // sample code\n```',
+      '---',
+      'A closing paragraph to show spacing and the page background.'
+    ].join('\n\n')
+  }
+};
 
 class NoraSnippetBrowserModal extends Modal {
-  constructor(app, plugin, onDownloaded) {
+  constructor(app, plugin, onChange, initialFile) {
     super(app);
     this.plugin = plugin;
-    this.onDownloaded = onDownloaded;
-    this.items = [];
-    this.selected = null;
-    this.rows = new Map();
-    this.previewDirection = plugin.getUiLang() === 'fa' ? 'rtl' : 'ltr';
-    this.previewRequestId = 0;
-    this.currentCss = '';
+    this.onChange = onChange;
+    this.items = BUILTIN_THEMES.map(t => ({ file: t.file, builtinCss: t.css, remoteCss: '', url: '' }));
+    this.installed = new Map();
+    this.selectedFile = initialFile || '';
+    this.status = 'loading';
+    this.alive = false;
+    this.busy = false;
+    this.confirmUpdate = '';
+    this.previewKey = null;
   }
 
-  async onOpen() {
-    this.modalEl.addClass('nora-snippet-browser');
+  onOpen() {
+    const settings = this.plugin.settings;
+    this.alive = true;
+    this.lang = this.plugin.getUiLang();
+    this.t = I18N[this.lang];
+    this.view = {
+      page: 'cover',
+      theme: settings.theme === 'dark' ? 'dark' : 'light',
+      direction: this.lang === 'en' ? 'ltr' : 'rtl',
+      device: Platform && Platform.isMobile ? 'mobile' : 'desktop'
+    };
+    const activeFile = (settings.customCssPath || '').split('/').pop();
+    const has = file => this.items.some(i => i.file === file);
+    if (!has(this.selectedFile)) this.selectedFile = has(activeFile) ? activeFile : this.items[0].file;
     this.render();
-    await this.loadSnippets();
-  }
-
-  render() {
-    const t = I18N[this.plugin.getUiLang()];
-    const isFa = this.plugin.getUiLang() === 'fa';
-    this.contentEl.empty();
-    this.contentEl.addClass('nora-snippet-browser-content');
-    this.contentEl.addClass(isFa ? 'nora-snippet-rtl' : 'nora-snippet-ltr');
-    this.contentEl.setAttribute('dir', isFa ? 'rtl' : 'ltr');
-
-    const header = this.contentEl.createDiv({ cls: 'nora-snippet-header' });
-    const heading = header.createDiv({ cls: 'nora-snippet-heading' });
-    heading.createEl('h2', { text: t.remoteSnippetsTitle });
-    heading.createEl('p', { text: t.remoteSnippetPreviewHint });
-
-    const layout = this.contentEl.createDiv({ cls: 'nora-snippet-layout' });
-    const sidebar = layout.createDiv({ cls: 'nora-snippet-sidebar' });
-    sidebar.createEl('div', { cls: 'nora-snippet-section-label', text: isFa ? 'قالب‌های موجود' : 'AVAILABLE THEMES' });
-    this.statusEl = sidebar.createDiv({ cls: 'nora-snippet-status', text: t.remoteSnippetsLoading });
-    this.listEl = sidebar.createDiv({ cls: 'nora-remote-snippet-list' });
-
-    const stage = layout.createDiv({ cls: 'nora-snippet-stage' });
-    const stageHead = stage.createDiv({ cls: 'nora-snippet-stage-head' });
-    this.selectedTitle = stageHead.createEl('strong', { text: isFa ? 'پیش‌نمایش قالب' : 'Theme preview' });
-    stageHead.createEl('span', { text: isFa ? 'نمای نزدیک به کتاب‌خوان نورا' : 'Nora reader preview' });
-    const directionControls = stageHead.createDiv({ cls: 'nora-snippet-direction-controls', attr: { role: 'group', 'aria-label': isFa ? 'جهت نمایش پیش‌نمایش' : 'Preview text direction' } });
-    this.rtlBtn = directionControls.createEl('button', { text: t.remoteSnippetRtl, cls: this.previewDirection === 'rtl' ? 'is-active' : '', attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'rtl') } });
-    this.ltrBtn = directionControls.createEl('button', { text: t.remoteSnippetLtr, cls: this.previewDirection === 'ltr' ? 'is-active' : '', attr: { type: 'button', 'aria-pressed': String(this.previewDirection === 'ltr') } });
-    this.rtlBtn.addEventListener('click', () => this.setPreviewDirection('rtl'));
-    this.ltrBtn.addEventListener('click', () => this.setPreviewDirection('ltr'));
-    this.previewFrame = stage.createEl('iframe', { cls: 'nora-remote-snippet-preview' });
-    this.previewFrame.setAttribute('title', t.remoteSnippetPreview);
-    this.previewFrame.setAttribute('sandbox', '');
-    this.previewFrame.setAttribute('loading', 'lazy');
-    this.previewFrame.srcdoc = this.buildPreviewDocument('', isFa);
-
-    this.previewStatus = stage.createDiv({ cls: 'nora-snippet-preview-status', text: isFa ? 'برای نصب، قالب را انتخاب کنید.' : 'Select a theme to install it.' });
-    this.actionsEl = stage.createDiv({ cls: 'nora-remote-snippet-actions' });
-    this.downloadBtn = this.actionsEl.createEl('button', { text: t.remoteSnippetDownload, cls: 'mod-cta' });
-    this.downloadBtn.setAttribute('aria-label', t.remoteSnippetDownload);
-    this.downloadBtn.disabled = true;
-    this.downloadBtn.addEventListener('click', () => { void this.downloadSelected(); });
-  }
-
-  setPreviewDirection(direction) {
-    this.previewDirection = direction === 'rtl' ? 'rtl' : 'ltr';
-    this.rtlBtn.classList.toggle('is-active', this.previewDirection === 'rtl');
-    this.ltrBtn.classList.toggle('is-active', this.previewDirection === 'ltr');
-    this.rtlBtn.setAttribute('aria-pressed', String(this.previewDirection === 'rtl'));
-    this.ltrBtn.setAttribute('aria-pressed', String(this.previewDirection === 'ltr'));
-    if (this.currentCss) this.renderPreview();
-  }
-
-  renderPreview() {
-    this.previewFrame.srcdoc = this.buildPreviewDocument(this.currentCss, this.plugin.getUiLang() === 'fa', this.previewDirection);
-  }
-
-  buildPreviewDocument(css, isFa, direction) {
-    direction = direction || (isFa ? 'rtl' : 'ltr');
-    const sample = isFa
-      ? `<div class="readerbar"><span class="brand">NORA</span><span class="preview-meta">مطالعه آرام و متمرکز</span><span>☷　Aa</span></div>
-        <main class="book">
-          <section class="cover active" data-cover="aurora"><div class="cover-inner"><span class="eyebrow">کتابخانه نورا</span><h1>هنرِ خواندنِ عمیق</h1><p>یادداشت‌هایی درباره تمرکز، یادگیری و لذت مطالعه</p><button class="start-reading-btn">شروع مطالعه</button></div></section>
-          <section class="chapter-page active"><div class="book-viewport"><article class="article">
-            <div class="chapter-kicker">فصل اول · اندیشه و یادگیری</div><h1>قدرت یک صفحه در هر بار</h1>
-            <p>خواندن فقط عبور چشم از روی واژه‌ها نیست؛ فرصتی است برای مکث، ارتباط دادن ایده‌ها و ساختن معنایی تازه. یک کتاب‌خوان خوب باید اجازه دهد محتوا در مرکز توجه بماند.</p>
-            <h2>آرام‌تر بخوانیم</h2><p>وقتی فاصله خطوط، اندازه قلم و پهنای ستون متن درست انتخاب شوند، چشم کمتر خسته می‌شود و ذهن فرصت بیشتری برای دنبال کردن مفهوم پیدا می‌کند. طراحی خوب، خودش را تحمیل نمی‌کند؛ فقط تجربه را بهتر می‌کند.</p>
-            <blockquote>«گاهی یک جمله خوب، دریچه‌ای تازه به جهان باز می‌کند.»</blockquote>
-            <p>در این پیش‌نمایش می‌توانید ظاهر عنوان‌ها، متن، نقل‌قول‌ها، فاصله‌ها و رنگ پس‌زمینه را در فضایی شبیه خوانشگر واقعی ببینید.</p>
-            <h2>نکته‌های کلیدی</h2><ul><li>خوانایی متن و تضاد رنگی مناسب</li><li>فاصله‌گذاری متعادل میان بخش‌ها</li><li>رنگ‌بندی هماهنگ در حالت روز و شب</li></ul>
-          </article></div><div class="chapter-footer"><span>NORA</span><span>۱ از ۱۲</span></div></section>
-        </main>`
-      : `<div class="readerbar"><span class="brand">NORA</span><span class="preview-meta">A calm reading experience</span><span>☷　Aa</span></div>
-        <main class="book">
-          <section class="cover active" data-cover="aurora"><div class="cover-inner"><span class="eyebrow">NORA LIBRARY</span><h1>The Art of Deep Reading</h1><p>Notes on focus, learning, and the joy of reading</p><button class="start-reading-btn">Start reading</button></div></section>
-          <section class="chapter-page active"><div class="book-viewport"><article class="article">
-            <div class="chapter-kicker">CHAPTER ONE · THINKING & LEARNING</div><h1>The power of one page at a time</h1>
-            <p>Reading is more than moving your eyes across words. It is an opportunity to pause, connect ideas, and build new meaning. A good reader should let the content remain at the center of attention.</p>
-            <h2>Read at a gentler pace</h2><p>When line spacing, font size, and text width are thoughtfully chosen, the eyes feel less strain and the mind has more room to follow each idea. Good design does not demand attention; it quietly improves the experience.</p>
-            <blockquote>“Sometimes a single good sentence opens a new window on the world.”</blockquote>
-            <p>This preview lets you inspect headings, body text, quotations, spacing, and background colors in a layout inspired by the real reader.</p>
-            <h2>Key details</h2><ul><li>Comfortable typography and contrast</li><li>Balanced spacing between sections</li><li>A coordinated day and night palette</li></ul>
-          </article></div><div class="chapter-footer"><span>NORA</span><span>1 of 12</span></div></section>
-        </main>`;
-
-    const baseCss = `
-      *{box-sizing:border-box}
-      :root{--bg:#f3f5fb;--paper:#fff;--ink:#25283a;--muted:#6b7280;--line:#e4e7ef;--accent:#5849c7;--accent2:#15948f;--quote-bg:#f4f2ff}
-      html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif}
-      body{padding:18px;direction:${direction};font-size:14px;line-height:1.9}
-      .readerbar{max-width:760px;margin:0 auto 16px;padding:9px 14px;background:var(--paper);border:1px solid var(--line);border-radius:13px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
-      .brand{font-weight:900;color:var(--accent);letter-spacing:.08em}
-      .book{max-width:760px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 16px 42px rgba(20,25,45,.09)}
-      .cover{min-height:210px;padding:30px 24px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#f4f2ff,#e7f6f3);color:var(--ink)}
-      .cover-inner{max-width:560px}.eyebrow,.chapter-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
-      .cover h1{font-size:clamp(24px,4vw,36px);line-height:1.3;margin:10px 0}.cover p{color:var(--muted);margin:0 0 16px}
-      .start-reading-btn{border:0;border-radius:999px;padding:9px 20px;background:var(--accent);color:white;font-weight:700}
-      .chapter-page{padding:30px 38px}.book-viewport{max-width:650px;margin:auto}
-      .article{font-size:15px;line-height:2;color:var(--ink)}.article h1{font-size:27px;line-height:1.45;margin:8px 0 22px;color:var(--ink)}
-      .article h2{font-size:19px;margin:28px 0 10px;color:var(--accent)}.article p{margin:0 0 16px;text-align:justify}
-      .article blockquote{margin:22px 0;padding:12px 18px;border-inline-start:3px solid var(--accent2);background:var(--quote-bg);border-radius:8px;color:var(--muted)}
-      .article ul{padding-inline-start:22px}.article li{margin:5px 0}
-      .chapter-footer{display:flex;justify-content:space-between;margin:22px 38px 0;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
-      ${css}
-      @media(max-width:560px){body{padding:8px}.readerbar{margin-bottom:9px}.chapter-page{padding:22px 18px}.article{font-size:14px}.article h1{font-size:23px}.chapter-footer{margin:18px}}
-    `;
-    return '<!doctype html><html lang="' + (isFa ? 'fa' : 'en') + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
-      baseCss.replace(/<\/style/gi, '<\\/style') +
-      '</style></head><body data-palette="default">' + sample + '</body></html>';
-  }
-
-  async loadSnippets() {
-    const t = I18N[this.plugin.getUiLang()];
-    try {
-      const response = await requestUrl({ url: SNIPPETS_API, method: 'GET', headers: { Accept: 'application/vnd.github+json' } });
-      const entries = response.json || JSON.parse(response.text || '[]');
-      this.items = entries
-        .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.css') && item.name.toLowerCase().startsWith('nora'))
-        .sort((a, b) => a.name.localeCompare(b.name));
-      this.statusEl.remove();
-      if (!this.items.length) {
-        this.statusEl = this.listEl.createDiv({ cls: 'nora-snippet-status', text: t.remoteSnippetsFailed });
-        return;
-      }
-      this.items.forEach((item, index) => {
-        const label = item.name.replace(/^Nora\s*-\s*/i, '').replace(/\.css$/i, '');
-        const row = this.listEl.createEl('button', { cls: 'nora-remote-snippet-row', attr: { type: 'button', 'aria-pressed': 'false' } });
-        row.createSpan({ cls: 'nora-snippet-swatch', attr: { 'aria-hidden': 'true' } });
-        const copy = row.createDiv({ cls: 'nora-snippet-row-copy' });
-        copy.createEl('strong', { text: label });
-        copy.createSpan({ text: item.name, cls: 'nora-snippet-filename' });
-        row.createSpan({ cls: 'nora-snippet-row-arrow', text: '›' });
-        row.addEventListener('click', () => { void this.preview(item); });
-        this.rows.set(item.name, row);
-        if (index === 0) void this.preview(item);
-      });
-    } catch (error) {
-      console.error('[Nora] Failed to load remote snippets:', error);
-      this.statusEl.setText(t.remoteSnippetsFailed);
-    }
-  }
-
-  async preview(item) {
-    const t = I18N[this.plugin.getUiLang()];
-    this.selected = item;
-    const requestId = ++this.previewRequestId;
-    this.downloadBtn.disabled = true;
-    this.previewStatus.setText(this.plugin.getUiLang() === 'fa' ? 'در حال بارگذاری پیش‌نمایش…' : 'Loading preview…');
-    this.selectedTitle.setText(item.name.replace(/^Nora\s*-\s*/i, '').replace(/\.css$/i, ''));
-    this.rows.forEach((row, name) => {
-      const active = name === item.name;
-      row.classList.toggle('is-selected', active);
-      row.setAttribute('aria-pressed', String(active));
-    });
-    try {
-      const response = await requestUrl({ url: item.download_url, method: 'GET' });
-      const css = String(response.text || '');
-      if (!css.trim()) throw new Error('Empty CSS snippet');
-      if (requestId !== this.previewRequestId) return;
-      this.currentCss = css;
-      this.renderPreview();
-      this.previewStatus.setText(this.plugin.getUiLang() === 'fa' ? 'پیش‌نمایش آماده است؛ برای نصب روی دکمه زیر بزنید.' : 'Preview ready. Use the button below to install this theme.');
-      this.downloadBtn.disabled = false;
-    } catch (error) {
-      if (requestId !== this.previewRequestId) return;
-      console.error('[Nora] Failed to preview snippet:', error);
-      this.previewStatus.setText(t.remoteSnippetsFailed);
-      new Notice(t.remoteSnippetsFailed);
-    }
-  }
-
-  async downloadSelected() {
-    if (!this.selected) return;
-    const item = this.selected;
-    const t = I18N[this.plugin.getUiLang()];
-    this.downloadBtn.disabled = true;
-    this.downloadBtn.setText(t.remoteSnippetInstalling);
-    try {
-      const response = await requestUrl({ url: item.download_url, method: 'GET' });
-      const css = String(response.text || '');
-      if (!css.trim()) throw new Error('Empty CSS snippet');
-      const configDir = (this.app.vault && this.app.vault.configDir) || '.obsidian';
-      const folder = normalizePath(configDir + '/snippets');
-      if (!(await this.app.vault.adapter.exists(folder))) await this.app.vault.adapter.mkdir(folder);
-      const path = normalizePath(folder + '/' + item.name);
-      await this.app.vault.adapter.write(path, css);
-      await this.onDownloaded(path);
-      new Notice(t.remoteSnippetDownloaded);
-      this.close();
-    } catch (error) {
-      console.error('[Nora] Failed to download snippet:', error);
-      new Notice(t.remoteSnippetsFailed);
-      this.downloadBtn.setText(t.remoteSnippetDownload);
-      this.downloadBtn.disabled = false;
-    }
+    void this.loadInstalled().then(() => this.refreshRemote());
   }
 
   onClose() {
-    this.contentEl.removeClass('nora-snippet-browser-content');
-    this.contentEl.removeClass('nora-snippet-rtl');
-    this.contentEl.removeClass('nora-snippet-ltr');
+    this.alive = false;
+    if (this.observer) this.observer.disconnect();
     this.contentEl.empty();
+  }
+
+  render() {
+    const t = this.t;
+    prepareModal(this, 'nora-gallery-modal', t.dir);
+    const root = this.contentEl;
+    modalHeader(root, { logo: t.logoChar, title: t.remoteSnippetsTitle, subtitle: t.remoteSnippetsIntro });
+
+    const body = root.createDiv({ cls: 'nora-gallery' });
+    const side = body.createDiv({ cls: 'nora-gallery-side' });
+    this.statusEl = side.createDiv({ attr: { role: 'status' } });
+    this.listEl = side.createDiv({ cls: 'nora-gallery-list', attr: { role: 'listbox', 'aria-label': t.remoteSnippetsTitle } });
+    this.listEl.addEventListener('keydown', e => this.onListKey(e));
+
+    const main = body.createDiv({ cls: 'nora-gallery-main' });
+    const bar = main.createDiv({ cls: 'nora-gallery-toolbar' });
+    const control = (key, label, options, iconOnly) => segmented(bar, {
+      label,
+      options,
+      iconOnly,
+      value: this.view[key],
+      onChange: v => { this.view[key] = v; this.renderPreview(); }
+    });
+    control('page', t.remoteSnippetPreview, [['cover', t.previewCover, 'book-open'], ['page', t.previewPage, 'file-text']]);
+    control('direction', t.fieldDirection, [['rtl', t.remoteSnippetRtl], ['ltr', t.remoteSnippetLtr]]);
+    control('theme', t.fieldTheme, [['light', plain(t.optLight), 'sun'], ['dark', plain(t.optDark), 'moon']], true);
+    control('device', t.previewDevice, [['desktop', t.previewDesktop, 'monitor'], ['mobile', t.previewMobile, 'smartphone']], true);
+
+    this.stageEl = main.createDiv({ cls: 'nora-gallery-stage' });
+    // Scripts only, no same-origin: the sample reader cannot touch Obsidian.
+    this.frame = this.stageEl.createEl('iframe', { attr: { title: t.remoteSnippetPreview, sandbox: 'allow-scripts' } });
+    this.detailEl = main.createDiv({ cls: 'nora-gallery-detail' });
+
+    this.observer = new ResizeObserver(() => this.fitFrame());
+    this.observer.observe(this.stageEl);
+    this.renderStatus();
+    this.renderList();
+    this.renderDetail();
+    this.renderPreview();
+  }
+
+  current() {
+    return this.items.find(i => i.file === this.selectedFile) || this.items[0];
+  }
+
+  cssFor(item) {
+    return (item && (item.remoteCss || item.builtinCss)) || '';
+  }
+
+  isActive(file) {
+    return this.plugin.settings.customCssPath === snippetPath(this.app, file);
+  }
+
+  isOutdated(item) {
+    return Boolean(item.remoteCss) && this.installed.has(item.file) && !sameCss(this.installed.get(item.file), item.remoteCss);
+  }
+
+  badgeFor(item) {
+    const t = this.t;
+    if (this.isActive(item.file)) return ['active', t.themeActive];
+    if (this.isOutdated(item)) return ['update', t.themeUpdate];
+    if (this.installed.has(item.file)) return ['installed', t.themeInstalled];
+    return item.builtinCss ? null : ['new', t.themeNew];
+  }
+
+  async loadInstalled() {
+    const adapter = this.app.vault.adapter;
+    await Promise.all(this.items.map(async item => {
+      try {
+        const path = snippetPath(this.app, item.file);
+        if (await adapter.exists(path)) this.installed.set(item.file, await adapter.read(path));
+        else this.installed.delete(item.file);
+      } catch (err) {
+        console.warn('[Nora] Could not read installed theme:', item.file, err);
+      }
+    }));
+    if (this.alive) {
+      this.renderList();
+      this.renderDetail();
+    }
+  }
+
+  async refreshRemote() {
+    this.status = 'loading';
+    this.renderStatus();
+    let remote;
+    try {
+      remote = await listRemoteThemes();
+    } catch (err) {
+      if (!this.alive) return;
+      this.status = err.reason || 'offline';
+      this.renderStatus();
+      return;
+    }
+    if (!this.alive) return;
+    for (const { file, url } of remote) {
+      const item = this.items.find(i => i.file === file);
+      if (item) item.url = url;
+      else this.items.push({ file, builtinCss: '', remoteCss: '', url });
+    }
+    this.status = 'online';
+    this.renderStatus();
+    await this.loadInstalled();
+    const wanted = this.items.filter(i => !i.builtinCss || this.installed.has(i.file) || i.file === this.selectedFile);
+    await Promise.all(wanted.map(i => this.loadRemoteCss(i)));
+  }
+
+  async loadRemoteCss(item) {
+    if (!item.url || item.remoteCss) return;
+    try {
+      item.remoteCss = await fetchRemoteCss(item.file, item.url);
+    } catch (err) {
+      console.warn('[Nora] Could not fetch theme:', item.file, err.message);
+      return;
+    }
+    if (!this.alive) return;
+    this.renderList();
+    if (item.file === this.selectedFile) {
+      this.renderDetail();
+      this.renderPreview();
+    }
+  }
+
+  renderStatus() {
+    const t = this.t;
+    const el = this.statusEl;
+    if (!el) return;
+    el.empty();
+    el.className = `nora-gallery-status is-${this.status}`;
+    const [iconName, text] = {
+      loading: ['loader', t.themesChecking],
+      online: ['check', t.themesOnline],
+      ratelimit: ['info', t.themesRateLimited],
+      offline: ['wifi-off', t.themesOffline]
+    }[this.status];
+    icon(el, iconName);
+    el.createSpan({ text });
+    if (this.status === 'ratelimit' || this.status === 'offline') {
+      button(el, { label: t.retry, iconName: 'refresh-cw', cls: 'is-link', onClick: () => void this.refreshRemote() });
+    }
+  }
+
+  renderList() {
+    const list = this.listEl;
+    if (!list) return;
+    const hadFocus = list.contains(list.ownerDocument.activeElement);
+    const { scrollTop, scrollLeft } = list;
+    list.empty();
+    for (const item of this.items) {
+      const info = themeInfo(item.file, this.lang);
+      const selected = item.file === this.selectedFile;
+      const card = list.createEl('button', {
+        cls: `nora-theme-card${selected ? ' is-selected' : ''}`,
+        attr: { type: 'button', role: 'option', 'aria-selected': String(selected), tabindex: selected ? '0' : '-1' }
+      });
+      themeThumb(card, themeLook(this.cssFor(item)).light);
+      const text = card.createSpan({ cls: 'nora-theme-card-text' });
+      const heading = text.createSpan({ cls: 'nora-theme-card-title' });
+      heading.createEl('strong', { text: info.name });
+      const badge = this.badgeFor(item);
+      if (badge) heading.createSpan({ cls: `nora-badge is-${badge[0]}`, text: badge[1] });
+      if (info.desc) text.createSpan({ cls: 'nora-theme-card-desc', text: info.desc });
+      card.addEventListener('click', () => this.select(item.file));
+    }
+    list.scrollTop = scrollTop;
+    list.scrollLeft = scrollLeft;
+    if (hadFocus) list.querySelector('.is-selected')?.focus();
+  }
+
+  select(file) {
+    this.selectedFile = file;
+    this.confirmUpdate = '';
+    this.renderList();
+    this.renderDetail();
+    this.renderPreview();
+    void this.loadRemoteCss(this.current());
+  }
+
+  onListKey(event) {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const index = this.items.findIndex(i => i.file === this.selectedFile);
+    const next = this.items[(index + step + this.items.length) % this.items.length];
+    this.select(next.file);
+    const card = this.listEl.querySelector('.is-selected');
+    card?.focus();
+    card?.scrollIntoView({ block: 'nearest' });
+  }
+
+  renderDetail() {
+    const el = this.detailEl;
+    if (!el) return;
+    el.empty();
+    const t = this.t;
+    const item = this.current();
+    const info = themeInfo(item.file, this.lang);
+    const text = el.createDiv({ cls: 'nora-gallery-detail-text' });
+    const title = text.createDiv({ cls: 'nora-theme-card-title' });
+    title.createEl('strong', { text: info.name });
+    const badge = this.badgeFor(item);
+    if (badge) title.createSpan({ cls: `nora-badge is-${badge[0]}`, text: badge[1] });
+    text.createDiv({ cls: 'nora-gallery-file', text: item.file, attr: { dir: 'ltr' } });
+
+    const actions = el.createDiv({ cls: 'nora-gallery-actions' });
+    const active = this.isActive(item.file);
+    const installed = this.installed.has(item.file);
+    if (this.isOutdated(item)) {
+      button(actions, {
+        label: this.confirmUpdate === item.file ? t.themeUpdateConfirm : t.themeUpdateAction,
+        iconName: 'refresh-cw',
+        cls: this.confirmUpdate === item.file ? 'is-warning' : '',
+        onClick: () => void this.update(item)
+      }).disabled = this.busy;
+    }
+    if (active) button(actions, { label: t.themeDeactivate, onClick: () => void this.apply(item, false) }).disabled = this.busy;
+    const primary = button(actions, {
+      label: this.busy ? t.remoteSnippetInstalling : active ? t.themeActiveNow : installed ? t.themeActivate : t.remoteSnippetDownload,
+      iconName: active ? 'check' : installed ? 'sparkles' : 'download',
+      cls: 'primary',
+      onClick: () => void this.apply(item, true)
+    });
+    primary.disabled = active || this.busy || !this.cssFor(item);
+  }
+
+  async install(item) {
+    await this.loadRemoteCss(item);
+    const css = this.cssFor(item);
+    if (!css) throw new Error(this.t.remoteSnippetsFailed);
+    const adapter = this.app.vault.adapter;
+    const path = snippetPath(this.app, item.file);
+    const dir = path.slice(0, path.lastIndexOf('/'));
+    if (!(await adapter.exists(dir))) await adapter.mkdir(dir);
+    await adapter.write(path, css);
+    this.installed.set(item.file, css);
+  }
+
+  async run(task) {
+    if (this.busy) return;
+    this.busy = true;
+    this.renderDetail();
+    try {
+      await task();
+    } catch (err) {
+      console.warn('[Nora] Theme action failed:', err);
+      new Notice(this.t.noticeError(err.message || err));
+    } finally {
+      this.busy = false;
+      if (this.alive) {
+        this.renderList();
+        this.renderDetail();
+      }
+    }
+  }
+
+  apply(item, activate) {
+    return this.run(async () => {
+      if (!activate) {
+        await this.onChange('');
+        new Notice(this.t.themeDeactivated);
+        return;
+      }
+      // An installed file is never overwritten here, so local edits survive.
+      if (!this.installed.has(item.file)) await this.install(item);
+      await this.onChange(snippetPath(this.app, item.file));
+      new Notice(this.t.remoteSnippetDownloaded);
+    });
+  }
+
+  update(item) {
+    if (this.confirmUpdate !== item.file) {
+      this.confirmUpdate = item.file;
+      this.renderDetail();
+      return Promise.resolve();
+    }
+    this.confirmUpdate = '';
+    return this.run(async () => {
+      await this.install(item);
+      this.plugin.refreshOpenPreviews();
+      new Notice(this.t.themeUpdated);
+    });
+  }
+
+  renderPreview() {
+    if (!this.frame) return;
+    const item = this.current();
+    const css = this.cssFor(item);
+    const key = [item.file, this.view.page, this.view.theme, this.view.direction, css].join('\n');
+    this.fitFrame();
+    if (key === this.previewKey) return;
+    this.previewKey = key;
+    this.frame.srcdoc = css ? this.buildPreview(css) : '';
+  }
+
+  // The preview is the real exported reader, so what you see is what you get.
+  buildPreview(css) {
+    const { direction, theme, page } = this.view;
+    const lang = direction === 'rtl' ? 'fa' : 'en';
+    const sample = SAMPLES[lang];
+    const { palette, coverStyle, fontFamily } = this.plugin.settings;
+    const html = buildStandaloneHtml(sample.md, {
+      title: sample.title, docType: sample.docType, subtitle: sample.subtitle, author: sample.author,
+      theme, palette, coverStyle, fontFamily, direction,
+      readerLanguage: lang, uiLang: lang, fontSize: 16, width: '850', readingMode: 'paginated',
+      customCss: css, forExport: false, splitMarkedChaptersOnly: true
+    }, new Map());
+    if (page !== 'page') return html;
+    const end = html.lastIndexOf('</body>');
+    return `${html.slice(0, end)}<script>document.getElementById('startReadingBtn').click();</script>${html.slice(end)}`;
+  }
+
+  // Renders at a real screen width and scales down, so "desktop" looks like desktop.
+  fitFrame() {
+    if (!this.stageEl || !this.frame) return;
+    const width = this.stageEl.clientWidth;
+    const height = this.stageEl.clientHeight;
+    if (!width || !height) return;
+    const virtual = this.view.device === 'desktop' ? Math.max(DEVICE_WIDTH.desktop, width) : DEVICE_WIDTH.mobile;
+    const scale = Math.min(1, width / virtual);
+    Object.assign(this.frame.style, {
+      width: `${virtual}px`,
+      height: `${height / scale}px`,
+      transform: `scale(${scale})`,
+      left: `${Math.max(0, (width - virtual * scale) / 2)}px`
+    });
   }
 }
 

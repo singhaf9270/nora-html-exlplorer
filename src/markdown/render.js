@@ -5,6 +5,7 @@ const { esc, stripFrontmatter } = require('../utils/text');
 const { renderEmbedHtml, matchStandaloneEmbedLine } = require('./embeds');
 const { extractFootnoteDefinitions } = require('./footnotes');
 const { renderInline } = require('./inline');
+const { fenceOpen, isFenceClose } = require('../utils/preprocess');
 const { I18N } = require('../i18n/index');
 
 const CODE_LANG_NAMES = {
@@ -29,11 +30,108 @@ function formatCodeLangLabel(rawLang) {
   return CODE_LANG_NAMES[token] || token.toUpperCase();
 }
 
+// Raw SVG from a note must not be able to run code (the live preview is same-origin with Obsidian).
+const SVG_BLOCKED_TAGS = new Set(['script', 'iframe', 'object', 'embed', 'meta', 'link', 'base', 'form', 'frame', 'frameset']);
+
 function sanitizeInlineSvg(raw) {
-  return String(raw || '')
-    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(href|xlink:href)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '');
+  if (typeof DOMParser === 'undefined') return esc(raw);
+  const doc = new DOMParser().parseFromString(String(raw || ''), 'text/html');
+  for (const el of [...doc.body.querySelectorAll('*')]) {
+    if (SVG_BLOCKED_TAGS.has(el.localName.toLowerCase())) {
+      el.remove();
+      continue;
+    }
+    for (const attr of [...el.attributes]) {
+      // Browsers ignore whitespace and control characters inside "javascript:".
+      const value = attr.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+      if (/^on/i.test(attr.name) || attr.name === 'srcdoc' || /javascript:|vbscript:|data:text\/html/.test(value)) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+  return doc.body.innerHTML;
+}
+
+const LIST_ITEM_RE = /^([ \t]*)([-*+]|\d+\.)[ \t]+(.*)$/;
+const indentOf = line => line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
+const startsBlock = text => /^(`{3,}|~{3,}|>|#{1,6}\s|\$\$|<svg\b)/i.test(text);
+
+// Collects one list, including nested levels and indented continuation lines.
+function readList(lines, start) {
+  const items = [];
+  let i = start;
+  while (i < lines.length) {
+    const line = lines[i];
+    const match = line.match(LIST_ITEM_RE);
+    if (match) {
+      items.push({ indent: indentOf(line), ordered: /\d/.test(match[2]), number: parseInt(match[2], 10), text: [match[3]] });
+      i++;
+      continue;
+    }
+    if (!line.trim()) {
+      const next = lines[i + 1];
+      if (next !== undefined && (LIST_ITEM_RE.test(next) || (next.trim() && indentOf(next) > items[0].indent + 1))) {
+        i++;
+        continue;
+      }
+      break;
+    }
+    const last = items[items.length - 1];
+    if (indentOf(line) > last.indent + 1 && !startsBlock(line.trim())) {
+      last.text.push(line.trim());
+      i++;
+      continue;
+    }
+    break;
+  }
+  return { items, next: i };
+}
+
+function renderList(items, inlineOpts, dirAttr) {
+  const inline = parts => parts.map(part => renderInline(part, inlineOpts)).join('<br>');
+  const stack = [];
+  let html = '';
+  const top = () => stack[stack.length - 1];
+  const open = item => {
+    const tag = item.ordered ? 'ol' : 'ul';
+    const start = item.ordered && item.number !== 1 ? ` start="${item.number}"` : '';
+    html += `<${tag}${start}${dirAttr}>`;
+    stack.push({ indent: item.indent, ordered: item.ordered, tag });
+  };
+  const close = () => { html += `</li></${stack.pop().tag}>`; };
+
+  for (const item of items) {
+    if (!stack.length || item.indent >= top().indent + 2) {
+      open(item);
+    } else {
+      while (stack.length > 1 && item.indent < top().indent) close();
+      if (top().ordered !== item.ordered) {
+        close();
+        open(item);
+      } else {
+        html += '</li>';
+      }
+    }
+    const [first, ...rest] = item.text;
+    const task = first.match(/^\[([ xX])\]\s*(.*)$/);
+    if (task) {
+      const checked = task[1].toLowerCase() === 'x';
+      html += `<li class="nora-task-item${checked ? ' is-checked' : ''}"${dirAttr}><label class="nora-task-label"><input type="checkbox" class="nora-task-cb"${checked ? ' checked' : ''}><span class="nora-task-text">${inline([task[2], ...rest])}</span></label>`;
+    } else {
+      html += `<li${dirAttr}>${inline(item.text)}`;
+    }
+  }
+  while (stack.length) close();
+  return html;
+}
+
+// ":---:" style separator cells set the column alignment.
+function tableAlignments(separator) {
+  return separator.trim().replace(/^\||\|$/g, '').split('|').map(cell => {
+    const c = cell.trim();
+    const align = c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : c.startsWith(':') ? 'left' : '';
+    return align ? ` style="text-align:${align}"` : '';
+  });
 }
 
 const CALLOUT_META = {
@@ -67,15 +165,26 @@ const CALLOUT_META = {
 };
 
 function renderMarkdown(md, opts = {}) {
-  const { forExport = false, attachmentsMap = null, lang = 'fa', mermaidMap = null, mathMap = null, autoDir = false, isNested = false } = opts;
+  const { forExport = false, attachmentsMap = null, lang = 'fa', mermaidMap = null, mathMap = null, autoDir = false, ctx: parentCtx = null } = opts;
   const dirAttr = autoDir ? ' dir="auto"' : '';
   const r = I18N[lang].reader;
-  const bodyMd = stripFrontmatter(md);
-  const { cleanLines: lines, fnDefs } = extractFootnoteDefinitions(bodyMd);
-  const fnState = { list: [], byKey: new Map() };
+  const isNested = Boolean(parentCtx);
+  // Quotes and callouts share footnotes and ids with the document around them.
+  let lines;
+  let ctx = parentCtx;
+  if (isNested) {
+    lines = String(md).split('\n');
+  } else {
+    const extracted = extractFootnoteDefinitions(stripFrontmatter(md));
+    lines = extracted.cleanLines;
+    ctx = { fnState: { list: [], byKey: new Map() }, fnDefs: extracted.fnDefs, nextId: 0 };
+  }
+  const { fnState, fnDefs } = ctx;
   const inlineOpts = { forExport, attachmentsMap, lang, fnState, fnDefs, inFootnote: false, mathMap };
+  const nested = source => (source.trim() ? renderMarkdown(source, { ...opts, ctx }).html : '');
 
-  let html = '', i = 0, headings = [];
+  let html = '', i = 0;
+  const headings = [];
   const isHr = s => /^(---+|\*\*\*+|___+)$/.test(s);
   const isTable = n => n + 1 < lines.length && lines[n].includes('|') && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[n + 1]) && lines[n + 1].includes('-');
 
@@ -83,10 +192,11 @@ function renderMarkdown(md, opts = {}) {
     let l = lines[i], t = l.trim();
     if (!t) { i++; continue; }
 
-    if (/^```/.test(t)) {
-      let langCode = t.slice(3).trim(), code = [];
+    const fence = fenceOpen(t);
+    if (fence) {
+      const langCode = fence.info, code = [];
       i++;
-      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) code.push(lines[i++]);
+      while (i < lines.length && !isFenceClose(lines[i], fence)) code.push(lines[i++]);
       if (i < lines.length) i++;
       if (/^mermaid(?:\s|$|\{)/i.test(langCode)) {
         const rawMmd = code.join('\n').trim();
@@ -158,7 +268,7 @@ function renderMarkdown(md, opts = {}) {
     const chMatch = t.match(/^:::NORA_CHAPTER_START::(.+?):::$/);
     if (chMatch) {
       const chTitle = chMatch[1].trim();
-      const id = 'chapter-' + headings.length;
+      const id = 'chapter-' + ctx.nextId++;
       headings.push({ level: 0, text: chTitle, id, isChapter: true });
       html += `<div class="nora-chapter-banner" id="${id}" data-nora-chapter="true"${dirAttr}><span class="nora-chapter-icon" aria-hidden="true">📝</span><span class="nora-chapter-name">${esc(chTitle)}</span></div>`;
       i++;
@@ -169,7 +279,7 @@ function renderMarkdown(md, opts = {}) {
       let m = t.match(/^(#{1,6})\s+(.*)$/), level = m[1].length, text = m[2].replace(/\s+#+\s*$/, '');
       const isNoraChapter = text.startsWith('NORA_CHAPTER_START::');
       if (isNoraChapter) text = text.slice('NORA_CHAPTER_START::'.length).trim();
-      let id = 'section-' + headings.length;
+      const id = 'section-' + ctx.nextId++;
       text = text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1');
       headings.push({ level, text, id, isChapter: isNoraChapter });
       html += `<h${level} id="${id}"${isNoraChapter ? ' data-nora-chapter="true"' : ''}${dirAttr}>${renderInline(text, inlineOpts)}</h${level}>`;
@@ -204,48 +314,40 @@ function renderMarkdown(md, opts = {}) {
         const meta = CALLOUT_META[rawType] || { cls: 'note', icon: 'ℹ️' };
         const titleText = customTitle || (rawType.charAt(0).toUpperCase() + rawType.slice(1));
         const bodyRaw = q.slice(1).join('\n').trim();
-        const bodyHtml = bodyRaw ? renderMarkdown(bodyRaw, { ...opts, isNested: true }).html : '';
+        const bodyHtml = nested(bodyRaw);
         if (fold === '+' || fold === '-') {
           html += `<details class="nora-callout nora-callout-${meta.cls}"${fold === '+' ? ' open' : ''}${dirAttr}><summary class="nora-callout-title"><span class="nora-callout-icon" aria-hidden="true">${meta.icon}</span><span class="nora-callout-label">${renderInline(titleText, inlineOpts)}</span><span class="nora-callout-chevron" aria-hidden="true"></span></summary>${bodyHtml ? `<div class="nora-callout-body">${bodyHtml}</div>` : ''}</details>`;
         } else {
           html += `<div class="nora-callout nora-callout-${meta.cls}"${dirAttr}><div class="nora-callout-title"><span class="nora-callout-icon" aria-hidden="true">${meta.icon}</span><span class="nora-callout-label">${renderInline(titleText, inlineOpts)}</span></div>${bodyHtml ? `<div class="nora-callout-body">${bodyHtml}</div>` : ''}</div>`;
         }
       } else {
-        html += `<blockquote${dirAttr}>${q.map(x => `<p${dirAttr}>${renderInline(x, inlineOpts)}</p>`).join('')}</blockquote>`;
+        html += `<blockquote${dirAttr}>${nested(q.join('\n'))}</blockquote>`;
       }
       continue;
     }
 
     if (isTable(i)) {
-      let rows = [];
+      const align = tableAlignments(lines[i + 1]);
+      const rows = [];
       while (i < lines.length && lines[i].includes('|')) {
-        let rawLine = lines[i].trim();
-        let cells = rawLine.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => x.replace(/\\\|/g, '|').trim());
+        const rawLine = lines[i].trim();
+        const cells = rawLine.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => x.replace(/\\\|/g, '|').trim());
         if (!/^\|?[\s:|-]+\|?$/.test(rawLine)) rows.push(cells);
         i++;
       }
       if (rows.length) {
-        html += '<table><thead><tr>' + rows[0].map(x => `<th${dirAttr}>${renderInline(x, inlineOpts)}</th>`).join('') + '</tr></thead><tbody>' +
-          rows.slice(1).map(row => '<tr>' + rows[0].map((_, j) => `<td${dirAttr}>${renderInline(row[j] || '', inlineOpts)}</td>`).join('') + '</tr>').join('') +
+        const cell = (tag, value, j) => `<${tag}${align[j] || ''}${dirAttr}>${renderInline(value, inlineOpts)}</${tag}>`;
+        html += '<table><thead><tr>' + rows[0].map((x, j) => cell('th', x, j)).join('') + '</tr></thead><tbody>' +
+          rows.slice(1).map(row => '<tr>' + rows[0].map((_, j) => cell('td', row[j] || '', j)).join('') + '</tr>').join('') +
           '</tbody></table>';
       }
       continue;
     }
 
-    if (/^(\s*)([-*+]|\d+\.)\s+/.test(l)) {
-      let ordered = /^\s*\d+\./.test(l), tag = ordered ? 'ol' : 'ul', items = [];
-      const matchSame = line => ordered ? /^\s*\d+\.\s+/.test(line) : /^\s*[-*+]\s+/.test(line);
-      while (i < lines.length && matchSame(lines[i])) {
-        let item = lines[i++].replace(/^(\s*)([-*+]|\d+\.)\s+/, '');
-        let task = item.match(/^\[([ xX])\]\s*(.*)$/);
-        if (task) {
-          const isChecked = task[1].toLowerCase() === 'x';
-          items.push(`<li class="nora-task-item${isChecked ? ' is-checked' : ''}"${dirAttr}><label class="nora-task-label"><input type="checkbox" class="nora-task-cb"${isChecked ? ' checked' : ''}><span class="nora-task-text">${renderInline(task[2], inlineOpts)}</span></label></li>`);
-        } else {
-          items.push(`<li${dirAttr}>${renderInline(item, inlineOpts)}</li>`);
-        }
-      }
-      html += `<${tag}${dirAttr}>${items.join('')}</${tag}>`;
+    if (LIST_ITEM_RE.test(l)) {
+      const list = readList(lines, i);
+      i = list.next;
+      html += renderList(list.items, inlineOpts, dirAttr);
       continue;
     }
 
@@ -254,7 +356,7 @@ function renderMarkdown(md, opts = {}) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^```|^\$\$|^<svg\b|^:::NORA_CHAPTER_START::|^#{1,6}\s|^>\s?|^(\s*)([-*+]|\d+\.)\s+/i.test(lines[i].trim()) &&
+      !/^(`{3,}|~{3,})|^\$\$|^<svg\b|^:::NORA_CHAPTER_START::|^#{1,6}\s|^>\s?|^([-*+]|\d+\.)\s+/i.test(lines[i].trim()) &&
       !isHr(lines[i].trim()) &&
       !matchStandaloneEmbedLine(lines[i].trim()) &&
       !isTable(i)
@@ -265,7 +367,9 @@ function renderMarkdown(md, opts = {}) {
     html += `<p${dirAttr}>${para.map(line => renderInline(line, inlineOpts)).join('<br>')}</p>`;
   }
 
-  if (!isNested && headings.length > 0) {
+  if (isNested) return { html, footnotes: [] };
+
+  if (headings.length > 0) {
     const hasChapters = headings.some(h => h.isChapter);
     let toc = `<nav class="toc"><div class="toc-title">${esc(r.tocTitleInline)}</div>`;
     if (hasChapters) {

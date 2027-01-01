@@ -1,6 +1,6 @@
 'use strict';
 
-const { Plugin, Notice, TFile, TFolder, normalizePath, requestUrl } = require('obsidian');
+const { Plugin, Notice, TFile, TFolder, normalizePath } = require('obsidian');
 const { VIEW_TYPE_NORA_PREVIEW, VIEW_TYPE_NORA_GUIDE, DEFAULT_SETTINGS } = require('./constants');
 const { resolveUiLang, fmtNum } = require('./utils/language');
 const { safeFileName, parseMultiList, stripFrontmatter, normPath } = require('./utils/text');
@@ -17,6 +17,8 @@ const { NoraGuideView } = require('./ui/guide-view');
 const { NoraChangelogModal } = require('./ui/changelog-modal');
 const { NoraSettingTab } = require('./ui/settings-tab');
 const { I18N } = require('./i18n/index');
+const { fetchFirstText } = require('./utils/net');
+const { stripHiddenSyntax, namespaceFootnotes, closeOpenFences } = require('./utils/preprocess');
 
 /* =========================================================
    کلاس اصلی پلاگین
@@ -44,15 +46,16 @@ class NoraHtmlExporterPlugin extends Plugin {
   }
 
   async onload() {
-    await this.loadSettings();
+    const isFreshInstall = await this.loadSettings();
     const currentVersion = this.manifest.version;
-    const previousVersion = this.settings.lastSeenVersion;
-    const isUpgrade = previousVersion !== currentVersion;
-    if (isUpgrade) {
-      new Notice(I18N[this.getUiLang()].changelogUpdated, 7000);
-      window.setTimeout(() => new NoraChangelogModal(this.app, this.getUiLang()).open(), 500);
-    }
-    if (previousVersion !== currentVersion) {
+    if (this.settings.lastSeenVersion !== currentVersion) {
+      // A first install has nothing "updated" to announce.
+      if (!isFreshInstall) {
+        this.app.workspace.onLayoutReady(() => {
+          new Notice(I18N[this.getUiLang()].changelogUpdated, 7000);
+          new NoraChangelogModal(this.app, this.getUiLang(), this).open();
+        });
+      }
       this.settings.lastSeenVersion = currentVersion;
       await this.saveSettings();
     }
@@ -99,7 +102,8 @@ class NoraHtmlExporterPlugin extends Plugin {
           if (!checking) {
             const uiLang = this.getUiLang();
             const meta = extractNoteMetadata(this.app, file, this.settings, uiLang);
-            this.exportNote(file, { ...meta, ...this.settings }, { mode: 'vault' });
+            // The note's own properties win over the global defaults (e.g. docType).
+            this.exportNote(file, { ...this.settings, ...meta }, { mode: 'vault' });
           }
           return true;
         }
@@ -166,16 +170,13 @@ class NoraHtmlExporterPlugin extends Plugin {
       ? 'https://raw.githubusercontent.com/singhaf9270/nora-html-exlplorer/main/Nora-HTML-Exporter-Guide-FA.md'
       : 'https://raw.githubusercontent.com/singhaf9270/nora-html-exlplorer/main/Nora_HTML_Exporter_Complete_English_Guide.md';
     try {
-      let content = '';
-      if (await this.app.vault.adapter.exists(path)) {
-        content = await this.app.vault.adapter.read(path);
-      } else {
-        const response = await requestUrl({ url, method: 'GET' });
-        if (response.status < 200 || response.status >= 300 || !response.text) {
-          throw new Error(`Guide request failed (HTTP ${response.status})`);
-        }
-        content = response.text;
+      let content;
+      try {
+        content = await fetchFirstText([url, url.replace('https://raw.githubusercontent.com/singhaf9270/nora-html-exlplorer/main/', 'https://cdn.jsdelivr.net/gh/singhaf9270/nora-html-exlplorer@main/')]);
         await this.app.vault.adapter.write(path, content);
+      } catch (err) {
+        if (!(await this.app.vault.adapter.exists(path))) throw err;
+        content = await this.app.vault.adapter.read(path);
       }
       const indexed = this.app.vault.getAbstractFileByPath(path);
       if (indexed instanceof TFile) {
@@ -198,13 +199,11 @@ class NoraHtmlExporterPlugin extends Plugin {
     }
   }
 
-  onunload() {
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_NORA_PREVIEW);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE_NORA_GUIDE);
-  }
-
+  // Returns true when there was no saved data yet (first install).
   async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const data = await this.loadData();
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+    return !data;
   }
 
   async saveSettings() {
@@ -242,30 +241,27 @@ class NoraHtmlExporterPlugin extends Plugin {
     }
   }
 
+  // Saves only the cover fields the user actually changed, so exporting never
+  // copies the file name, tags or defaults into the note's properties.
   async saveMetadataToNoteFrontmatter(file, options) {
     if (!file || !this.app.fileManager || typeof this.app.fileManager.processFrontMatter !== 'function') return;
+    const base = extractNoteMetadata(this.app, file, this.settings, this.getUiLang());
+    const changes = {};
+    for (const key of ['title', 'docType', 'subtitle', 'year', 'description']) {
+      const value = String(options[key] || '').trim();
+      if (value && value !== String(base[key] || '').trim()) changes[key] = value;
+    }
+    for (const key of ['author', 'category']) {
+      const value = parseMultiList(options[key]);
+      if (value.length && value.join('\n') !== parseMultiList(base[key]).join('\n')) {
+        changes[key] = value.length === 1 ? value[0] : value;
+      }
+    }
+    const exportName = safeFileName(options.fileName || '');
+    if (exportName && base.fileName && exportName !== base.fileName) changes.exportName = exportName;
+    if (!Object.keys(changes).length) return;
     try {
-      await this.app.fileManager.processFrontMatter(file, fm => {
-        const setOrKeep = (key, val) => {
-          const v = String(val || '').trim();
-          if (v) fm[key] = v;
-        };
-        setOrKeep('title', options.title);
-        const fName = safeFileName(options.fileName || '');
-        if (fName && fName !== safeFileName(file.basename)) {
-          fm.exportName = fName;
-        }
-        setOrKeep('docType', options.docType);
-        const authors = parseMultiList(options.author);
-        if (authors.length === 1) fm.author = authors[0];
-        else if (authors.length > 1) fm.author = authors;
-        setOrKeep('subtitle', options.subtitle);
-        const categories = parseMultiList(options.category);
-        if (categories.length === 1) fm.category = categories[0];
-        else if (categories.length > 1) fm.category = categories;
-        setOrKeep('year', options.year);
-        setOrKeep('description', options.description);
-      });
+      await this.app.fileManager.processFrontMatter(file, fm => Object.assign(fm, changes));
     } catch (err) {
       console.warn('[Nora] Failed to save metadata to frontmatter:', err);
     }
@@ -305,7 +301,7 @@ class NoraHtmlExporterPlugin extends Plugin {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
         new Notice(t.noticeDownloaded(outName));
-        return;
+        return true;
       }
 
       const folder = (options.exportFolder !== undefined ? options.exportFolder : (this.settings.exportFolder || '')).trim();
@@ -321,9 +317,11 @@ class NoraHtmlExporterPlugin extends Plugin {
       if (shouldOpen) {
         this.openFileInSystemBrowser(targetPath);
       }
+      return true;
     } catch (err) {
       console.error('[Nora HTML Exporter] Export error:', err);
       new Notice(t.noticeError(err.message || err));
+      return false;
     }
   }
 
@@ -342,7 +340,8 @@ class NoraHtmlExporterPlugin extends Plugin {
       if (typeof onProgress === 'function') onProgress(index + 1, files.length, file);
 
       const markdown = await this.app.vault.read(file);
-      let cleanMarkdown = stripFrontmatter(markdown);
+      const visible = stripHiddenSyntax(stripFrontmatter(markdown));
+      let cleanMarkdown = closeOpenFences(namespaceFootnotes(visible, `n${index + 1}`));
       const sectionTitle = file.basename || file.name;
 
       const noteAttachments = await resolveAttachmentsMap(this.app, markdown, file, {
@@ -364,7 +363,7 @@ class NoraHtmlExporterPlugin extends Plugin {
       combinedParts.push(`:::NORA_CHAPTER_START::${sectionTitle}:::\n\n${cleanMarkdown}`);
     }
 
-    const combinedMarkdown = combinedParts.join('\n\n---\n\n');
+    const combinedMarkdown = combinedParts.join('\n\n');
     const folderLabel = folderPath === '/' ? 'Vault' : folderPath.split('/').pop();
     const mermaidMap = await renderMermaidBlocksMap(combinedMarkdown);
     const mathMap = await renderMathBlocksMap(combinedMarkdown);

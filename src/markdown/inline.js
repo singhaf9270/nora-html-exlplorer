@@ -1,6 +1,6 @@
 'use strict';
 
-const { esc, safeUrl, normPath } = require('../utils/text');
+const { esc, safeUrl, normPath, decodeURIComponentSafe } = require('../utils/text');
 const { detectMediaKind } = require('../attachments/detect');
 const { INLINE_DISPLAY_MATH_RE, INLINE_MATH_RE } = require('./math');
 const { LINKED_IMG_INLINE_RE, LINKED_WIKI_INLINE_RE, MD_IMG_INLINE_RE, MD_LINK_INLINE_RE } = require('./patterns');
@@ -68,7 +68,10 @@ function renderInline(s, opts = {}) {
   }
 
   out = out.replace(/(?<!!)\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, alias) => {
-    const display = (alias || target.split('#')[0] || target).trim();
+    const heading = target.trim().startsWith('#') ? target.trim().slice(1) : '';
+    const display = (alias || target.split('#')[0] || heading || target).trim();
+    // "[[#Heading]]" jumps inside this document.
+    if (heading) return stash(`<a href="#${esc(encodeURIComponent(heading))}">${esc(display)}</a>`);
     return stash(`<span class="md-wikilink">${esc(display)}</span>`);
   });
 
@@ -80,6 +83,10 @@ function renderInline(s, opts = {}) {
 
   out = out.replace(MD_LINK_INLINE_RE, (_, label, u1, u2) => {
     const rawTarget = (u1 || u2 || '').trim();
+    // A link to another note has no file to open in the export.
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(rawTarget) && /\.md$/i.test(decodeURIComponentSafe(rawTarget.split('#')[0]))) {
+      return stash(`<span class="md-wikilink">${esc(label)}</span>`);
+    }
     const attached = attachmentsMap ? (attachmentsMap.get(normPath(rawTarget)) || null) : null;
     const clean = buildUrlForOutput(rawTarget, attached, forExport);
     if (!clean) return esc(label);
@@ -109,12 +116,22 @@ function renderInline(s, opts = {}) {
     return stash(`<a href="${esc(clean)}" target="_blank" rel="noopener noreferrer">${esc(clean)}</a>`) + trail;
   });
 
+  // Backslash escapes: "\*" is a literal asterisk, not emphasis.
+  out = out.replace(/\\([\\*_~=$#[\]<>|{}()+\-.!%^])/g, (_, ch) => stash(esc(ch)));
+
   out = esc(out);
 
-  out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/__(.+?)__/g, '<strong>$1</strong>');
-  out = out.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
-  out = out.replace(/~~(.+?)~~/g, '<del>$1</del>');
-  out = out.replace(/==(.+?)==/g, '<mark class="hl-yellow">$1</mark>');
+  // A few harmless tags Obsidian users rely on (e.g. <br> inside table cells).
+  out = out.replace(/&lt;(\/?)(br|u|sub|sup|kbd|mark|small)\s*\/?&gt;/gi, (_, close, tag) => `<${close}${tag.toLowerCase()}>`);
+
+  // Markers must touch the text they wrap, so "2 * 3 * 4" or "a == b" stay as typed.
+  out = out.replace(/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/g, '<strong><em>$1</em></strong>');
+  out = out.replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/(?<![\p{L}\p{N}_])__(?=\S)(.+?)(?<=\S)__(?![\p{L}\p{N}_])/gu, '<strong>$1</strong>');
+  out = out.replace(/(?<!\*)\*(?=[^\s*])([^*]*?[^\s*])\*(?!\*)/g, '<em>$1</em>');
+  out = out.replace(/(?<![\p{L}\p{N}_])_(?=[^\s_])([^_]*?[^\s_])_(?![\p{L}\p{N}_])/gu, '<em>$1</em>');
+  out = out.replace(/~~(?=\S)(.+?)(?<=\S)~~/g, '<del>$1</del>');
+  out = out.replace(/==(?=\S)(.+?)(?<=\S)==/g, '<mark class="hl-yellow">$1</mark>');
 
   let guard = 0;
   while (/\u0000SLOT\d+\u0000/.test(out) && guard++ < 10) {

@@ -1,12 +1,16 @@
 'use strict';
 
-const { Modal } = require('obsidian');
+const { Modal, Platform } = require('obsidian');
 const { fmtNum } = require('../utils/language');
 const { stripFrontmatter } = require('../utils/text');
+const { stripHiddenSyntax } = require('../utils/preprocess');
 const { calcStats } = require('../metadata/stats');
 const { collectLocalTargets } = require('../attachments/resolve');
 const { extractNoteMetadata } = require('../metadata/frontmatter');
 const { NoraFolderExportModal } = require('./folder-export-modal');
+const {
+  plain, prepareModal, modalHeader, section, textInput, toggle, pill, button, footer, appearanceSection
+} = require('./components');
 const { I18N } = require('../i18n/index');
 
 /* =========================================================
@@ -25,182 +29,128 @@ class NoraExportModal extends Modal {
 
   async onOpen() {
     this.cachedMd = await this.app.vault.read(this.file);
-    const uiLang = this.plugin.getUiLang();
-    const meta = extractNoteMetadata(this.app, this.file, this.plugin.settings, uiLang);
+    const settings = this.plugin.settings;
+    const meta = extractNoteMetadata(this.app, this.file, settings, this.plugin.getUiLang());
+    const pick = (key, fallback) => this.overrides[key] || settings[key] || fallback;
 
     this.state = {
       ...meta,
-      theme: this.overrides.theme || this.plugin.settings.theme,
-      palette: this.overrides.palette || this.plugin.settings.palette,
-      coverStyle: this.overrides.coverStyle || this.plugin.settings.coverStyle,
-      direction: this.overrides.direction || this.plugin.settings.direction,
-      fontFamily: this.overrides.fontFamily || this.plugin.settings.fontFamily || 'Vazirmatn',
-      fontSize: String(this.overrides.fontSize || this.plugin.settings.fontSize),
-      width: this.overrides.width || this.plugin.settings.width,
-      readingMode: this.overrides.readingMode || this.plugin.settings.readingMode || 'paginated',
-      readerLanguage: this.overrides.readerLanguage || this.plugin.settings.readerLanguage,
-      exportFolder: this.overrides.exportFolder !== undefined ? this.overrides.exportFolder : (this.plugin.settings.exportFolder || ''),
-      embedAttachments: this.plugin.settings.embedAttachments,
-      openAfterExport: this.plugin.settings.openAfterExport,
-      saveMetadataToFrontmatter: this.plugin.settings.saveMetadataToFrontmatter
+      theme: pick('theme', 'light'),
+      palette: pick('palette', 'default'),
+      coverStyle: pick('coverStyle', 'aurora'),
+      direction: pick('direction', 'auto'),
+      fontFamily: pick('fontFamily', 'Vazirmatn'),
+      fontSize: String(pick('fontSize', 16)),
+      width: pick('width', '850'),
+      readingMode: pick('readingMode', 'paginated'),
+      readerLanguage: pick('readerLanguage', 'auto'),
+      exportFolder: this.overrides.exportFolder !== undefined ? this.overrides.exportFolder : (settings.exportFolder || ''),
+      embedAttachments: settings.embedAttachments,
+      openAfterExport: settings.openAfterExport,
+      saveMetadataToFrontmatter: settings.saveMetadataToFrontmatter
     };
 
+    // Ctrl/Cmd+Enter saves, like other Obsidian dialogs.
+    this.scope.register(['Mod'], 'Enter', () => {
+      void this.run('vault');
+      return false;
+    });
     this.renderForm();
+  }
+
+  async run(mode) {
+    if (this.busy) return;
+    this.busy = true;
+    for (const btn of this.actionButtons) btn.disabled = true;
+    try {
+      // Keep the form (and what was typed) open if the export failed.
+      if (await this.plugin.exportNote(this.file, this.state, { mode }) !== false) this.close();
+    } finally {
+      this.busy = false;
+      for (const btn of this.actionButtons) btn.disabled = false;
+    }
   }
 
   renderForm() {
     const { contentEl } = this;
-    const uiLang = this.plugin.getUiLang();
-    const t = I18N[uiLang];
+    const lang = this.plugin.getUiLang();
+    const t = I18N[lang];
     const state = this.state;
+    const scroll = contentEl.scrollTop;
 
-    contentEl.empty();
-    this.modalEl.addClass('nora-modal');
-    this.modalEl.toggleClass('nora-rtl', t.dir === 'rtl');
-    this.modalEl.toggleClass('nora-ltr', t.dir === 'ltr');
+    prepareModal(this, 'nora-export-modal', t.dir);
 
-    const bodyMd = stripFrontmatter(this.cachedMd);
-    const stats = calcStats(bodyMd);
-    const localTargets = collectLocalTargets(this.cachedMd);
-
-    // Header + Quick Language Toggle
-    const header = contentEl.createDiv({ cls: 'nora-modal-header' });
-    header.createDiv({ cls: 'nora-modal-logo', text: t.logoChar });
-    const titleWrap = header.createDiv({ cls: 'nora-modal-title-wrap' });
-    titleWrap.createEl('h2', { text: t.modalTitle });
-    titleWrap.createEl('p', { text: t.modalNoteLabel(this.file.path) });
-
-    const headerActions = header.createDiv({ cls: 'nora-header-actions' });
-    const batchBtn = headerActions.createEl('button', {
-      cls: 'nora-lang-switch',
-      text: t.btnBatchHeader,
-      attr: { title: t.btnBatchHeaderTitle, type: 'button' }
-    });
-    batchBtn.addEventListener('click', () => {
-      const parentFolder = this.file ? this.file.parent : this.app.vault.getRoot();
-      this.close();
-      new NoraFolderExportModal(this.app, this.plugin, parentFolder).open();
-    });
-
-    const langBtn = headerActions.createEl('button', {
-      cls: 'nora-lang-switch',
-      text: t.langSwitchLabel,
-      attr: { title: t.langSwitchTitle, type: 'button' }
-    });
-    langBtn.addEventListener('click', async () => {
-      await this.plugin.toggleUiLanguage();
-      this.renderForm();
+    modalHeader(contentEl, {
+      logo: t.logoChar,
+      title: t.modalTitle,
+      subtitle: t.modalNoteLabel(this.file.path),
+      actions: [
+        {
+          label: plain(t.btnBatchHeader),
+          iconName: 'folder',
+          title: t.btnBatchHeaderTitle,
+          onClick: () => {
+            const parentFolder = this.file ? this.file.parent : this.app.vault.getRoot();
+            this.close();
+            new NoraFolderExportModal(this.app, this.plugin, parentFolder).open();
+          }
+        },
+        {
+          label: lang === 'fa' ? 'English' : 'فارسی',
+          iconName: 'languages',
+          title: t.langSwitchTitle,
+          onClick: async () => {
+            await this.plugin.toggleUiLanguage();
+            this.renderForm();
+          }
+        }
+      ]
     });
 
-    // Section 1: Cover & Metadata
-    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionCover });
-    const metaGrid = contentEl.createDiv({ cls: 'nora-grid' });
+    const visible = stripHiddenSyntax(this.cachedMd);
+    const stats = calcStats(stripFrontmatter(visible));
+    const pills = contentEl.createDiv({ cls: 'nora-pills' });
+    pill(pills, 'file-text', t.statWords(fmtNum(stats.words, lang)));
+    pill(pills, 'clock', t.statMinutes(fmtNum(stats.minutes, lang)));
+    pill(pills, 'paperclip', t.statAttach(fmtNum(collectLocalTargets(visible).length, lang)));
 
-    const addInput = (parent, label, key, placeholder = '', wide = false, multiline = false) => {
-      const wrap = parent.createDiv({ cls: 'nora-field' + (wide ? ' wide' : '') });
-      wrap.createEl('label', { text: label });
-      const el = multiline
-        ? wrap.createEl('textarea', { attr: { placeholder, rows: '3' } })
-        : wrap.createEl('input', { type: 'text', attr: { placeholder } });
-      el.value = state[key] || '';
-      el.addEventListener('input', () => { state[key] = el.value; });
-      return el;
-    };
+    const cover = section(contentEl, t.sectionCover, 'book-open').createDiv({ cls: 'nora-grid' });
+    textInput(cover, t.fieldTitle, state, 'title', { placeholder: t.phTitle, wide: true });
+    textInput(cover, t.fieldSubtitle, state, 'subtitle', { placeholder: t.phSubtitle, wide: true });
+    textInput(cover, t.fieldAuthor, state, 'author', { placeholder: t.phAuthor });
+    textInput(cover, t.fieldCategory, state, 'category', { placeholder: t.phCategory });
+    textInput(cover, t.fieldDocType, state, 'docType', { placeholder: t.phDocType });
+    textInput(cover, t.fieldYear, state, 'year', { placeholder: t.phYear });
+    textInput(cover, t.fieldDescription, state, 'description', { placeholder: t.phDescription, wide: true, multiline: true });
 
-    const addSelect = (parent, label, key, options, wide = false) => {
-      const wrap = parent.createDiv({ cls: 'nora-field' + (wide ? ' wide' : '') });
-      wrap.createEl('label', { text: label });
-      const sel = wrap.createEl('select');
-      options.forEach(([val, text]) => {
-        const opt = sel.createEl('option', { value: val, text });
-        if (val === state[key]) opt.selected = true;
-      });
-      sel.addEventListener('change', () => { state[key] = sel.value; });
-      return sel;
-    };
+    appearanceSection(contentEl, { t, lang, state, settings: this.plugin.settings });
 
-    addInput(metaGrid, t.fieldTitle, 'title', t.phTitle);
-    addInput(metaGrid, t.fieldFileName, 'fileName', t.phFileName);
-    addInput(metaGrid, t.fieldExportFolder, 'exportFolder', t.phExportFolder, true);
-    addInput(metaGrid, t.fieldDocType, 'docType', t.phDocType);
-    addInput(metaGrid, t.fieldAuthor, 'author', t.phAuthor);
-    addInput(metaGrid, t.fieldSubtitle, 'subtitle', t.phSubtitle);
-    addInput(metaGrid, t.fieldCategory, 'category', t.phCategory);
-    addInput(metaGrid, t.fieldYear, 'year', t.phYear);
-    addInput(metaGrid, t.fieldDescription, 'description', t.phDescription, true, true);
+    const output = section(contentEl, t.sectionOutput, 'download');
+    const outputGrid = output.createDiv({ cls: 'nora-grid' });
+    textInput(outputGrid, t.fieldFileName, state, 'fileName', { placeholder: t.phFileName });
+    textInput(outputGrid, t.fieldExportFolder, state, 'exportFolder', { placeholder: t.phExportFolder });
+    const toggles = output.createDiv({ cls: 'nora-toggles' });
+    toggle(toggles, { label: t.toggleEmbed, checked: state.embedAttachments, onChange: v => { state.embedAttachments = v; } });
+    toggle(toggles, { label: t.toggleOpen, checked: state.openAfterExport, onChange: v => { state.openAfterExport = v; } });
+    toggle(toggles, { label: t.toggleSaveFrontmatter, checked: state.saveMetadataToFrontmatter, onChange: v => { state.saveMetadataToFrontmatter = v; } });
 
-    // Section 2: Appearance & Language
-    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionStyle });
-    const styleGrid = contentEl.createDiv({ cls: 'nora-grid-3' });
-
-    addSelect(styleGrid, t.fieldTheme, 'theme', [['light', t.optLight], ['dark', t.optDark]]);
-    addSelect(styleGrid, t.fieldPalette, 'palette', t.palettes);
-    addSelect(styleGrid, t.fieldCoverStyle, 'coverStyle', t.covers);
-    addSelect(styleGrid, t.fieldDirection, 'direction', t.directions);
-    addSelect(styleGrid, t.fieldFontFamily, 'fontFamily', t.fontFamilies);
-    addSelect(styleGrid, t.fieldFontSize, 'fontSize', t.fontSizes);
-    addSelect(styleGrid, t.fieldWidth, 'width', t.widths);
-    addSelect(styleGrid, t.fieldReadingMode, 'readingMode', t.readingModes);
-    addSelect(styleGrid, t.fieldReaderLang, 'readerLanguage', t.readerLangs);
-
-    // Toggles
-    const toggleRow = contentEl.createDiv({ cls: 'nora-toggle-row' });
-    const embedLabel = toggleRow.createEl('label');
-    const embedCb = embedLabel.createEl('input', { type: 'checkbox' });
-    embedCb.checked = state.embedAttachments;
-    embedCb.addEventListener('change', () => { state.embedAttachments = embedCb.checked; });
-    embedLabel.appendText(t.toggleEmbed);
-
-    const openLabel = toggleRow.createEl('label');
-    const openCb = openLabel.createEl('input', { type: 'checkbox' });
-    openCb.checked = state.openAfterExport;
-    openCb.addEventListener('change', () => { state.openAfterExport = openCb.checked; });
-    openLabel.appendText(t.toggleOpen);
-
-    const fmLabel = toggleRow.createEl('label');
-    const fmCb = fmLabel.createEl('input', { type: 'checkbox' });
-    fmCb.checked = state.saveMetadataToFrontmatter;
-    fmCb.addEventListener('change', () => { state.saveMetadataToFrontmatter = fmCb.checked; });
-    fmLabel.appendText(t.toggleSaveFrontmatter);
-
-    // Stats bar
-    const statsBar = contentEl.createDiv({ cls: 'nora-stats-bar' });
-    statsBar.createSpan({ cls: 'nora-stat-pill', text: t.statWords(fmtNum(stats.words, uiLang)) });
-    statsBar.createSpan({ cls: 'nora-stat-pill', text: t.statMinutes(fmtNum(stats.minutes, uiLang)) });
-    statsBar.createSpan({ cls: 'nora-stat-pill', text: t.statAttach(fmtNum(localTargets.length, uiLang)) });
-
-    // Action buttons
-    const actions = contentEl.createDiv({ cls: 'nora-actions' });
-    const leftGroup = actions.createDiv({ cls: 'nora-actions-group' });
-    const rightGroup = actions.createDiv({ cls: 'nora-actions-group' });
-
-    const previewBtn = leftGroup.createEl('button', { cls: 'nora-btn', text: t.btnPreview });
-    previewBtn.addEventListener('click', async () => {
-      await this.plugin.activatePreviewView(this.file, state);
-      this.close();
-    });
-
-    const downloadBtn = rightGroup.createEl('button', { cls: 'nora-btn', text: t.btnDownload });
-    downloadBtn.addEventListener('click', async () => {
-      downloadBtn.disabled = true;
-      try {
-        await this.plugin.exportNote(this.file, state, { mode: 'download' });
+    const bar = footer(contentEl);
+    button(bar.start, {
+      label: plain(t.btnPreview),
+      iconName: 'eye',
+      onClick: async () => {
+        await this.plugin.activatePreviewView(this.file, state);
         this.close();
-      } finally {
-        downloadBtn.disabled = false;
       }
     });
+    this.actionButtons = [];
+    // Obsidian mobile cannot save browser downloads, so only offer it on desktop.
+    if (!(Platform && Platform.isMobile)) {
+      this.actionButtons.push(button(bar.end, { label: plain(t.btnDownload), iconName: 'download', onClick: () => void this.run('download') }));
+    }
+    this.actionButtons.push(button(bar.end, { label: plain(t.btnSaveVault), iconName: 'save', cls: 'primary', onClick: () => void this.run('vault') }));
 
-    const saveVaultBtn = rightGroup.createEl('button', { cls: 'nora-btn primary', text: t.btnSaveVault });
-    saveVaultBtn.addEventListener('click', async () => {
-      saveVaultBtn.disabled = true;
-      try {
-        await this.plugin.exportNote(this.file, state, { mode: 'vault' });
-        this.close();
-      } finally {
-        saveVaultBtn.disabled = false;
-      }
-    });
+    contentEl.scrollTop = scroll;
   }
 
   onClose() {

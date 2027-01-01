@@ -2,12 +2,29 @@
 
 ## 1.3.4
 
-### Maintenance and compatibility
-- Fixed the Community Plugins manifest validation error by removing the redundant product name from the plugin description.
-- Removed an unsupported text-justification declaration from the Editorial Minimal reader theme while preserving justified paragraph alignment.
-- Added GitHub artifact attestations for the release assets so their build provenance can be verified.
-- Updated the release workflow permissions required to generate provenance attestations.
-- Kept the configured project support link unchanged.
+### Theme gallery
+- Redesigned gallery: the preview is now the real exported reader, with cover/page, light/dark, RTL/LTR, and desktop/mobile views.
+- Theme cards show each theme's real colors, plus installed, active, and update badges.
+- The built-in themes are bundled with the plugin, so the gallery works offline and when GitHub rate-limits requests (previously the list stayed empty).
+- GitHub is still checked for new or updated themes, with a plain-file fallback (`Snippets/index.json`).
+- Installed theme files are never overwritten without confirmation.
+
+### Interface
+- Reorganized settings tab with sections and a theme picker card.
+- Redesigned export and folder-export windows: visual palette and cover pickers, switches, drag-to-reorder, and a sticky action bar.
+- The exported reader uses styled dialogs and messages instead of browser pop-ups.
+
+### Fixes
+- Re-exporting a note no longer shows its old text because of saved highlights (highlights are now anchored to the text; existing ones are converted).
+- Printing in book mode now includes the whole text.
+- `%%comments%%`, HTML comments, and block IDs are no longer exported.
+- Nested lists, `~~~` code fences, table alignment, `<br>` in tables, and emphasis around `*`/`_` render correctly.
+- Footnotes no longer collide between notes in folder exports.
+- Links to other notes no longer embed those notes in the export; `#heading` links work inside the book.
+- Raw SVG from notes can no longer run scripts.
+- Quick export keeps the note's `docType`; exporting only writes properties you actually changed.
+- First install no longer shows an "updated" popup; the guide refreshes after updates; guide table-of-contents links work.
+- The rebuilt `main.js` in the repository matches the source again.
 
 ## 1.3.3
 

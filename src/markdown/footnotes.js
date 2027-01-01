@@ -3,44 +3,43 @@
 const { fmtNum } = require('../utils/language');
 const { esc } = require('../utils/text');
 const { I18N } = require('../i18n/index');
+const { fenceOpen, isFenceClose } = require('../utils/preprocess');
 
 function extractFootnoteDefinitions(bodyMd) {
   const lines = String(bodyMd || '').replace(/\r/g, '').split('\n');
   const defs = new Map();
   const kept = [];
-  let inCode = false;
+  let fence = null;
   let i = 0;
 
   while (i < lines.length) {
     const line = lines[i];
-    const trimmed = line.trim();
-    if (/^```/.test(trimmed)) {
-      inCode = !inCode;
+    if (fence || fenceOpen(line)) {
+      if (!fence) fence = fenceOpen(line);
+      else if (isFenceClose(line, fence)) fence = null;
       kept.push(line);
       i++;
       continue;
     }
-    if (!inCode) {
-      const m = line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);
-      if (m) {
-        const key = m[1].trim();
-        const buf = [m[2].trim()];
-        i++;
-        while (i < lines.length) {
-          const next = lines[i];
-          if (/^(?: {2,}|\t)/.test(next)) {
-            buf.push(next.replace(/^(?: {2,4}|\t)/, ''));
-            i++;
-          } else if (!next.trim() && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])) {
-            buf.push('');
-            i++;
-          } else {
-            break;
-          }
+    const m = line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);
+    if (m) {
+      const key = m[1].trim();
+      const buf = [m[2].trim()];
+      i++;
+      while (i < lines.length) {
+        const next = lines[i];
+        if (/^(?: {2,}|\t)/.test(next)) {
+          buf.push(next.replace(/^(?: {2,4}|\t)/, ''));
+          i++;
+        } else if (!next.trim() && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])) {
+          buf.push('');
+          i++;
+        } else {
+          break;
         }
-        defs.set(key, buf.join('\n').trim());
-        continue;
       }
+      defs.set(key, buf.join('\n').trim());
+      continue;
     }
     kept.push(line);
     i++;

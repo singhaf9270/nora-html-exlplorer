@@ -2,6 +2,7 @@
 
 const { loadMermaid } = require('obsidian');
 const { stripFrontmatter } = require('../utils/text');
+const { fenceOpen, isFenceClose } = require('../utils/preprocess');
 
 /* =========================================================
    رندر دوگانه بلوک‌های Mermaid (روز و شب — کاملاً آفلاین)
@@ -13,14 +14,13 @@ async function renderMermaidBlocksMap(md) {
   const codes = new Set();
   let i = 0;
   while (i < lines.length) {
-    const t = lines[i].trim();
-    if (/^```/.test(t)) {
-      const langCode = t.slice(3).trim();
+    const fence = fenceOpen(lines[i]);
+    if (fence) {
       const code = [];
       i++;
-      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) code.push(lines[i++]);
+      while (i < lines.length && !isFenceClose(lines[i], fence)) code.push(lines[i++]);
       if (i < lines.length) i++;
-      if (/^mermaid(?:\s|$|\{)/i.test(langCode)) {
+      if (/^mermaid(?:\s|$|\{)/i.test(fence.info)) {
         const raw = code.join('\n').trim();
         if (raw) codes.add(raw);
       }
@@ -33,6 +33,11 @@ async function renderMermaidBlocksMap(md) {
   try {
     const mermaid = await loadMermaid();
     if (!mermaid || typeof mermaid.render !== 'function') return map;
+
+    // Obsidian configures mermaid itself; put its settings back afterwards.
+    const previous = mermaid.mermaidAPI && typeof mermaid.mermaidAPI.getSiteConfig === 'function'
+      ? mermaid.mermaidAPI.getSiteConfig()
+      : null;
 
     const renderWithTheme = async (raw, theme, id) => {
       try {
@@ -62,7 +67,7 @@ async function renderMermaidBlocksMap(md) {
 
     if (typeof mermaid.initialize === 'function') {
       const obsDark = document.body && document.body.classList.contains('theme-dark');
-      mermaid.initialize({ startOnLoad: false, theme: obsDark ? 'dark' : 'default' });
+      mermaid.initialize(previous || { startOnLoad: false, theme: obsDark ? 'dark' : 'default' });
     }
   } catch (err) {
     console.warn('[Nora] Could not load Obsidian Mermaid:', err);

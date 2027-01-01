@@ -1,22 +1,32 @@
 'use strict';
 
 const { Modal } = require('obsidian');
-const { fa } = require('../i18n/fa');
 const { I18N } = require('../i18n/index');
+const { prepareModal, modalHeader, section, button, footer } = require('./components');
 
 class NoraChangelogModal extends Modal {
-  constructor(app, language) { super(app); this.language = language === 'en' ? 'en' : 'fa'; }
-  onOpen() {
-    const fa = this.language === 'fa', t = I18N[this.language], { contentEl } = this;
-    contentEl.empty(); contentEl.addClass('nora-changelog-modal'); contentEl.setAttribute('dir', fa ? 'rtl' : 'ltr');
-    contentEl.createEl('h2', { text: t.changelogTitle });
-    contentEl.createEl('p', { text: t.changelogVersion, cls: 'nora-changelog-version' });
-    const list = contentEl.createEl('ul');
-    for (const item of t.changelogItems) list.createEl('li', { text: item });
-    const close = contentEl.createEl('button', { text: fa ? 'بستن' : 'Close', cls: 'nora-changelog-close' });
-    close.addEventListener('click', () => this.close());
+  constructor(app, language, plugin) {
+    super(app);
+    this.language = language === 'en' ? 'en' : 'fa';
+    this.plugin = plugin;
   }
-  onClose() { this.contentEl.empty(); }
+
+  onOpen() {
+    const t = I18N[this.language];
+    const version = (this.plugin && this.plugin.manifest.version) || '';
+    prepareModal(this, 'nora-changelog-modal', t.dir);
+    const root = this.contentEl;
+    modalHeader(root, { logo: t.logoChar, title: t.changelogTitle, subtitle: t.changelogVersion(version) });
+    for (const [title, iconName, items] of [[t.changelogNewTitle, 'sparkles', t.changelogNew], [t.changelogFixedTitle, 'check', t.changelogFixed]]) {
+      const list = section(root, title, iconName).createEl('ul', { cls: 'nora-changelog-list' });
+      for (const item of items) list.createEl('li', { text: item });
+    }
+    button(footer(root).end, { label: t.close, cls: 'primary', onClick: () => this.close() });
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
 }
 
 module.exports = { NoraChangelogModal };

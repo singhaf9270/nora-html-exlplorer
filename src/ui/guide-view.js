@@ -3,11 +3,21 @@
 const { ItemView, MarkdownRenderer } = require('obsidian');
 const { VIEW_TYPE_NORA_GUIDE } = require('../constants');
 const { renderMarkdown } = require('../markdown/render');
-const { fa } = require('../i18n/fa');
 const { I18N } = require('../i18n/index');
 
+// Persian-aware heading slug, so "[text](#عنوان)" links in the guide can find their heading.
+const slugify = value => String(value || '')
+  .normalize('NFKC')
+  .toLocaleLowerCase()
+  .replace(/[\u064B-\u065F\u0670]/g, '')
+  .replace(/[يى]/g, 'ی')
+  .replace(/ك/g, 'ک')
+  .replace(/[\u200c\u200f\u202a-\u202e]/g, '')
+  .replace(/[^\p{L}\p{N}]+/gu, '-')
+  .replace(/^-+|-+$/g, '');
+
 /* =========================================================
-   تب تنظیمات پلاگین (Settings Tab — دوزبانه)
+   نمای راهنمای کاربر (User Guide View — دوزبانه)
    ========================================================= */
 
 class NoraGuideView extends ItemView {
@@ -61,6 +71,34 @@ class NoraGuideView extends ItemView {
     } else {
       sizer.innerHTML = renderMarkdown(this.markdown, { forExport: false, lang: this.language }).html;
     }
+    this.setupGuideToc(sizer);
+  }
+
+  setupGuideToc(root) {
+    const headings = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+    const bySlug = new Map();
+    for (const heading of headings) {
+      const base = slugify(heading.textContent);
+      let slug = base;
+      for (let n = 1; bySlug.has(slug); n++) slug = `${base}-${n}`;
+      bySlug.set(slug, heading);
+      heading.style.scrollMarginTop = '20px';
+    }
+    root.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      let fragment = link.getAttribute('href').slice(1);
+      try {
+        fragment = decodeURIComponent(fragment);
+      } catch (err) {
+        // A stray "%" in the heading: use the text as written.
+      }
+      const target = [...root.querySelectorAll('[id]')].find(el => el.id === fragment) || bySlug.get(slugify(fragment));
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   async onClose() {

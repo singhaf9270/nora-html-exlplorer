@@ -3,9 +3,9 @@
   "name": "Nora HTML Exporter",
   "version": "1.3.4",
   "minAppVersion": "1.4.0",
-  "description": "Export notes and folders as standalone Nora HTML books, with a customizable e-book-style reader, focus mode, interactive reading tools, and downloadable reader themes.",
+  "description": "Bilingual Obsidian plugin to export notes and folders as standalone Nora HTML books, with a customizable e-book-style reader, focus mode, interactive reading tools, and downloadable reader themes.",
   "author": "Saeed",
   "authorUrl": "",
   "isDesktopOnly": false,
-  "fundingUrl": "https://ble.ir/obsidiantut/"
+  "fundingUrl": "https://ble.ir/obsidiandonate/"
 }

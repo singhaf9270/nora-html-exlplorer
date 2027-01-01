@@ -4,14 +4,21 @@ const { TFile, normalizePath } = require('obsidian');
 const { MIME_MAP } = require('./media-types');
 const { normPath, decodeURIComponentSafe } = require('../utils/text');
 const { arrayBufferToBase64 } = require('../utils/hash');
+const { stripHiddenSyntax } = require('../utils/preprocess');
+
+// Linking to another note must not copy that whole note into the export.
+const NOTE_EXTENSIONS = new Set(['md', 'canvas']);
 
 /* =========================================================
    استخراج خودکار پیوست‌ها از Vault ابسیدین
    ========================================================= */
 
-function collectLocalTargets(md) {
+// With { embedsOnly: true } only "![[…]]" and "![](…)" targets are returned.
+function collectLocalTargets(md, { embedsOnly = false } = {}) {
   const targets = new Set();
-  const cleanMd = String(md || '').replace(/```[\s\S]*?```/g, '');
+  const cleanMd = stripHiddenSyntax(md)
+    .replace(/(`{3,}|~{3,})[\s\S]*?\1/g, '')
+    .replace(/`[^`\n]*`/g, '');
   const add = raw => {
     const t = String(raw || '').trim().replace(/^<|>$/g, '').trim();
     if (!t || /^(https?:\/\/|data:|mailto:|#)/i.test(t)) return;
@@ -24,8 +31,10 @@ function collectLocalTargets(md) {
   const mdImgRe = /!\[[^\]]*\]\((?:<([^>]+)>|([^)\r\n]+?)(?:\s+"[^"]*")?)\)/g;
   while ((m = mdImgRe.exec(cleanMd))) add(m[1] || m[2]);
 
-  const mdLinkRe = /(?<!!)\[[^\]]+\]\((?:<([^>]+)>|([^)\r\n]+?)(?:\s+"[^"]*")?)\)/g;
-  while ((m = mdLinkRe.exec(cleanMd))) add(m[1] || m[2]);
+  if (!embedsOnly) {
+    const mdLinkRe = /(?<!!)\[[^\]]+\]\((?:<([^>]+)>|([^)\r\n]+?)(?:\s+"[^"]*")?)\)/g;
+    while ((m = mdLinkRe.exec(cleanMd))) add(m[1] || m[2]);
+  }
 
   return [...targets];
 }
@@ -61,12 +70,14 @@ function resolveVaultFile(app, rawTarget, sourcePath) {
 async function resolveAttachmentsMap(app, md, sourceFile, { forExport = true, embedAttachments = true } = {}) {
   const map = new Map();
   const targets = collectLocalTargets(md);
+  const embedded = new Set(collectLocalTargets(md, { embedsOnly: true }));
   const sourcePath = sourceFile ? sourceFile.path : '';
 
   for (const rawTarget of targets) {
     const tfile = resolveVaultFile(app, rawTarget, sourcePath);
     if (!tfile) continue;
     const ext = (tfile.extension || '').toLowerCase();
+    if (NOTE_EXTENSIONS.has(ext) && !embedded.has(rawTarget)) continue;
     const mime = MIME_MAP[ext] || 'application/octet-stream';
     const entry = {
       name: tfile.name,

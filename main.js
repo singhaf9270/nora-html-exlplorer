@@ -34,7 +34,23 @@ var require_constants = __commonJS({
       lastSeenVersion: "",
       guideDownloaded: false
     };
-    module2.exports = { VIEW_TYPE_NORA_PREVIEW, VIEW_TYPE_NORA_GUIDE, DEFAULT_SETTINGS };
+    var PALETTE_SWATCHES = {
+      default: ["#5849c7", "#15948f"],
+      ocean: ["#156fa3", "#129a95"],
+      forest: ["#227a56", "#a47f2f"],
+      sunset: ["#c2513d", "#c78328"],
+      royal: ["#393c97", "#be8534"],
+      plum: ["#8a3fa8", "#c9507f"],
+      mono: ["#454f5e", "#8a7248"]
+    };
+    var COVER_PREVIEWS = {
+      aurora: "radial-gradient(circle at 18% 20%,rgba(55,190,193,.45),transparent 55%),radial-gradient(circle at 82% 80%,rgba(128,112,240,.5),transparent 60%),#fbfaff",
+      ocean: "radial-gradient(ellipse at 85% 15%,rgba(14,165,233,.45),transparent 55%),linear-gradient(160deg,#f0f9ff,#cfeef5)",
+      botanical: "radial-gradient(circle at 88% 16%,rgba(130,195,65,.5),transparent 55%),linear-gradient(150deg,#f4fbf4,#d8efdf)",
+      classic: "linear-gradient(180deg,#fdfaf3,#efe2c8)",
+      minimal: "linear-gradient(180deg,#5849c7 0 14%,#ffffff 14%)"
+    };
+    module2.exports = { VIEW_TYPE_NORA_PREVIEW, VIEW_TYPE_NORA_GUIDE, DEFAULT_SETTINGS, PALETTE_SWATCHES, COVER_PREVIEWS };
   }
 });
 
@@ -226,7 +242,8 @@ ${path}`,
       readingModes: [
         ["paginated", "فصل‌به‌فصل (صفحه‌بندی)"],
         ["book", "کتابخوان (صفحه‌به‌صفحه با سوایپ)"],
-        ["scroll", "تمام اسکرول (پیوسته)"]
+        ["scroll", "تمام اسکرول (پیوسته)"],
+        ["focus", "مطالعهٔ خالص (بدون نوار و ابزار)"]
       ],
       readerLangs: [
         ["auto", "تشخیص خودکار از متن"],
@@ -278,6 +295,19 @@ ${path}`,
       setCustomCssFileDesc: "فقط فایل‌های CSS موجود در پوشه snippets ابسیدین (یا Vault) که نامشان با nora شروع می‌شود نمایش داده می‌شوند (مثل nora-sepia.css).",
       setCustomCssNone: "بدون فایل CSS (غیرفعال)",
       setCustomCssRefresh: "به‌روزرسانی لیست اسنیپت‌ها",
+      setRemoteSnippetsName: "قالب‌های آمادهٔ نورا در GitHub",
+      setRemoteSnippetsDesc: "قالب‌های CSS مخزن نورا را آنلاین ببینید، پیش‌نمایش بگیرید و در پوشه Snippets ابسیدین دانلود کنید.",
+      setRemoteSnippetsBrowse: "مشاهده و دانلود قالب‌ها",
+      remoteSnippetsTitle: "قالب‌های آمادهٔ نورا",
+      remoteSnippetsLoading: "در حال دریافت فهرست قالب‌ها…",
+      remoteSnippetsFailed: "دریافت قالب‌ها ناموفق بود. اتصال اینترنت را بررسی و دوباره تلاش کنید.",
+      remoteSnippetPreview: "پیش‌نمایش",
+      remoteSnippetDownload: "دانلود و فعال‌سازی",
+      remoteSnippetDownloaded: "قالب دانلود و برای خوانشگر فعال شد.",
+      remoteSnippetPreviewHint: "این پیش‌نمایش نمونه‌ای از ظاهر متن با قالب انتخاب‌شده است.",
+      remoteSnippetRtl: "راست‌چین",
+      remoteSnippetLtr: "چپ‌چین",
+      remoteSnippetInstalling: "در حال نصب…",
       setCustomCssName: "کد CSS سفارشی (Custom CSS)",
       setCustomCssDesc: "کدهای CSS دلخواه شما که در انتهای استایل خوانشگر HTML تزریق می‌شوند (با اولویت بالاتر از استایل پیش‌فرض و فایل CSS).",
       setCustomCssPh: ".article h1 { color: #c2513d; }\n.article p { text-align: justify; }",
@@ -296,11 +326,56 @@ ${path}`,
       changelogTitle: "تغییرات نورا",
       changelogButton: "تغییرات",
       changelogUpdated: "نورا به‌روزرسانی شد؛ تغییرات این نسخه را مرور کنید.",
-      changelogVersion: "نسخه 1.3.1",
-      changelogItems: [
-        "جایگزینی روش تشخیص زبان ابسیدین با API رسمی moment.locale برای انطباق کامل با استانداردهای افزونه‌های ابسیدین.",
-        "حذف پیمایش کامل فایل‌های Vault و استفاده از MetadataCache و دسترسی مستقیم پوشه‌ها برای یافتن پیوست‌ها و اسنیپت‌های CSS.",
-        "بهبود سازگاری با بررسی‌های خودکار افزونه‌های انجمن ابسیدین."
+      remoteSnippetsIntro: "قالبی را انتخاب کنید؛ پیش‌نمایش همان خوانشگر واقعی خروجی است.",
+      previewCover: "جلد",
+      previewPage: "متن",
+      previewDevice: "اندازهٔ صفحه",
+      previewDesktop: "دسکتاپ",
+      previewMobile: "موبایل",
+      themesChecking: "در حال بررسی تازه‌ترین نسخه‌ها در GitHub…",
+      themesOnline: "با GitHub هماهنگ است",
+      themesRateLimited: "GitHub موقتاً درخواست‌ها را محدود کرده؛ قالب‌های داخلی نمایش داده می‌شوند.",
+      themesOffline: "GitHub در دسترس نیست؛ قالب‌های داخلی نمایش داده می‌شوند.",
+      retry: "تلاش دوباره",
+      themeActive: "فعال",
+      themeInstalled: "نصب‌شده",
+      themeUpdate: "نسخهٔ تازه",
+      themeNew: "جدید",
+      themeActivate: "فعال‌سازی",
+      themeActiveNow: "قالب فعال است",
+      themeDeactivate: "غیرفعال کردن",
+      themeDeactivated: "قالب غیرفعال شد.",
+      themeUpdateAction: "دریافت نسخهٔ تازه",
+      themeUpdateConfirm: "فایل نصب‌شده جایگزین شود؟ (تغییرات دستی پاک می‌شود)",
+      themeUpdated: "قالب به‌روزرسانی شد.",
+      customCssLabel: "CSS سفارشی",
+      activeThemeNote: (name) => `رنگ‌ها و ظاهر را قالب «${name}» تعیین می‌کند؛ پالت زیر هنگام غیرفعال بودن قالب اعمال می‌شود.`,
+      themeCardActive: (name) => `قالب فعال: ${name}`,
+      themeCardNone: "هنوز قالبی فعال نیست",
+      secLanguage: "زبان",
+      secThemes: "قالب‌ها و CSS",
+      secAppearance: "ظاهر پیش‌فرض خوانشگر",
+      secOutput: "خروجی و ذخیره‌سازی",
+      settingsTagline: "یادداشت‌هایتان را به کتاب‌خوان‌های زیبا و مستقل HTML تبدیل کنید.",
+      userGuide: "راهنما",
+      sectionOutput: "خروجی",
+      btnBuildBook: (n) => `ساخت کتاب از ${n} یادداشت`,
+      close: "بستن",
+      changelogVersion: (v) => `نسخهٔ ${v}`,
+      changelogNewTitle: "تازه‌ها",
+      changelogNew: [
+        "گالری قالب‌ها بازطراحی شد: پیش‌نمایش با خوانشگر واقعی، حالت روز و شب، جلد و متن، دسکتاپ و موبایل.",
+        "قالب‌های آماده داخل افزونه هم هستند و بدون اینترنت یا هنگام محدودیت GitHub کار می‌کنند.",
+        "ظاهر تازهٔ تنظیمات و پنجره‌های خروجی، با انتخاب تصویری پالت و جلد و دکمه‌های همیشه در دسترس.",
+        "پنجره‌های زیبا برای یادداشت و هایلایت در خوانشگر خروجی."
+      ],
+      changelogFixedTitle: "رفع اشکال",
+      changelogFixed: [
+        "خروجی دوباره دیگر متن قدیمی را به‌خاطر هایلایت‌ها نشان نمی‌دهد.",
+        "چاپ و PDF در حالت کتابخوان همهٔ متن را چاپ می‌کند.",
+        "توضیحات ⁦%%…%%⁩ و شناسه‌های بلوک (⁦^id⁩) دیگر در خروجی دیده نمی‌شوند.",
+        "فهرست‌های تو‌در‌تو، پاورقی‌های خروجی پوشه و پیوندهای داخلی درست شدند.",
+        "خروجی سریع نوع اثر یادداشت را حفظ می‌کند و مشخصات اضافه در Properties نوشته نمی‌شود."
       ],
       // Exported Reader UI
       reader: {
@@ -365,12 +440,17 @@ ${path}`,
         btnGetFile: "↓ دریافت فایل",
         pdfPreviewSummary: "👁 مشاهدهٔ پیش‌نمایش PDF در صفحه",
         pdfNotFound: " · (فایل در Vault پیدا نشد)",
+        dialogCancel: "انصراف",
+        dialogSave: "ذخیره",
+        dialogDelete: "حذف",
+        dialogClose: "بستن",
+        noteDialogTitle: "یادداشت شما",
         alertBookmarkSection: "برای ثبت نشانک، ابتدا وارد یکی از بخش‌ها شوید.",
         alertAnnotateSection: "برای هایلایت یا یادداشت، وارد یکی از بخش‌ها شوید.",
         alertSelectText: "ابتدا بخشی از متن را انتخاب کن.",
         alertSameSection: "متن انتخاب‌شده باید از همین بخش باشد.",
         alertInvalidSelection: "این بخش قبلاً هایلایت شده یا متن معتبری انتخاب نشده است.",
-        promptNote: "یادداشتت را درباره این بخش بنویس:",
+        promptNote: "یادداشتت درباره این بخش",
         titleNoteMark: "برای دیدن یا حذف یادداشت کلیک کن",
         titleHlMark: "برای حذف هایلایت کلیک کن",
         alertNotePrefix: "یادداشت: ",
@@ -397,6 +477,7 @@ ${path}`,
         rmPaginated: "فصل‌به‌فصل",
         rmBook: "کتابخوان",
         rmScroll: "تمام اسکرول",
+        rmFocus: "مطالعهٔ خالص",
         setFontFamily: "قلم متن",
         setPalette: "پالت رنگی",
         setCoverStyle: "طرح جلد",
@@ -541,7 +622,8 @@ ${path}`,
       readingModes: [
         ["paginated", "Paginated (By Section)"],
         ["book", "Book Reader (Page by Page / Swipe)"],
-        ["scroll", "Full Scroll (Continuous)"]
+        ["scroll", "Full Scroll (Continuous)"],
+        ["focus", "Distraction-free reading"]
       ],
       readerLangs: [
         ["auto", "Auto-detect from note"],
@@ -593,6 +675,19 @@ ${path}`,
       setCustomCssFileDesc: 'Lists only .css files in Obsidian snippets (or your Vault) whose filename starts with "nora" (e.g., nora-sepia.css).',
       setCustomCssNone: "None (Disabled)",
       setCustomCssRefresh: "Refresh snippets list",
+      setRemoteSnippetsName: "Nora themes on GitHub",
+      setRemoteSnippetsDesc: "Browse Nora CSS themes online, preview them, and download them into your Obsidian snippets folder.",
+      setRemoteSnippetsBrowse: "Browse and download themes",
+      remoteSnippetsTitle: "Nora themes",
+      remoteSnippetsLoading: "Loading themes…",
+      remoteSnippetsFailed: "Could not load themes. Check your internet connection and try again.",
+      remoteSnippetPreview: "Preview",
+      remoteSnippetDownload: "Download & activate",
+      remoteSnippetDownloaded: "Theme downloaded and activated for the reader.",
+      remoteSnippetPreviewHint: "This is a sample preview of the selected theme.",
+      remoteSnippetRtl: "RTL",
+      remoteSnippetLtr: "LTR",
+      remoteSnippetInstalling: "Installing…",
       setCustomCssName: "Custom CSS",
       setCustomCssDesc: "Inline CSS rules injected at the end of the exported HTML reader stylesheet (overrides default styles and custom CSS file).",
       setCustomCssPh: ".article h1 { color: #c2513d; }\n.article p { text-align: justify; }",
@@ -611,11 +706,56 @@ ${path}`,
       changelogTitle: "Nora Changelog",
       changelogButton: "Changelog",
       changelogUpdated: "Nora has been updated. Review what is new in this version.",
-      changelogVersion: "Version 1.3.1",
-      changelogItems: [
-        "Switched Obsidian language detection to the official moment.locale() API.",
-        "Removed full vault file enumeration in favor of MetadataCache link resolution and targeted folder traversal for attachments and CSS snippets.",
-        "Improved compliance with Obsidian Community Plugin automated review checks."
+      remoteSnippetsIntro: "Pick a theme. The preview is the real exported reader.",
+      previewCover: "Cover",
+      previewPage: "Page",
+      previewDevice: "Screen size",
+      previewDesktop: "Desktop",
+      previewMobile: "Mobile",
+      themesChecking: "Checking GitHub for the latest versions…",
+      themesOnline: "Up to date with GitHub",
+      themesRateLimited: "GitHub is limiting requests right now; showing the built-in themes.",
+      themesOffline: "GitHub is unreachable; showing the built-in themes.",
+      retry: "Try again",
+      themeActive: "Active",
+      themeInstalled: "Installed",
+      themeUpdate: "Update",
+      themeNew: "New",
+      themeActivate: "Activate",
+      themeActiveNow: "Theme is active",
+      themeDeactivate: "Deactivate",
+      themeDeactivated: "Theme deactivated.",
+      themeUpdateAction: "Get the new version",
+      themeUpdateConfirm: "Replace the installed file? (manual edits are lost)",
+      themeUpdated: "Theme updated.",
+      customCssLabel: "Custom CSS",
+      activeThemeNote: (name) => `The “${name}” theme sets colors and style; the palette below applies when no theme is active.`,
+      themeCardActive: (name) => `Active theme: ${name}`,
+      themeCardNone: "No theme is active yet",
+      secLanguage: "Language",
+      secThemes: "Themes and CSS",
+      secAppearance: "Default reader appearance",
+      secOutput: "Export and saving",
+      settingsTagline: "Turn your notes into beautiful, self-contained HTML readers.",
+      userGuide: "Guide",
+      sectionOutput: "Output",
+      btnBuildBook: (n) => `Build a book from ${n} notes`,
+      close: "Close",
+      changelogVersion: (v) => `Version ${v}`,
+      changelogNewTitle: "New",
+      changelogNew: [
+        "Redesigned theme gallery: live preview in the real reader, light and dark, cover and page, desktop and mobile.",
+        "Ready-made themes are bundled, so they work offline or when GitHub limits requests.",
+        "Refreshed settings and export windows with visual palette and cover pickers and always-visible actions.",
+        "Styled note and highlight dialogs in the exported reader."
+      ],
+      changelogFixedTitle: "Fixes",
+      changelogFixed: [
+        "Re-exporting no longer shows old text because of saved highlights.",
+        "Print and PDF in book mode now include the whole text.",
+        "%%comments%% and block IDs (^id) no longer appear in exports.",
+        "Nested lists, folder-export footnotes and internal links work.",
+        "Quick export keeps the note’s document type and no longer adds extra properties."
       ],
       // Exported Reader UI
       reader: {
@@ -680,12 +820,17 @@ ${path}`,
         btnGetFile: "↓ Download File",
         pdfPreviewSummary: "👁 Preview PDF inline",
         pdfNotFound: " · (File not found in Vault)",
+        dialogCancel: "Cancel",
+        dialogSave: "Save",
+        dialogDelete: "Delete",
+        dialogClose: "Close",
+        noteDialogTitle: "Your note",
         alertBookmarkSection: "Please navigate into a section first to add a bookmark.",
         alertAnnotateSection: "Please navigate into a section first to highlight or add a note.",
         alertSelectText: "Please select some text first.",
         alertSameSection: "Selected text must be within the current section.",
         alertInvalidSelection: "This selection is already highlighted or invalid.",
-        promptNote: "Write your note for this selection:",
+        promptNote: "Note for this selection",
         titleNoteMark: "Click to view or remove note",
         titleHlMark: "Click to remove highlight",
         alertNotePrefix: "Note: ",
@@ -712,6 +857,7 @@ ${path}`,
         rmPaginated: "Paginated",
         rmBook: "Book",
         rmScroll: "Full Scroll",
+        rmFocus: "Focus reading",
         setFontFamily: "Font Family",
         setPalette: "Color Palette",
         setCoverStyle: "Cover Style",
@@ -859,6 +1005,93 @@ var require_hash = __commonJS({
   }
 });
 
+// src/utils/preprocess.js
+var require_preprocess = __commonJS({
+  "src/utils/preprocess.js"(exports2, module2) {
+    "use strict";
+    function fenceOpen(line) {
+      const match = String(line).trim().match(/^(`{3,}|~{3,})(.*)$/);
+      if (!match || match[1][0] === "`" && match[2].includes("`")) return null;
+      return { char: match[1][0], len: match[1].length, info: match[2].trim() };
+    }
+    function isFenceClose(line, fence) {
+      const t = String(line).trim();
+      return t.length >= fence.len && t === fence.char.repeat(t.length);
+    }
+    var toLines = (md) => String(md || "").replace(/\r\n?/g, "\n").split("\n");
+    function stripHiddenSyntax(md) {
+      const out = [];
+      let fence = null;
+      let closer = "";
+      for (const line of toLines(md)) {
+        if (fence) {
+          out.push(line);
+          if (isFenceClose(line, fence)) fence = null;
+          continue;
+        }
+        if (!closer) {
+          fence = fenceOpen(line);
+          if (fence) {
+            out.push(line);
+            continue;
+          }
+        }
+        let kept = "";
+        let changed = Boolean(closer);
+        for (let i = 0; i < line.length; ) {
+          if (closer) {
+            const end = line.indexOf(closer, i);
+            if (end === -1) break;
+            i = end + closer.length;
+            closer = "";
+          } else if (line[i] === "`") {
+            const run = line.slice(i).match(/^`+/)[0];
+            const end = line.indexOf(run, i + run.length);
+            const stop = end === -1 ? i + run.length : end + run.length;
+            kept += line.slice(i, stop);
+            i = stop;
+          } else if (line.startsWith("%%", i) || line.startsWith("<!--", i)) {
+            closer = line[i] === "%" ? "%%" : "-->";
+            i += closer === "%%" ? 2 : 4;
+            changed = true;
+          } else {
+            const size = line[i] === "\\" ? 2 : 1;
+            kept += line.slice(i, i + size);
+            i += size;
+          }
+        }
+        const withoutId = kept.replace(/(^|\s)\^[A-Za-z0-9-]+\s*$/, "");
+        if (withoutId !== kept) changed = true;
+        if (!changed) out.push(line);
+        else if (withoutId.trim()) out.push(withoutId.replace(/\s+$/, ""));
+      }
+      return out.join("\n");
+    }
+    function namespaceFootnotes(md, prefix) {
+      let fence = null;
+      return toLines(md).map((line) => {
+        if (fence) {
+          if (isFenceClose(line, fence)) fence = null;
+          return line;
+        }
+        fence = fenceOpen(line);
+        if (fence) return line;
+        return line.replace(/(`+)[\s\S]*?\1|\[\^([^\]\s]+)\]/g, (match, tick, key) => key ? `[^${prefix}-${key}]` : match);
+      }).join("\n");
+    }
+    function closeOpenFences(md) {
+      let fence = null;
+      for (const line of toLines(md)) {
+        if (!fence) fence = fenceOpen(line);
+        else if (isFenceClose(line, fence)) fence = null;
+      }
+      return fence ? `${md}
+${fence.char.repeat(fence.len)}` : md;
+    }
+    module2.exports = { fenceOpen, isFenceClose, stripHiddenSyntax, namespaceFootnotes, closeOpenFences };
+  }
+});
+
 // src/attachments/resolve.js
 var require_resolve = __commonJS({
   "src/attachments/resolve.js"(exports2, module2) {
@@ -867,9 +1100,11 @@ var require_resolve = __commonJS({
     var { MIME_MAP } = require_media_types();
     var { normPath, decodeURIComponentSafe } = require_text();
     var { arrayBufferToBase64 } = require_hash();
-    function collectLocalTargets(md) {
+    var { stripHiddenSyntax } = require_preprocess();
+    var NOTE_EXTENSIONS = /* @__PURE__ */ new Set(["md", "canvas"]);
+    function collectLocalTargets(md, { embedsOnly = false } = {}) {
       const targets = /* @__PURE__ */ new Set();
-      const cleanMd = String(md || "").replace(/```[\s\S]*?```/g, "");
+      const cleanMd = stripHiddenSyntax(md).replace(/(`{3,}|~{3,})[\s\S]*?\1/g, "").replace(/`[^`\n]*`/g, "");
       const add = (raw) => {
         const t = String(raw || "").trim().replace(/^<|>$/g, "").trim();
         if (!t || /^(https?:\/\/|data:|mailto:|#)/i.test(t)) return;
@@ -880,8 +1115,10 @@ var require_resolve = __commonJS({
       while (m = wikiRe.exec(cleanMd)) add(m[1]);
       const mdImgRe = /!\[[^\]]*\]\((?:<([^>]+)>|([^)\r\n]+?)(?:\s+"[^"]*")?)\)/g;
       while (m = mdImgRe.exec(cleanMd)) add(m[1] || m[2]);
-      const mdLinkRe = /(?<!!)\[[^\]]+\]\((?:<([^>]+)>|([^)\r\n]+?)(?:\s+"[^"]*")?)\)/g;
-      while (m = mdLinkRe.exec(cleanMd)) add(m[1] || m[2]);
+      if (!embedsOnly) {
+        const mdLinkRe = /(?<!!)\[[^\]]+\]\((?:<([^>]+)>|([^)\r\n]+?)(?:\s+"[^"]*")?)\)/g;
+        while (m = mdLinkRe.exec(cleanMd)) add(m[1] || m[2]);
+      }
       return [...targets];
     }
     function resolveVaultFile(app, rawTarget, sourcePath) {
@@ -909,11 +1146,13 @@ var require_resolve = __commonJS({
     async function resolveAttachmentsMap(app, md, sourceFile, { forExport = true, embedAttachments = true } = {}) {
       const map = /* @__PURE__ */ new Map();
       const targets = collectLocalTargets(md);
+      const embedded = new Set(collectLocalTargets(md, { embedsOnly: true }));
       const sourcePath = sourceFile ? sourceFile.path : "";
       for (const rawTarget of targets) {
         const tfile = resolveVaultFile(app, rawTarget, sourcePath);
         if (!tfile) continue;
         const ext = (tfile.extension || "").toLowerCase();
+        if (NOTE_EXTENSIONS.has(ext) && !embedded.has(rawTarget)) continue;
         const mime = MIME_MAP[ext] || "application/octet-stream";
         const entry = {
           name: tfile.name,
@@ -946,20 +1185,20 @@ var require_mermaid = __commonJS({
     "use strict";
     var { loadMermaid } = require("obsidian");
     var { stripFrontmatter } = require_text();
+    var { fenceOpen, isFenceClose } = require_preprocess();
     async function renderMermaidBlocksMap(md) {
       const map = /* @__PURE__ */ new Map();
       const lines = stripFrontmatter(md).replace(/\r/g, "").split("\n");
       const codes = /* @__PURE__ */ new Set();
       let i = 0;
       while (i < lines.length) {
-        const t = lines[i].trim();
-        if (/^```/.test(t)) {
-          const langCode = t.slice(3).trim();
+        const fence = fenceOpen(lines[i]);
+        if (fence) {
           const code = [];
           i++;
-          while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) code.push(lines[i++]);
+          while (i < lines.length && !isFenceClose(lines[i], fence)) code.push(lines[i++]);
           if (i < lines.length) i++;
-          if (/^mermaid(?:\s|$|\{)/i.test(langCode)) {
+          if (/^mermaid(?:\s|$|\{)/i.test(fence.info)) {
             const raw = code.join("\n").trim();
             if (raw) codes.add(raw);
           }
@@ -971,6 +1210,7 @@ var require_mermaid = __commonJS({
       try {
         const mermaid = await loadMermaid();
         if (!mermaid || typeof mermaid.render !== "function") return map;
+        const previous = mermaid.mermaidAPI && typeof mermaid.mermaidAPI.getSiteConfig === "function" ? mermaid.mermaidAPI.getSiteConfig() : null;
         const renderWithTheme = async (raw, theme, id) => {
           try {
             if (typeof mermaid.initialize === "function") {
@@ -997,7 +1237,7 @@ var require_mermaid = __commonJS({
         }
         if (typeof mermaid.initialize === "function") {
           const obsDark = document.body && document.body.classList.contains("theme-dark");
-          mermaid.initialize({ startOnLoad: false, theme: obsDark ? "dark" : "default" });
+          mermaid.initialize(previous || { startOnLoad: false, theme: obsDark ? "dark" : "default" });
         }
       } catch (err) {
         console.warn("[Nora] Could not load Obsidian Mermaid:", err);
@@ -1014,6 +1254,7 @@ var require_math = __commonJS({
     "use strict";
     var { loadMathJax, renderMath, finishRenderMath } = require("obsidian");
     var { stripFrontmatter } = require_text();
+    var { fenceOpen, isFenceClose } = require_preprocess();
     var INLINE_DISPLAY_MATH_RE = /(?<!\\)\$\$([^\n$]+?)(?<!\\)\$\$/g;
     var INLINE_MATH_RE = /(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)(?<!\\)\$(?!\d)/g;
     function collectMathExpressions(md) {
@@ -1031,9 +1272,10 @@ var require_math = __commonJS({
       let i = 0;
       while (i < lines.length) {
         const t = lines[i].trim();
-        if (/^```/.test(t)) {
+        const fence = fenceOpen(t);
+        if (fence) {
           i++;
-          while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) i++;
+          while (i < lines.length && !isFenceClose(lines[i], fence)) i++;
           if (i < lines.length) i++;
           continue;
         }
@@ -1533,42 +1775,41 @@ var require_footnotes = __commonJS({
     var { fmtNum } = require_language();
     var { esc } = require_text();
     var { I18N } = require_i18n();
+    var { fenceOpen, isFenceClose } = require_preprocess();
     function extractFootnoteDefinitions(bodyMd) {
       const lines = String(bodyMd || "").replace(/\r/g, "").split("\n");
       const defs = /* @__PURE__ */ new Map();
       const kept = [];
-      let inCode = false;
+      let fence = null;
       let i = 0;
       while (i < lines.length) {
         const line = lines[i];
-        const trimmed = line.trim();
-        if (/^```/.test(trimmed)) {
-          inCode = !inCode;
+        if (fence || fenceOpen(line)) {
+          if (!fence) fence = fenceOpen(line);
+          else if (isFenceClose(line, fence)) fence = null;
           kept.push(line);
           i++;
           continue;
         }
-        if (!inCode) {
-          const m = line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);
-          if (m) {
-            const key = m[1].trim();
-            const buf = [m[2].trim()];
-            i++;
-            while (i < lines.length) {
-              const next = lines[i];
-              if (/^(?: {2,}|\t)/.test(next)) {
-                buf.push(next.replace(/^(?: {2,4}|\t)/, ""));
-                i++;
-              } else if (!next.trim() && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])) {
-                buf.push("");
-                i++;
-              } else {
-                break;
-              }
+        const m = line.match(/^\[\^([^\]]+)\]:\s*(.*)$/);
+        if (m) {
+          const key = m[1].trim();
+          const buf = [m[2].trim()];
+          i++;
+          while (i < lines.length) {
+            const next = lines[i];
+            if (/^(?: {2,}|\t)/.test(next)) {
+              buf.push(next.replace(/^(?: {2,4}|\t)/, ""));
+              i++;
+            } else if (!next.trim() && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])) {
+              buf.push("");
+              i++;
+            } else {
+              break;
             }
-            defs.set(key, buf.join("\n").trim());
-            continue;
           }
+          defs.set(key, buf.join("\n").trim());
+          continue;
         }
         kept.push(line);
         i++;
@@ -1599,7 +1840,7 @@ var require_footnotes = __commonJS({
 var require_inline = __commonJS({
   "src/markdown/inline.js"(exports2, module2) {
     "use strict";
-    var { esc, safeUrl, normPath } = require_text();
+    var { esc, safeUrl, normPath, decodeURIComponentSafe } = require_text();
     var { detectMediaKind } = require_detect();
     var { INLINE_DISPLAY_MATH_RE, INLINE_MATH_RE } = require_math();
     var { LINKED_IMG_INLINE_RE, LINKED_WIKI_INLINE_RE, MD_IMG_INLINE_RE, MD_LINK_INLINE_RE } = require_patterns();
@@ -1651,7 +1892,9 @@ var require_inline = __commonJS({
         });
       }
       out = out.replace(/(?<!!)\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, alias) => {
-        const display = (alias || target.split("#")[0] || target).trim();
+        const heading = target.trim().startsWith("#") ? target.trim().slice(1) : "";
+        const display = (alias || target.split("#")[0] || heading || target).trim();
+        if (heading) return stash(`<a href="#${esc(encodeURIComponent(heading))}">${esc(display)}</a>`);
         return stash(`<span class="md-wikilink">${esc(display)}</span>`);
       });
       out = out.replace(MD_IMG_INLINE_RE, (_, alt, u1, u2, title) => {
@@ -1661,6 +1904,9 @@ var require_inline = __commonJS({
       });
       out = out.replace(MD_LINK_INLINE_RE, (_, label, u1, u2) => {
         const rawTarget = (u1 || u2 || "").trim();
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(rawTarget) && /\.md$/i.test(decodeURIComponentSafe(rawTarget.split("#")[0]))) {
+          return stash(`<span class="md-wikilink">${esc(label)}</span>`);
+        }
         const attached = attachmentsMap ? attachmentsMap.get(normPath(rawTarget)) || null : null;
         const clean = buildUrlForOutput(rawTarget, attached, forExport);
         if (!clean) return esc(label);
@@ -1685,11 +1931,16 @@ var require_inline = __commonJS({
         }
         return stash(`<a href="${esc(clean)}" target="_blank" rel="noopener noreferrer">${esc(clean)}</a>`) + trail;
       });
+      out = out.replace(/\\([\\*_~=$#[\]<>|{}()+\-.!%^])/g, (_, ch) => stash(esc(ch)));
       out = esc(out);
-      out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>");
-      out = out.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
-      out = out.replace(/~~(.+?)~~/g, "<del>$1</del>");
-      out = out.replace(/==(.+?)==/g, '<mark class="hl-yellow">$1</mark>');
+      out = out.replace(/&lt;(\/?)(br|u|sub|sup|kbd|mark|small)\s*\/?&gt;/gi, (_, close, tag) => `<${close}${tag.toLowerCase()}>`);
+      out = out.replace(/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/g, "<strong><em>$1</em></strong>");
+      out = out.replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, "<strong>$1</strong>");
+      out = out.replace(/(?<![\p{L}\p{N}_])__(?=\S)(.+?)(?<=\S)__(?![\p{L}\p{N}_])/gu, "<strong>$1</strong>");
+      out = out.replace(/(?<!\*)\*(?=[^\s*])([^*]*?[^\s*])\*(?!\*)/g, "<em>$1</em>");
+      out = out.replace(/(?<![\p{L}\p{N}_])_(?=[^\s_])([^_]*?[^\s_])_(?![\p{L}\p{N}_])/gu, "<em>$1</em>");
+      out = out.replace(/~~(?=\S)(.+?)(?<=\S)~~/g, "<del>$1</del>");
+      out = out.replace(/==(?=\S)(.+?)(?<=\S)==/g, '<mark class="hl-yellow">$1</mark>');
       let guard = 0;
       while (/\u0000SLOT\d+\u0000/.test(out) && guard++ < 10) {
         out = out.replace(/\u0000SLOT(\d+)\u0000/g, (_, idx) => slots[+idx]);
@@ -1709,6 +1960,7 @@ var require_render = __commonJS({
     var { renderEmbedHtml, matchStandaloneEmbedLine } = require_embeds();
     var { extractFootnoteDefinitions } = require_footnotes();
     var { renderInline } = require_inline();
+    var { fenceOpen, isFenceClose } = require_preprocess();
     var { I18N } = require_i18n();
     var CODE_LANG_NAMES = {
       js: "JavaScript",
@@ -1769,8 +2021,100 @@ var require_render = __commonJS({
       if (!token) return "CODE";
       return CODE_LANG_NAMES[token] || token.toUpperCase();
     }
+    var SVG_BLOCKED_TAGS = /* @__PURE__ */ new Set(["script", "iframe", "object", "embed", "meta", "link", "base", "form", "frame", "frameset"]);
     function sanitizeInlineSvg(raw) {
-      return String(raw || "").replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/(href|xlink:href)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, "");
+      if (typeof DOMParser === "undefined") return esc(raw);
+      const doc = new DOMParser().parseFromString(String(raw || ""), "text/html");
+      for (const el of [...doc.body.querySelectorAll("*")]) {
+        if (SVG_BLOCKED_TAGS.has(el.localName.toLowerCase())) {
+          el.remove();
+          continue;
+        }
+        for (const attr of [...el.attributes]) {
+          const value = attr.value.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+          if (/^on/i.test(attr.name) || attr.name === "srcdoc" || /javascript:|vbscript:|data:text\/html/.test(value)) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      }
+      return doc.body.innerHTML;
+    }
+    var LIST_ITEM_RE = /^([ \t]*)([-*+]|\d+\.)[ \t]+(.*)$/;
+    var indentOf = (line) => line.match(/^[ \t]*/)[0].replace(/\t/g, "    ").length;
+    var startsBlock = (text) => /^(`{3,}|~{3,}|>|#{1,6}\s|\$\$|<svg\b)/i.test(text);
+    function readList(lines, start) {
+      const items = [];
+      let i = start;
+      while (i < lines.length) {
+        const line = lines[i];
+        const match = line.match(LIST_ITEM_RE);
+        if (match) {
+          items.push({ indent: indentOf(line), ordered: /\d/.test(match[2]), number: parseInt(match[2], 10), text: [match[3]] });
+          i++;
+          continue;
+        }
+        if (!line.trim()) {
+          const next = lines[i + 1];
+          if (next !== void 0 && (LIST_ITEM_RE.test(next) || next.trim() && indentOf(next) > items[0].indent + 1)) {
+            i++;
+            continue;
+          }
+          break;
+        }
+        const last = items[items.length - 1];
+        if (indentOf(line) > last.indent + 1 && !startsBlock(line.trim())) {
+          last.text.push(line.trim());
+          i++;
+          continue;
+        }
+        break;
+      }
+      return { items, next: i };
+    }
+    function renderList(items, inlineOpts, dirAttr) {
+      const inline = (parts) => parts.map((part) => renderInline(part, inlineOpts)).join("<br>");
+      const stack = [];
+      let html = "";
+      const top = () => stack[stack.length - 1];
+      const open = (item) => {
+        const tag = item.ordered ? "ol" : "ul";
+        const start = item.ordered && item.number !== 1 ? ` start="${item.number}"` : "";
+        html += `<${tag}${start}${dirAttr}>`;
+        stack.push({ indent: item.indent, ordered: item.ordered, tag });
+      };
+      const close = () => {
+        html += `</li></${stack.pop().tag}>`;
+      };
+      for (const item of items) {
+        if (!stack.length || item.indent >= top().indent + 2) {
+          open(item);
+        } else {
+          while (stack.length > 1 && item.indent < top().indent) close();
+          if (top().ordered !== item.ordered) {
+            close();
+            open(item);
+          } else {
+            html += "</li>";
+          }
+        }
+        const [first, ...rest] = item.text;
+        const task = first.match(/^\[([ xX])\]\s*(.*)$/);
+        if (task) {
+          const checked = task[1].toLowerCase() === "x";
+          html += `<li class="nora-task-item${checked ? " is-checked" : ""}"${dirAttr}><label class="nora-task-label"><input type="checkbox" class="nora-task-cb"${checked ? " checked" : ""}><span class="nora-task-text">${inline([task[2], ...rest])}</span></label>`;
+        } else {
+          html += `<li${dirAttr}>${inline(item.text)}`;
+        }
+      }
+      while (stack.length) close();
+      return html;
+    }
+    function tableAlignments(separator) {
+      return separator.trim().replace(/^\||\|$/g, "").split("|").map((cell) => {
+        const c = cell.trim();
+        const align = c.startsWith(":") && c.endsWith(":") ? "center" : c.endsWith(":") ? "right" : c.startsWith(":") ? "left" : "";
+        return align ? ` style="text-align:${align}"` : "";
+      });
     }
     var CALLOUT_META = {
       note: { cls: "note", icon: "📝" },
@@ -1802,14 +2146,24 @@ var require_render = __commonJS({
       cite: { cls: "quote", icon: "❝" }
     };
     function renderMarkdown(md, opts = {}) {
-      const { forExport = false, attachmentsMap = null, lang = "fa", mermaidMap = null, mathMap = null, autoDir = false, isNested = false } = opts;
+      const { forExport = false, attachmentsMap = null, lang = "fa", mermaidMap = null, mathMap = null, autoDir = false, ctx: parentCtx = null } = opts;
       const dirAttr = autoDir ? ' dir="auto"' : "";
       const r = I18N[lang].reader;
-      const bodyMd = stripFrontmatter(md);
-      const { cleanLines: lines, fnDefs } = extractFootnoteDefinitions(bodyMd);
-      const fnState = { list: [], byKey: /* @__PURE__ */ new Map() };
+      const isNested = Boolean(parentCtx);
+      let lines;
+      let ctx = parentCtx;
+      if (isNested) {
+        lines = String(md).split("\n");
+      } else {
+        const extracted = extractFootnoteDefinitions(stripFrontmatter(md));
+        lines = extracted.cleanLines;
+        ctx = { fnState: { list: [], byKey: /* @__PURE__ */ new Map() }, fnDefs: extracted.fnDefs, nextId: 0 };
+      }
+      const { fnState, fnDefs } = ctx;
       const inlineOpts = { forExport, attachmentsMap, lang, fnState, fnDefs, inFootnote: false, mathMap };
-      let html = "", i = 0, headings = [];
+      const nested = (source) => source.trim() ? renderMarkdown(source, { ...opts, ctx }).html : "";
+      let html = "", i = 0;
+      const headings = [];
       const isHr = (s) => /^(---+|\*\*\*+|___+)$/.test(s);
       const isTable = (n) => n + 1 < lines.length && lines[n].includes("|") && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[n + 1]) && lines[n + 1].includes("-");
       while (i < lines.length) {
@@ -1818,10 +2172,11 @@ var require_render = __commonJS({
           i++;
           continue;
         }
-        if (/^```/.test(t)) {
-          let langCode = t.slice(3).trim(), code = [];
+        const fence = fenceOpen(t);
+        if (fence) {
+          const langCode = fence.info, code = [];
           i++;
-          while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) code.push(lines[i++]);
+          while (i < lines.length && !isFenceClose(lines[i], fence)) code.push(lines[i++]);
           if (i < lines.length) i++;
           if (/^mermaid(?:\s|$|\{)/i.test(langCode)) {
             const rawMmd = code.join("\n").trim();
@@ -1887,7 +2242,7 @@ $$</code></pre>`}</div>`;
         const chMatch = t.match(/^:::NORA_CHAPTER_START::(.+?):::$/);
         if (chMatch) {
           const chTitle = chMatch[1].trim();
-          const id = "chapter-" + headings.length;
+          const id = "chapter-" + ctx.nextId++;
           headings.push({ level: 0, text: chTitle, id, isChapter: true });
           html += `<div class="nora-chapter-banner" id="${id}" data-nora-chapter="true"${dirAttr}><span class="nora-chapter-icon" aria-hidden="true">📝</span><span class="nora-chapter-name">${esc(chTitle)}</span></div>`;
           i++;
@@ -1897,7 +2252,7 @@ $$</code></pre>`}</div>`;
           let m = t.match(/^(#{1,6})\s+(.*)$/), level = m[1].length, text = m[2].replace(/\s+#+\s*$/, "");
           const isNoraChapter = text.startsWith("NORA_CHAPTER_START::");
           if (isNoraChapter) text = text.slice("NORA_CHAPTER_START::".length).trim();
-          let id = "section-" + headings.length;
+          const id = "section-" + ctx.nextId++;
           text = text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/__(.*?)__/g, "$1");
           headings.push({ level, text, id, isChapter: isNoraChapter });
           html += `<h${level} id="${id}"${isNoraChapter ? ' data-nora-chapter="true"' : ""}${dirAttr}>${renderInline(text, inlineOpts)}</h${level}>`;
@@ -1933,55 +2288,48 @@ $$</code></pre>`}</div>`;
             const meta = CALLOUT_META[rawType] || { cls: "note", icon: "ℹ️" };
             const titleText = customTitle || rawType.charAt(0).toUpperCase() + rawType.slice(1);
             const bodyRaw = q.slice(1).join("\n").trim();
-            const bodyHtml = bodyRaw ? renderMarkdown(bodyRaw, { ...opts, isNested: true }).html : "";
+            const bodyHtml = nested(bodyRaw);
             if (fold === "+" || fold === "-") {
               html += `<details class="nora-callout nora-callout-${meta.cls}"${fold === "+" ? " open" : ""}${dirAttr}><summary class="nora-callout-title"><span class="nora-callout-icon" aria-hidden="true">${meta.icon}</span><span class="nora-callout-label">${renderInline(titleText, inlineOpts)}</span><span class="nora-callout-chevron" aria-hidden="true"></span></summary>${bodyHtml ? `<div class="nora-callout-body">${bodyHtml}</div>` : ""}</details>`;
             } else {
               html += `<div class="nora-callout nora-callout-${meta.cls}"${dirAttr}><div class="nora-callout-title"><span class="nora-callout-icon" aria-hidden="true">${meta.icon}</span><span class="nora-callout-label">${renderInline(titleText, inlineOpts)}</span></div>${bodyHtml ? `<div class="nora-callout-body">${bodyHtml}</div>` : ""}</div>`;
             }
           } else {
-            html += `<blockquote${dirAttr}>${q.map((x) => `<p${dirAttr}>${renderInline(x, inlineOpts)}</p>`).join("")}</blockquote>`;
+            html += `<blockquote${dirAttr}>${nested(q.join("\n"))}</blockquote>`;
           }
           continue;
         }
         if (isTable(i)) {
-          let rows = [];
+          const align = tableAlignments(lines[i + 1]);
+          const rows = [];
           while (i < lines.length && lines[i].includes("|")) {
-            let rawLine = lines[i].trim();
-            let cells = rawLine.replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((x) => x.replace(/\\\|/g, "|").trim());
+            const rawLine = lines[i].trim();
+            const cells = rawLine.replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((x) => x.replace(/\\\|/g, "|").trim());
             if (!/^\|?[\s:|-]+\|?$/.test(rawLine)) rows.push(cells);
             i++;
           }
           if (rows.length) {
-            html += "<table><thead><tr>" + rows[0].map((x) => `<th${dirAttr}>${renderInline(x, inlineOpts)}</th>`).join("") + "</tr></thead><tbody>" + rows.slice(1).map((row) => "<tr>" + rows[0].map((_, j) => `<td${dirAttr}>${renderInline(row[j] || "", inlineOpts)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+            const cell = (tag, value, j) => `<${tag}${align[j] || ""}${dirAttr}>${renderInline(value, inlineOpts)}</${tag}>`;
+            html += "<table><thead><tr>" + rows[0].map((x, j) => cell("th", x, j)).join("") + "</tr></thead><tbody>" + rows.slice(1).map((row) => "<tr>" + rows[0].map((_, j) => cell("td", row[j] || "", j)).join("") + "</tr>").join("") + "</tbody></table>";
           }
           continue;
         }
-        if (/^(\s*)([-*+]|\d+\.)\s+/.test(l)) {
-          let ordered = /^\s*\d+\./.test(l), tag = ordered ? "ol" : "ul", items = [];
-          const matchSame = (line) => ordered ? /^\s*\d+\.\s+/.test(line) : /^\s*[-*+]\s+/.test(line);
-          while (i < lines.length && matchSame(lines[i])) {
-            let item = lines[i++].replace(/^(\s*)([-*+]|\d+\.)\s+/, "");
-            let task = item.match(/^\[([ xX])\]\s*(.*)$/);
-            if (task) {
-              const isChecked = task[1].toLowerCase() === "x";
-              items.push(`<li class="nora-task-item${isChecked ? " is-checked" : ""}"${dirAttr}><label class="nora-task-label"><input type="checkbox" class="nora-task-cb"${isChecked ? " checked" : ""}><span class="nora-task-text">${renderInline(task[2], inlineOpts)}</span></label></li>`);
-            } else {
-              items.push(`<li${dirAttr}>${renderInline(item, inlineOpts)}</li>`);
-            }
-          }
-          html += `<${tag}${dirAttr}>${items.join("")}</${tag}>`;
+        if (LIST_ITEM_RE.test(l)) {
+          const list = readList(lines, i);
+          i = list.next;
+          html += renderList(list.items, inlineOpts, dirAttr);
           continue;
         }
         let para = [t];
         i++;
-        while (i < lines.length && lines[i].trim() && !/^```|^\$\$|^<svg\b|^:::NORA_CHAPTER_START::|^#{1,6}\s|^>\s?|^(\s*)([-*+]|\d+\.)\s+/i.test(lines[i].trim()) && !isHr(lines[i].trim()) && !matchStandaloneEmbedLine(lines[i].trim()) && !isTable(i)) {
+        while (i < lines.length && lines[i].trim() && !/^(`{3,}|~{3,})|^\$\$|^<svg\b|^:::NORA_CHAPTER_START::|^#{1,6}\s|^>\s?|^([-*+]|\d+\.)\s+/i.test(lines[i].trim()) && !isHr(lines[i].trim()) && !matchStandaloneEmbedLine(lines[i].trim()) && !isTable(i)) {
           para.push(lines[i].trim());
           i++;
         }
         html += `<p${dirAttr}>${para.map((line) => renderInline(line, inlineOpts)).join("<br>")}</p>`;
       }
-      if (!isNested && headings.length > 0) {
+      if (isNested) return { html, footnotes: [] };
+      if (headings.length > 0) {
         const hasChapters = headings.some((h) => h.isChapter);
         let toc = `<nav class="toc"><div class="toc-title">${esc(r.tocTitleInline)}</div>`;
         if (hasChapters) {
@@ -2345,6 +2693,42 @@ body.scroll-mode .chapter-page:last-child{padding-bottom:clamp(22px,5vw,60px)}
 body.scroll-mode .chapter-footer{display:none!important}
 body.scroll-mode .article{padding-bottom:0}
 body.scroll-mode .navrow{display:none}
+/* Focus reader: متن بدون اجزای رابط کاربری، مناسب دسکتاپ و موبایل */
+body.focus-mode{padding:0;background:var(--paper)}
+body.focus-mode .progress,body.focus-mode .readerbar,body.focus-mode .cover,body.focus-mode .bookmarks,body.focus-mode .navrow,body.focus-mode .chapter-footer,body.focus-mode #searchStatus,body.focus-mode .fn-popover{display:none!important}
+body.focus-mode .book{max-width:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+body.focus-mode .chapter-page,body.focus-mode .chapter-page.active{display:block;height:auto;min-height:0;max-height:none;overflow:visible;padding:0;border:0}
+body.focus-mode .book-viewport{height:auto;overflow:visible}
+body.focus-mode .book-viewport>.article{height:auto;column-width:auto;column-gap:0;column-fill:auto;transform:none!important;transition:none;padding:36px 24px 64px;margin:0 auto;max-width:780px}
+body.focus-mode .article{font-size:var(--reader-font);line-height:var(--reader-lh);color:var(--ink)}
+body.focus-mode .article h1,body.focus-mode .article h2,body.focus-mode .article h3,body.focus-mode .article h4{border:0;padding-inline:0;color:var(--ink)}
+body.focus-mode .article blockquote{border:0;border-inline-start:2px solid var(--line);border-radius:0;background:transparent;padding-inline:1em}
+body.focus-mode .article pre,body.focus-mode .article table,body.focus-mode .article .nora-callout,body.focus-mode .article .md-embed-card,body.focus-mode .article .nora-mermaid-wrap{box-shadow:none;border-radius:0}
+@media(max-width:600px){body.focus-mode .book-viewport>.article{padding:28px 20px 52px;max-width:100%;font-size:clamp(16px,4.4vw,var(--reader-font));line-height:1.95}body.focus-mode .article h1{font-size:1.65em}body.focus-mode .article h2{font-size:1.35em;margin-top:1.7em}body.focus-mode .article img,body.focus-mode .article video{max-width:100%;height:auto}}
+.focus-controls{
+  position:fixed;z-index:42;inset-inline-start:50%;bottom:max(18px,env(safe-area-inset-bottom));
+  transform:translate(-50%,18px);display:flex;align-items:center;gap:8px;
+  padding:7px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  border-radius:999px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  box-shadow:0 10px 34px rgba(0,0,0,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s;
+}
+.focus-controls.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
+.focus-controls button{
+  min-width:44px;min-height:42px;padding:7px 13px;border:0;border-radius:999px;
+  background:transparent;color:var(--ink);font:700 14px/1 var(--reader-family);cursor:pointer;
+}
+.focus-controls button:hover,.focus-controls button:focus-visible{background:var(--quote-bg);color:var(--accent);outline:none}
+.focus-controls #focusSettingsBtn{background:var(--accent);color:#fff;min-width:52px;font-size:16px}
+.focus-controls #focusSettingsBtn:hover{filter:brightness(1.08)}
+body.night .focus-controls{box-shadow:0 10px 34px rgba(0,0,0,.42)}
+body:not(.focus-mode) .focus-controls{display:none!important}
+body.focus-mode .toc-drawer,body.focus-mode .settings-drawer{z-index:48}
+body.focus-mode .toc-shade,body.focus-mode .settings-shade{z-index:47}
+@media(max-width:600px){
+  .focus-controls{bottom:max(12px,env(safe-area-inset-bottom));gap:5px;padding:6px}
+  .focus-controls button{min-width:46px;min-height:44px}
+}
 .book-viewport{display:block}
 body.book-mode .book{min-height:0}
 body.book-mode .chapter-page{
@@ -2858,6 +3242,26 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
   .settings-foot{flex-direction:column}
   .settings-foot button{width:100%;min-height:40px}
 }
+.article blockquote>:first-child{margin-top:0}
+.article blockquote>:last-child{margin-bottom:0}
+.article li>ul,.article li>ol{margin-block:.35em 0}
+.nora-search-flash{animation:nora-flash 1.8s ease}
+@keyframes nora-flash{0%,60%{box-shadow:0 0 0 4px rgba(255,196,0,.45)}100%{box-shadow:0 0 0 4px transparent}}
+::highlight(nora-search){background:#ffd54f;color:#1c1c1c}
+.nora-dialog{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,14,26,.45);backdrop-filter:blur(3px)}
+.nora-dialog-box{width:min(420px,100%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);padding:20px 22px;animation:nora-pop .16s ease-out}
+@keyframes nora-pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.nora-dialog-title{font-weight:800;font-size:1.02rem;margin-bottom:10px}
+.nora-dialog-message{margin:0 0 14px;white-space:pre-wrap;background:var(--quote-bg);border-inline-start:3px solid var(--accent);border-radius:10px;padding:10px 12px;line-height:1.8}
+.nora-dialog-input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;margin-bottom:14px}
+.nora-dialog-input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.nora-dialog-actions{display:flex;gap:8px;justify-content:flex-end}
+.nora-dialog-actions button{font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 18px}
+.nora-dialog-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nora-dialog-actions button.primary.danger{background:#d9485f;border-color:#d9485f}
+.nora-toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,12px);z-index:2100;max-width:min(420px,calc(100% - 32px));background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 18px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.nora-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.nora-dialog-box,.nora-search-flash{animation:none}.nora-toast{transition:none}}
 @media print{
   body{padding:0;background:#fff;color:#111}
   .readerbar,.progress,.bookmarks,.navrow,#searchStatus,.toc-drawer,.toc-shade,.settings-drawer,.settings-shade,.start-reading-btn,.lightbox,.md-pdf-details,.fn-popover,.fn-back,.nora-code-copy{display:none!important}
@@ -2867,6 +3271,11 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
   .chapter-footer{position:static;margin-top:28px}
   .article{padding:0}
   .article a{color:#111}
+  .nora-dialog,.nora-toast{display:none!important}
+  /* Book mode lays text out in clipped columns; print the whole text instead. */
+  body.book-mode .chapter-page{height:auto!important;max-height:none!important;overflow:visible!important}
+  body.book-mode .book-viewport{height:auto!important;overflow:visible!important}
+  body.book-mode .book-viewport>.article{height:auto!important;column-width:auto!important;column-count:auto!important;transform:none!important}
 }
 `;
       return css;
@@ -2880,13 +3289,16 @@ var require_script = __commonJS({
   "src/reader/script.js"(exports2, module2) {
     "use strict";
     var { shortHash } = require_hash();
-    function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette }) {
+    function buildReaderScript({ readerStrings, footnotes, bookUid, noteUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette }) {
       return `(()=>{
   const S=${JSON.stringify(readerStrings)};
   const FN_LIST=${JSON.stringify(footnotes)};
   const FN_MAP=new Map(FN_LIST.map(f=>[String(f.num),f]));
   const HL_HEX={yellow:'#ffe066',green:'#8ce99a',blue:'#74c0fc',pink:'#faa2c1',purple:'#d0bfff'};
   const bookId=${JSON.stringify(bookUid)};
+  const noteId=${JSON.stringify(noteUid)};
+  // Copies state saved by older exports (keyed by content) to the stable key.
+  function adoptKey(key,oldKey){try{if(localStorage.getItem(key)===null){const v=localStorage.getItem(oldKey);if(v!==null) localStorage.setItem(key,v)}}catch(e){}}
   const docLabel=${JSON.stringify(meta.docType)};
   const defaultPrefs={
     night:${dark ? "true" : "false"},
@@ -2908,6 +3320,51 @@ var require_script = __commonJS({
   const prev=document.querySelector('#prev'), next=document.querySelector('#next');
   const startBtn=document.querySelector('#startReadingBtn');
   startBtn.textContent=isRtl?(S.startReading+' ←'):(S.startReading+' →');
+
+  /* ===== پنجره‌ها و پیام‌های خوانشگر (جایگزین alert و confirm و prompt) ===== */
+  const toastEl=document.createElement('div');
+  toastEl.className='nora-toast';
+  toastEl.setAttribute('role','status');
+  toastEl.setAttribute('aria-live','polite');
+  document.body.append(toastEl);
+  let toastTimer=null;
+  function toast(text){
+    toastEl.textContent=text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600);
+  }
+  let openDialog=null;
+  function closeDialog(result){
+    if(!openDialog) return;
+    const d=openDialog;openDialog=null;
+    d.el.remove();
+    if(d.focus&&d.focus.focus) d.focus.focus({preventScroll:true});
+    d.resolve(result);
+  }
+  // Resolves to null (cancelled), true, or the typed text when opts.input is set.
+  function askDialog(opts){
+    closeDialog(null);
+    return new Promise(resolve=>{
+      const el=document.createElement('div');el.className='nora-dialog';
+      const box=document.createElement('div');box.className='nora-dialog-box';
+      box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',opts.title);
+      const title=document.createElement('div');title.className='nora-dialog-title';title.textContent=opts.title;box.append(title);
+      if(opts.message){const p=document.createElement('p');p.className='nora-dialog-message';p.dir='auto';p.textContent=opts.message;box.append(p)}
+      let input=null;
+      if(opts.input){input=document.createElement('textarea');input.className='nora-dialog-input';input.rows=4;box.append(input)}
+      const row=document.createElement('div');row.className='nora-dialog-actions';
+      const add=(label,cls,ok)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',()=>closeDialog(ok?(input?input.value.trim():true):null));row.append(b);return b};
+      add(opts.cancel||S.dialogCancel,'',false);
+      const okBtn=add(opts.ok,'primary'+(opts.danger?' danger':''),true);
+      box.append(row);el.append(box);
+      el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el) closeDialog(null)});
+      el.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();okBtn.click()}});
+      openDialog={el,resolve,focus:document.activeElement};
+      document.body.append(el);
+      (input||okBtn).focus({preventScroll:true});
+    });
+  }
 
   const temp=document.createElement('div');
   temp.innerHTML=raw;
@@ -3220,25 +3677,32 @@ var require_script = __commonJS({
   const markBtn=document.querySelector('#markBtn');
   const posKey='nora-pos-v2-'+bookId;
   const prefsKey='nora-prefs-v3-'+bookId+${JSON.stringify(hasCustomCss ? "-" + shortHash(customCssText) : "")};
-  const tasksKey='nora-tasks-'+bookId;
+  const tasksKey='nora-tasks-'+noteId;
+  adoptKey(tasksKey,'nora-tasks-'+bookId);
   let current=-1, subPage=0, totalSubPages=1, bookStep=0;
   const BOOK_GAP=32;
-  const marksKey='nora-marks-'+bookId;
+  const marksKey='nora-marks-'+noteId;
+  adoptKey(marksKey,'nora-marks-'+bookId);
   let marks=[];
   try{marks=JSON.parse(localStorage.getItem(marksKey)||'[]')}catch(e){}
 
   /* ===== چک‌باکس‌های تعاملی با ذخیره وضعیت ===== */
   let savedTasks={};
   try{savedTasks=JSON.parse(localStorage.getItem(tasksKey)||'{}')||{}}catch(e){}
+  // Keyed by the task's text, so editing the note cannot move states to other tasks.
   function initTaskCheckboxes(){
+    const seen=new Map(), legacy=Object.keys(savedTasks).every(k=>/^\\d+$/.test(k)), converted={};
     sourceEl.querySelectorAll('input.nora-task-cb').forEach((cb,idx)=>{
-      cb.dataset.taskIdx=String(idx);
-      if(Object.prototype.hasOwnProperty.call(savedTasks,String(idx))){
-        cb.checked=!!savedTasks[String(idx)];
-      }
+      const text=(cb.closest('label')||cb.parentElement).textContent.trim().slice(0,120);
+      const n=seen.get(text)||0;seen.set(text,n+1);
+      const key=text+'#'+n, original=cb.defaultChecked, saved=savedTasks[key];
+      cb.dataset.taskKey=key;
+      if(legacy&&savedTasks[idx]!==undefined){cb.checked=!!savedTasks[idx];converted[key]=[cb.checked,original]}
+      else if(Array.isArray(saved)&&saved[1]===original) cb.checked=!!saved[0];
       const li=cb.closest('li.nora-task-item');
       if(li) li.classList.toggle('is-checked',cb.checked);
     });
+    if(legacy&&Object.keys(converted).length){savedTasks=converted;try{localStorage.setItem(tasksKey,JSON.stringify(savedTasks))}catch(e){}}
   }
   initTaskCheckboxes();
   sourceEl.addEventListener('change',e=>{
@@ -3246,8 +3710,8 @@ var require_script = __commonJS({
     if(!cb) return;
     const li=cb.closest('li.nora-task-item');
     if(li) li.classList.toggle('is-checked',cb.checked);
-    if(cb.dataset.taskIdx!==undefined){
-      savedTasks[cb.dataset.taskIdx]=cb.checked;
+    if(cb.dataset.taskKey){
+      savedTasks[cb.dataset.taskKey]=[cb.checked,cb.defaultChecked];
       try{localStorage.setItem(tasksKey,JSON.stringify(savedTasks))}catch(err){}
     }
   });
@@ -3262,6 +3726,7 @@ var require_script = __commonJS({
     markBtn.setAttribute('aria-label',label);
   }
   function isBookMode(){return document.body.classList.contains('book-mode')}
+  function isFocusMode(){return document.body.classList.contains('focus-mode')}
   function updateBookNavUi(){
     if(current===-1){
       indicator.textContent=docLabel+' '+S.tocCoverSuffix;
@@ -3363,7 +3828,7 @@ var require_script = __commonJS({
     setSubPage(targetPage);
   }
   function setProgress(){
-    if(document.body.classList.contains('scroll-mode')){
+    if(document.body.classList.contains('scroll-mode')||isFocusMode()){
       const docH=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
       progress.style.width=Math.max(0,Math.min(100,(window.scrollY/docH)*100))+'%';
       return;
@@ -3478,15 +3943,48 @@ var require_script = __commonJS({
   document.querySelector('#settingsClose').onclick=()=>toggleSettings(false);
   setShade.onclick=()=>toggleSettings(false);
 
+  const focusControls=document.querySelector('#focusControls');
+  let focusControlsTimer=null;
+  const hideFocusControls=()=>{
+    if(!focusControls) return;
+    focusControls.classList.remove('visible');
+    clearTimeout(focusControlsTimer);
+  };
+  const showFocusControls=()=>{
+    if(!focusControls||!isFocusMode()) return;
+    focusControls.classList.add('visible');
+    clearTimeout(focusControlsTimer);
+    focusControlsTimer=setTimeout(()=>{
+      if(!setDrawer.classList.contains('open')&&!tocDrawer.classList.contains('open')) hideFocusControls();
+    },3600);
+  };
+  document.querySelector('#focusSettingsBtn').onclick=()=>{showFocusControls();toggleSettings(true)};
+  document.querySelector('#focusTocBtn').onclick=()=>{showFocusControls();toggleToc(true)};
+  document.querySelector('#focusExitBtn').onclick=()=>{
+    prefs.readingMode=prefs.previousReadingMode&&prefs.previousReadingMode!=='focus'?prefs.previousReadingMode:'scroll';
+    applyPrefs();
+    hideFocusControls();
+  };
+  document.addEventListener('click',e=>{
+    if(!isFocusMode()||e.target.closest('.focus-controls,.settings-drawer,.toc-drawer,.settings-shade,.toc-shade,.nora-dialog,.nora-toast,mark,a,button,input,textarea,select,video,audio,pre,table')) return;
+    if(focusControls.classList.contains('visible')) hideFocusControls();
+    else showFocusControls();
+  });
+  document.querySelector('#settingsClose').addEventListener('click',()=>{if(isFocusMode())showFocusControls()});
+  document.querySelector('#tocClose').addEventListener('click',()=>{if(isFocusMode())showFocusControls()});
+
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
+      if(openDialog){closeDialog(null);return}
       if(mmdLb.classList.contains('open')){closeMmdLb();return}
       if(lightbox.classList.contains('open')){closeLb();return}
       if(fnPop.classList.contains('open')){closeFnPop();return}
       if(setDrawer.classList.contains('open')){toggleSettings(false);return}
       if(tocDrawer.classList.contains('open')){toggleToc(false);return}
+      if(isFocusMode()){prefs.readingMode=prefs.previousReadingMode||'scroll';applyPrefs()}
+      return;
     }
-    if(e.target.matches('input,textarea,select')) return;
+    if(openDialog||e.target.matches('input,textarea,select')) return;
     if(e.key==='ArrowLeft'){ if(isRtl) goNextPage(); else goPrevPage(); }
     if(e.key==='ArrowRight'){ if(isRtl) goPrevPage(); else goNextPage(); }
   });
@@ -3530,9 +4028,10 @@ var require_script = __commonJS({
     document.querySelectorAll('[data-theme-val]').forEach(b=>b.classList.toggle('active',(b.dataset.themeVal==='dark')===!!prefs.night));
     document.querySelectorAll('[data-lh-val]').forEach(b=>b.classList.toggle('active',b.dataset.lhVal===String(prefs.lh||'2.05')));
     document.querySelectorAll('[data-width-val]').forEach(b=>b.classList.toggle('active',b.dataset.widthVal===String(wVal)));
-    const rmVal=prefs.readingMode==='scroll'?'scroll':(prefs.readingMode==='book'?'book':'paginated');
-    document.body.classList.toggle('scroll-mode',rmVal==='scroll');
+    const rmVal=['scroll','focus','book'].includes(prefs.readingMode)?prefs.readingMode:'paginated';
+    document.body.classList.toggle('scroll-mode',rmVal==='scroll'||rmVal==='focus');
     document.body.classList.toggle('book-mode',rmVal==='book');
+    document.body.classList.toggle('focus-mode',rmVal==='focus');
     document.querySelectorAll('[data-rm-val]').forEach(b=>b.classList.toggle('active',b.dataset.rmVal===rmVal));
     requestAnimationFrame(()=>layoutBookPage(subPage));
     document.querySelectorAll('[data-palette-val]').forEach(b=>b.classList.toggle('active',b.dataset.paletteVal===(prefs.palette||'default')));
@@ -3542,6 +4041,7 @@ var require_script = __commonJS({
     if(!isPreview){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch(e){}}
   }
   applyPrefs();
+  if(isFocusMode()) showFocusControls();
 
   document.querySelector('#smaller').onclick=()=>{prefs.size=Math.max(12,(prefs.size||16)-1);applyPrefs()};
   document.querySelector('#bigger').onclick=()=>{prefs.size=Math.min(28,(prefs.size||16)+1);applyPrefs()};
@@ -3550,12 +4050,19 @@ var require_script = __commonJS({
   document.querySelectorAll('[data-theme-val]').forEach(b=>b.onclick=()=>{prefs.night=b.dataset.themeVal==='dark';applyPrefs()});
   document.querySelectorAll('[data-lh-val]').forEach(b=>b.onclick=()=>{prefs.lh=b.dataset.lhVal;applyPrefs()});
   document.querySelectorAll('[data-width-val]').forEach(b=>b.onclick=()=>{prefs.width=b.dataset.widthVal;applyPrefs()});
-  document.querySelectorAll('[data-rm-val]').forEach(b=>b.onclick=()=>{prefs.readingMode=b.dataset.rmVal;applyPrefs()});
+  document.querySelectorAll('[data-rm-val]').forEach(b=>b.onclick=()=>{
+    const nextMode=b.dataset.rmVal;
+    if(nextMode==='focus'&&prefs.readingMode!=='focus') prefs.previousReadingMode=prefs.readingMode||'scroll';
+    prefs.readingMode=nextMode;applyPrefs();
+  });
   document.querySelectorAll('[data-palette-val]').forEach(b=>b.onclick=()=>{prefs.palette=b.dataset.paletteVal;applyPrefs()});
   document.querySelectorAll('[data-cover-val]').forEach(b=>b.onclick=()=>{prefs.cover=b.dataset.coverVal;if(prefs.palette==='custom')prefs.palette=fallbackPalette;applyPrefs()});
   document.querySelectorAll('[data-hl-val]').forEach(b=>b.onclick=()=>{prefs.hlColor=b.dataset.hlVal;applyPrefs()});
   document.querySelector('#resetSettingsBtn').onclick=()=>{prefs={...defaultPrefs};applyPrefs()};
   document.querySelector('#printBtn').onclick=()=>{toggleSettings(false);setTimeout(()=>window.print(),180)};
+  let nightBeforePrint=false;
+  window.addEventListener('beforeprint',()=>{nightBeforePrint=document.body.classList.contains('night');document.body.classList.remove('night')});
+  window.addEventListener('afterprint',()=>{if(nightBeforePrint) document.body.classList.add('night')});
 
   tocItems.onclick=e=>{
     const a=e.target.closest('a[href^="#"]');
@@ -3584,7 +4091,7 @@ var require_script = __commonJS({
     const titleSpan=document.createElement('span');titleSpan.textContent=S.bookmarksLabel;marksBox.append(titleSpan);
     marks.forEach((m,i)=>{
       const chip=document.createElement('span');chip.className='bm-chip';
-      const a=document.createElement('a');a.href='#';a.dataset.page=String(m.page);a.textContent=nf(i+1)+'. '+m.label;
+      const a=document.createElement('a');a.href='#';a.dataset.page=String(m.page);a.dataset.idx=String(i);a.textContent=nf(i+1)+'. '+m.label;
       const del=document.createElement('button');del.type='button';del.className='bm-del';del.dataset.delIndex=String(i);del.title=S.delMarkTitle;del.textContent='×';
       chip.append(a,del);marksBox.append(chip);
     });
@@ -3595,107 +4102,188 @@ var require_script = __commonJS({
   marksBox.onclick=e=>{
     const del=e.target.closest('button[data-del-index]');
     if(del){e.preventDefault();e.stopPropagation();const idx=+del.dataset.delIndex;if(idx>=0&&idx<marks.length){marks.splice(idx,1);saveMarks();renderMarks()}return}
-    if(e.target.id==='clearAllMarks'){if(confirm(S.clearAllConfirm)){marks=[];saveMarks();renderMarks()}return}
+    if(e.target.id==='clearAllMarks'){askDialog({title:S.clearAllConfirm,ok:S.dialogDelete,danger:true}).then(ok=>{if(ok){marks=[];saveMarks();renderMarks()}});return}
     const a=e.target.closest('a[data-page]');
-    if(a){e.preventDefault();show(+a.dataset.page,true)}
+    if(a){
+      e.preventDefault();
+      // Follow the heading if chapters moved since the bookmark was made.
+      const mark=marks[+a.dataset.idx];
+      const found=mark?all.findIndex(p=>pageLabel(p)===mark.label):-1;
+      show(found>=0?found:+a.dataset.page,true);
+    }
   };
+  function pageLabel(p){
+    const h=p.querySelector('h1,h2,h3')||p.querySelector('p');
+    return (h?h.textContent:'').trim().slice(0,40);
+  }
   markBtn.onclick=()=>{
-    if(current<0){alert(S.alertBookmarkSection);return}
+    if(current<0){toast(S.alertBookmarkSection);return}
     const existingIdx=marks.findIndex(m=>m.page===current);
     if(existingIdx>=0){marks.splice(existingIdx,1);saveMarks();renderMarks();return}
-    const h=all[current].querySelector('h1,h2,h3')||all[current].querySelector('p');
-    const label=(h?h.textContent:(S.sectionWord+' '+nf(current+1))).trim().slice(0,40);
+    const label=pageLabel(all[current])||(S.sectionWord+' '+nf(current+1));
     marks.push({page:current,label});saveMarks();renderMarks();
   };
 
-  const annotationKey='nora-annotations-'+bookId;
-  const origImgSrcs=all.map(p=>[...p.querySelectorAll('img[src^="data:"]')].map(img=>img.src));
-  function saveAnnotations(){
-    try{
-      const payload=all.map(p=>{
-        const clone=p.querySelector('.article').cloneNode(true);
-        clone.querySelectorAll('img[src^="data:"]').forEach((img,idx)=>{
-          img.setAttribute('data-nora-img-idx',String(idx));
-          img.setAttribute('src','');
-        });
-        return clone.innerHTML;
-      });
-      localStorage.setItem(annotationKey,JSON.stringify(payload));
-    }catch(e){}
+  const annotationKey='nora-annotations-v2-'+noteId;
+  const legacyAnnotationKey='nora-annotations-'+bookId;
+  let annotations=[];
+  const articleOf=i=>all[i]&&all[i].querySelector('.article');
+  function textOffset(root,node,offset){
+    const r=root.ownerDocument.createRange();r.selectNodeContents(root);r.setEnd(node,offset);
+    return r.toString().length;
   }
-  try{
-    const saved=JSON.parse(localStorage.getItem(annotationKey)||'null');
-    if(Array.isArray(saved)) all.forEach((p,i)=>{
-      if(typeof saved[i]==='string'){
-        const art=p.querySelector('.article');
-        art.innerHTML=saved[i];
-        art.querySelectorAll('img[data-nora-img-idx]').forEach(img=>{
-          const idx=+img.getAttribute('data-nora-img-idx');
-          if(origImgSrcs[i]&&origImgSrcs[i][idx]) img.src=origImgSrcs[i][idx];
-          img.removeAttribute('data-nora-img-idx');
-        });
-      }
-    });
-    initTaskCheckboxes();
-  }catch(e){}
-  function getSelectedTextSlices(root, range){
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
-      acceptNode(node){
-        if(!node.nodeValue||!node.nodeValue.length) return NodeFilter.FILTER_REJECT;
-        if(node.parentElement&&node.parentElement.closest('mark')) return NodeFilter.FILTER_REJECT;
-        if(!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    const slices=[];let n;
-    while((n=walker.nextNode())){
-      const start=(n===range.startContainer)?range.startOffset:0;
-      const end=(n===range.endContainer)?range.endOffset:n.nodeValue.length;
-      if(end<=start) continue;
-      if(!n.nodeValue.slice(start,end).trim()) continue;
-      slices.push({node:n,start,end});
+  function textSlices(root,start,end){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const slices=[];let n,pos=0;
+    while(pos<end&&(n=walker.nextNode())){
+      const len=n.nodeValue.length, from=Math.max(0,start-pos), to=Math.min(len,end-pos);
+      pos+=len;
+      if(to<=from||(n.parentElement&&n.parentElement.closest('mark,svg,math'))||!n.nodeValue.slice(from,to).trim()) continue;
+      slices.push({node:n,start:from,end:to});
     }
     return slices;
   }
-  function annotate(withNote){
-    if(current<0){alert(S.alertAnnotateSection);return}
-    const sel=window.getSelection();
-    if(!sel||sel.isCollapsed){alert(S.alertSelectText);return}
-    const range=sel.getRangeAt(0);
-    const article=all[current].querySelector('.article');
-    if(!article.contains(range.commonAncestorContainer)){alert(S.alertSameSection);return}
-    const slices=getSelectedTextSlices(article,range);
-    if(!slices.length){alert(S.alertInvalidSelection);return}
-    let note='';
-    if(withNote){note=prompt(S.promptNote,'');if(note===null) return}
-    const hid='h-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
-    const color=prefs.hlColor||'yellow';
+  function wrapSlices(slices,rec){
     for(const {node,start,end} of slices){
       if(end<node.nodeValue.length) node.splitText(end);
       const target=start>0?node.splitText(start):node;
       const mark=document.createElement('mark');
-      mark.dataset.hid=hid;
-      if(withNote){mark.className='note';mark.dataset.comment=note;mark.title=S.titleNoteMark}
-      else{mark.className='hl-'+color;mark.dataset.highlight=color;mark.title=S.titleHlMark}
+      mark.dataset.hid=rec.hid;
+      if(typeof rec.note==='string'){mark.className='note';mark.dataset.comment=rec.note;mark.title=S.titleNoteMark}
+      else{mark.className='hl-'+rec.color;mark.dataset.highlight=rec.color;mark.title=S.titleHlMark}
       target.parentNode.insertBefore(mark,target);mark.appendChild(target);
     }
-    sel.removeAllRanges();saveAnnotations();
+  }
+  // Finds where a saved passage is now, even if the note was edited since.
+  function locate(rec){
+    const nearest=(full,needle,shift)=>{
+      let best=-1;
+      for(let at=full.indexOf(needle);at>=0;at=full.indexOf(needle,at+1)){
+        if(best<0||Math.abs(at+shift-rec.start)<Math.abs(best-rec.start)) best=at+shift;
+      }
+      return best;
+    };
+    const order=[rec.page].concat(all.map((_,i)=>i).filter(i=>i!==rec.page));
+    for(const i of order){
+      const art=articleOf(i);if(!art) continue;
+      const at=nearest(art.textContent,rec.prefix+rec.text,rec.prefix.length);
+      if(at>=0) return {art,start:at};
+    }
+    const art=articleOf(rec.page);
+    const at=art&&rec.text.length>3?nearest(art.textContent,rec.text,0):-1;
+    return at>=0?{art,start:at}:null;
+  }
+  function applyAnnotation(rec){
+    const hit=rec&&rec.text?locate(rec):null;
+    if(hit) wrapSlices(textSlices(hit.art,hit.start,hit.start+rec.text.length),rec);
+  }
+  function saveAnnotations(){
+    try{localStorage.setItem(annotationKey,JSON.stringify(annotations));return true}catch(e){return false}
+  }
+  // Older exports saved whole chapters as HTML (which could bring back old text). Convert once.
+  function migrateAnnotations(saved){
+    const out=[];
+    saved.forEach((html,page)=>{
+      if(typeof html!=='string') return;
+      const box=new DOMParser().parseFromString(html,'text/html').body;
+      const found=new Map();
+      box.querySelectorAll('mark[data-hid]').forEach(m=>{
+        const start=textOffset(box,m,0), end=start+m.textContent.length, rec=found.get(m.dataset.hid);
+        if(rec){rec.start=Math.min(rec.start,start);rec.end=Math.max(rec.end,end)}
+        else found.set(m.dataset.hid,{hid:m.dataset.hid,page,start,end,color:m.dataset.highlight||'yellow',note:m.classList.contains('note')?(m.dataset.comment||''):null});
+      });
+      found.forEach(rec=>{rec.text=box.textContent.slice(rec.start,rec.end);rec.prefix=box.textContent.slice(Math.max(0,rec.start-32),rec.start);out.push(rec)});
+    });
+    return out;
+  }
+  try{
+    const stored=JSON.parse(localStorage.getItem(annotationKey)||'null');
+    if(Array.isArray(stored)) annotations=stored;
+    else{
+      const legacy=JSON.parse(localStorage.getItem(legacyAnnotationKey)||'null');
+      if(Array.isArray(legacy)){
+        annotations=migrateAnnotations(legacy);
+        if(saveAnnotations()) localStorage.removeItem(legacyAnnotationKey);
+      }
+    }
+    annotations.forEach(applyAnnotation);
+  }catch(e){}
+
+  // On phones, tapping a toolbar button can clear the selection just before the click.
+  let lastRange=null, clearedAt=0;
+  document.addEventListener('selectionchange',()=>{
+    const s=window.getSelection();
+    if(s&&!s.isCollapsed&&s.rangeCount&&sourceEl.contains(s.getRangeAt(0).commonAncestorContainer)){lastRange=s.getRangeAt(0).cloneRange();clearedAt=0}
+    else if(lastRange&&!clearedAt) clearedAt=Date.now();
+  });
+  function selectionRange(){
+    const s=window.getSelection();
+    if(s&&!s.isCollapsed&&s.rangeCount) return s.getRangeAt(0);
+    return lastRange&&Date.now()-clearedAt<1500?lastRange:null;
+  }
+  async function annotate(withNote){
+    if(current<0){toast(S.alertAnnotateSection);return}
+    const range=selectionRange();
+    if(!range){toast(S.alertSelectText);return}
+    const page=current, article=articleOf(page);
+    if(!article.contains(range.commonAncestorContainer)){toast(S.alertSameSection);return}
+    const start=textOffset(article,range.startContainer,range.startOffset);
+    const end=textOffset(article,range.endContainer,range.endOffset);
+    if(!textSlices(article,start,end).length){toast(S.alertInvalidSelection);return}
+    let note=null;
+    if(withNote){
+      note=await askDialog({title:S.promptNote,input:true,ok:S.dialogSave});
+      if(note===null) return;
+    }
+    const full=article.textContent;
+    const rec={hid:'h-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),page,start,end,text:full.slice(start,end),prefix:full.slice(Math.max(0,start-32),start),color:prefs.hlColor||'yellow',note};
+    annotations.push(rec);
+    wrapSlices(textSlices(article,start,end),rec);
+    const sel=window.getSelection();if(sel) sel.removeAllRanges();
+    lastRange=null;
+    saveAnnotations();
   }
   function removeAnnotation(mark){
-    const article=mark.closest('.article')||sourceEl;
-    const hid=mark.dataset.hid;
-    const targets=hid?[...article.querySelectorAll('mark[data-hid="'+CSS.escape(hid)+'"]')]:[mark];
-    const parents=new Set();
-    targets.forEach(m=>{const parent=m.parentNode;if(!parent) return;parents.add(parent);while(m.firstChild) parent.insertBefore(m.firstChild,m);parent.removeChild(m)});
-    parents.forEach(p=>p.normalize());saveAnnotations();
+    const hid=mark.dataset.hid, parents=new Set();
+    sourceEl.querySelectorAll('mark[data-hid="'+CSS.escape(hid)+'"]').forEach(m=>{
+      const parent=m.parentNode;parents.add(parent);
+      while(m.firstChild) parent.insertBefore(m.firstChild,m);
+      parent.removeChild(m);
+    });
+    parents.forEach(p=>p.normalize());
+    annotations=annotations.filter(a=>a.hid!==hid);
+    saveAnnotations();
   }
-  document.querySelector('#highlightBtn').onclick=()=>annotate(false);
-  document.querySelector('#commentBtn').onclick=()=>annotate(true);
+  for(const [id,withNote] of [['#highlightBtn',false],['#commentBtn',true]]){
+    const btn=document.querySelector(id);
+    btn.addEventListener('mousedown',e=>e.preventDefault());
+    btn.onclick=()=>annotate(withNote);
+  }
+  sourceEl.addEventListener('click',async e=>{
+    const m=e.target.closest('mark[data-hid]');
+    if(!m||!sourceEl.contains(m)) return;
+    if(m.classList.contains('note')){
+      if(await askDialog({title:S.noteDialogTitle,message:m.dataset.comment||'',ok:S.dialogDelete,cancel:S.dialogClose,danger:true})) removeAnnotation(m);
+    }else if(await askDialog({title:S.confirmDeleteHl,ok:S.dialogDelete,danger:true})) removeAnnotation(m);
+  });
+
+  /* ===== پیوندهای داخلی (#عنوان) ===== */
+  const slug=v=>String(v||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\\u200c\\u200f\\u202a-\\u202e]/g,'').replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'');
+  function scrollToHit(target){
+    if(isBookMode()) jumpToElementInBook(target);
+    else window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-window.innerHeight/4,behavior:'smooth'});
+  }
   sourceEl.addEventListener('click',e=>{
-    const m=e.target.closest('mark');
-    if(!m||!e.currentTarget.contains(m)) return;
-    if(m.classList.contains('note')){alert(S.alertNotePrefix+(m.dataset.comment||''));if(confirm(S.confirmDeleteNote)) removeAnnotation(m)}
-    else if(m.dataset.highlight||m.className.startsWith('hl-')){if(confirm(S.confirmDeleteHl)) removeAnnotation(m)}
+    const a=e.target.closest('a[href^="#"]');
+    if(!a||a.classList.contains('fn-link')||a.classList.contains('fn-back')) return;
+    let fragment=a.getAttribute('href').slice(1);
+    try{fragment=decodeURIComponent(fragment)}catch(err){}
+    const wanted=slug(fragment);
+    if(!wanted) return;
+    for(let i=0;i<all.length;i++){
+      const el=[...all[i].querySelectorAll('h1,h2,h3,h4,h5,h6,.nora-chapter-banner')].find(h=>h.id===fragment||slug(h.textContent)===wanted);
+      if(el){e.preventDefault();show(i,false,0);setTimeout(()=>scrollToHit(el),60);return}
+    }
   });
   const search=document.querySelector('#find'),status=document.querySelector('#searchStatus');
   let lastQuery='',matchPages=[],matchCursor=-1;
@@ -3703,10 +4291,24 @@ var require_script = __commonJS({
     if(e.key!=='Enter') return;
     const q=search.value.trim().toLocaleLowerCase();
     if(!q){status.textContent='';return}
-    if(q!==lastQuery){lastQuery=q;matchPages=all.map((p,i)=>p.textContent.toLocaleLowerCase().includes(q)?i:-1).filter(i=>i>=0);matchCursor=-1}
-    if(matchPages.length){matchCursor=(matchCursor+1)%matchPages.length;const targetPage=matchPages[matchCursor];show(targetPage,true);status.textContent=(S.searchMatchWord+' '+nf(matchCursor+1)+' '+S.ofWord+' '+nf(matchPages.length)+' '+S.searchFoundIn+' '+nf(targetPage+1)+' '+S.searchFoundEnd).trim()}
+    if(q!==lastQuery){lastQuery=q;matchPages=all.map((p,i)=>articleOf(i).textContent.toLocaleLowerCase().includes(q)?i:-1).filter(i=>i>=0);matchCursor=-1}
+    if(matchPages.length){matchCursor=(matchCursor+1)%matchPages.length;const targetPage=matchPages[matchCursor];show(targetPage,true);revealMatch(articleOf(targetPage),q);status.textContent=(S.searchMatchWord+' '+nf(matchCursor+1)+' '+S.ofWord+' '+nf(matchPages.length)+' '+S.searchFoundIn+' '+nf(targetPage+1)+' '+S.searchFoundEnd).trim()}
     else{status.textContent=S.searchNotFound}
   };
+  function revealMatch(article,q){
+    const walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=walker.nextNode())){
+      const at=n.nodeValue.toLocaleLowerCase().indexOf(q);
+      if(at<0) continue;
+      const range=document.createRange();range.setStart(n,at);range.setEnd(n,Math.min(n.nodeValue.length,at+q.length));
+      if(window.CSS&&CSS.highlights&&window.Highlight) CSS.highlights.set('nora-search',new Highlight(range));
+      const el=n.parentElement;
+      el.classList.add('nora-search-flash');setTimeout(()=>el.classList.remove('nora-search-flash'),1800);
+      setTimeout(()=>scrollToHit(range),80);
+      return;
+    }
+  }
 })();
 `;
     }
@@ -3718,8 +4320,10 @@ var require_script = __commonJS({
 var require_build_html = __commonJS({
   "src/reader/build-html.js"(exports2, module2) {
     "use strict";
+    var { PALETTE_SWATCHES } = require_constants();
     var { resolveReaderLang } = require_language();
     var { cleanTitle, esc, stripFrontmatter } = require_text();
+    var { stripHiddenSyntax } = require_preprocess();
     var { shortHash } = require_hash();
     var { calcStats, buildMetaChipsHtml } = require_stats();
     var { renderMarkdown } = require_render();
@@ -3742,11 +4346,11 @@ var require_build_html = __commonJS({
       const initFont = options.fontFamily || "Vazirmatn";
       const size = parseInt(options.fontSize, 10) || 16;
       const initWidth = options.width || "850";
-      const initReadingMode = options.readingMode === "scroll" ? "scroll" : options.readingMode === "book" ? "book" : "paginated";
+      const initReadingMode = ["scroll", "book", "focus"].includes(options.readingMode) ? options.readingMode : "paginated";
       const splitMarkedChaptersOnly = options.splitMarkedChaptersOnly === true;
       const maxW = initWidth === "100%" ? "100%" : initWidth + "px";
-      const bodyMd = stripFrontmatter(mdText);
-      const rendered = renderMarkdown(mdText, { forExport: options.forExport !== false, attachmentsMap, lang, mermaidMap, mathMap, autoDir });
+      const bodyMd = stripHiddenSyntax(stripFrontmatter(mdText));
+      const rendered = renderMarkdown(bodyMd, { forExport: options.forExport !== false, attachmentsMap, lang, mermaidMap, mathMap, autoDir });
       const content = rendered.html;
       const footnotes = rendered.footnotes;
       const title = cleanTitle(options.title) || (bodyMd.match(/^#\s+(.+)$/m) || [])[1] || r.defaultTitle;
@@ -3762,19 +4366,11 @@ var require_build_html = __commonJS({
       const safeTitle = esc(title);
       const safeDocType = esc(meta.docType);
       const metaHtml = buildMetaChipsHtml(meta, stats, lang);
-      const bookUid = shortHash(title + "::" + bodyMd.slice(0, 500));
-      const paletteSwatches = {
-        default: ["#5849c7", "#15948f"],
-        ocean: ["#156fa3", "#129a95"],
-        forest: ["#227a56", "#a47f2f"],
-        sunset: ["#c2513d", "#c78328"],
-        royal: ["#393c97", "#be8534"],
-        plum: ["#8a3fa8", "#c9507f"],
-        mono: ["#454f5e", "#8a7248"]
-      };
+      const bookUid = shortHash(title + "::" + stripFrontmatter(mdText).slice(0, 500));
+      const noteUid = shortHash(title + "::" + (options.fileName || ""));
       const customChipHtml = hasCustomCss ? `<button type="button" class="swatch-btn" data-palette-val="custom" title="${esc(customThemeLabel)}"><span class="swatch-dot" style="background:linear-gradient(135deg,#ff5c8a,#ffd166,#00b8a9)"></span><span class="swatch-label">✨ ${esc(customThemeLabel)}</span></button>` : "";
       const paletteChipsHtml = customChipHtml + t.palettes.map(([v, label]) => {
-        const [c1, c2] = paletteSwatches[v] || ["#5849c7", "#15948f"];
+        const [c1, c2] = PALETTE_SWATCHES[v] || ["#5849c7", "#15948f"];
         return `<button type="button" class="swatch-btn" data-palette-val="${esc(v)}" title="${esc(label)}"><span class="swatch-dot" style="background:linear-gradient(135deg,${c1},${c2})"></span><span class="swatch-label">${esc(label)}</span></button>`;
       }).join("");
       const coverChipsHtml = t.covers.map(
@@ -3812,6 +4408,11 @@ var require_build_html = __commonJS({
         clearAllMarks: r.clearAllMarks,
         clearAllConfirm: r.clearAllConfirm,
         delMarkTitle: r.delMarkTitle,
+        dialogCancel: r.dialogCancel,
+        dialogSave: r.dialogSave,
+        dialogDelete: r.dialogDelete,
+        dialogClose: r.dialogClose,
+        noteDialogTitle: r.noteDialogTitle,
         alertBookmarkSection: r.alertBookmarkSection,
         alertAnnotateSection: r.alertAnnotateSection,
         alertSelectText: r.alertSelectText,
@@ -3852,7 +4453,7 @@ var require_build_html = __commonJS({
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>${css}</style>${hasCustomCss ? `<style id="nora-custom-style">${customCssText}</style>` : ""}
 </head>
-<body class="${[dark ? "night" : "", initReadingMode === "scroll" ? "scroll-mode" : "", initReadingMode === "book" ? "book-mode" : "", autoDir ? "auto-dir" : ""].filter(Boolean).join(" ")}" data-palette="${esc(initPalette)}">
+<body class="${[dark ? "night" : "", initReadingMode === "scroll" ? "scroll-mode" : "", initReadingMode === "book" ? "book-mode" : "", initReadingMode === "focus" ? "focus-mode" : "", autoDir ? "auto-dir" : ""].filter(Boolean).join(" ")}" data-palette="${esc(initPalette)}">
 <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
 
 <nav class="readerbar">
@@ -3928,6 +4529,7 @@ var require_build_html = __commonJS({
         <button type="button" class="seg-btn" data-rm-val="paginated">${esc(r.rmPaginated)}</button>
         <button type="button" class="seg-btn" data-rm-val="book">${esc(r.rmBook)}</button>
         <button type="button" class="seg-btn" data-rm-val="scroll">${esc(r.rmScroll)}</button>
+        <button type="button" class="seg-btn" data-rm-val="focus">${esc(r.rmFocus)}</button>
       </div>
     </div>
 
@@ -3964,6 +4566,12 @@ var require_build_html = __commonJS({
     <button type="button" class="primary-action" id="printBtn">${esc(r.printBtnFull)}</button>
   </div>
 </aside>
+
+<div class="focus-controls" id="focusControls" aria-label="Reader controls">
+  <button type="button" id="focusTocBtn" title="${esc(r.tocHeading)}" aria-label="${esc(r.tocHeading)}">☷</button>
+  <button type="button" id="focusSettingsBtn" title="${esc(r.settingsTitle)}" aria-label="${esc(r.settingsTitle)}">Aa</button>
+  <button type="button" id="focusExitBtn" title="${esc(r.rmScroll)}" aria-label="${esc(r.rmScroll)}">↗</button>
+</div>
 
 <div id="fnPopover" class="fn-popover" role="dialog" aria-hidden="true">
   <div class="fn-pop-head">
@@ -4018,7 +4626,7 @@ var require_build_html = __commonJS({
   <button id="next">${esc(r.next)}</button>
 </div>
 <script>
-${buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette })}${scriptClose}
+${buildReaderScript({ readerStrings, footnotes, bookUid, noteUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette })}${scriptClose}
 </body>
 </html>`;
     }
@@ -4057,6 +4665,427 @@ var require_frontmatter = __commonJS({
   }
 });
 
+// src/utils/net.js
+var require_net = __commonJS({
+  "src/utils/net.js"(exports2, module2) {
+    "use strict";
+    var { requestUrl } = require("obsidian");
+    function withTimeout(promise, ms) {
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timeout")), ms);
+      });
+      return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+    }
+    async function request(url, { headers, timeout = 8e3 } = {}) {
+      const res = await withTimeout(requestUrl({ url, method: "GET", headers, throw: false }), timeout);
+      if (res.status < 200 || res.status >= 300) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return res;
+    }
+    async function fetchFirstText(urls, options) {
+      let lastError = new Error("empty response");
+      for (const url of urls) {
+        try {
+          const text = String((await request(url, options)).text || "");
+          if (text.trim()) return text;
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError;
+    }
+    module2.exports = { request, fetchFirstText };
+  }
+});
+
+// Snippets/Nora - Classic Book & Sepia.css
+var require_Nora_Classic_Book_Sepia = __commonJS({
+  "Snippets/Nora - Classic Book & Sepia.css"(exports2, module2) {
+    module2.exports = "/* === Nora Snippet 2: Classic Book & Sepia === */\nbody[data-palette] {\n  --bg: #efe7d6;\n  --paper: #fbf7ee;\n  --ink: #2c241b;\n  --muted: #756554;\n  --line: #dfd3be;\n  --accent: #8c4a27;\n  --accent2: #5c6b43;\n  --quote-bg: #f3ead8;\n  --code-bg: #efe5d1;\n  --code-ink: #7a3b1e;\n  background: #efe7d6 !important;\n}\nbody.night[data-palette] {\n  --bg: #1c1814;\n  --paper: #26201a;\n  --ink: #ebe1d3;\n  --muted: #a99b88;\n  --line: #3d3328;\n  --accent: #d99b66;\n  --accent2: #9db874;\n  --quote-bg: #2f2720;\n  background: #1c1814 !important;\n}\n.book {\n  border-radius: 10px;\n  border: 1px solid var(--line);\n  box-shadow: 0 18px 45px rgba(60, 42, 20, 0.14);\n}\n.cover[data-cover] {\n  background: linear-gradient(180deg, #fcf9f2, #f2e8d4) !important;\n  box-shadow: inset 0 0 0 14px var(--paper), inset 0 0 0 16px rgba(140,74,39,.32);\n}\nbody.night .cover[data-cover] {\n  background: linear-gradient(180deg, #28211b, #1e1914) !important;\n  box-shadow: inset 0 0 0 14px var(--paper), inset 0 0 0 16px rgba(217,155,102,.28);\n}\n.article p { text-align: justify; }\n.article h1 { text-align: center; border-bottom: 1px double var(--accent); padding-bottom: 14px; }\n.article h2 { border-inline-start: 3px solid var(--accent); color: var(--accent) !important; }\n.article blockquote { font-style: italic; border-inline-start: 4px double var(--accent); }\n.start-reading-btn { background: var(--accent) !important; border-radius: 8px; }";
+  }
+});
+
+// Snippets/Nora - Cyber Neon.css
+var require_Nora_Cyber_Neon = __commonJS({
+  "Snippets/Nora - Cyber Neon.css"(exports2, module2) {
+    module2.exports = "/* === Nora Snippet 3: Cyber Neon === */\nbody[data-palette] {\n  --bg: #eef2ff;\n  --paper: #ffffff;\n  --ink: #12132a;\n  --muted: #5a5f85;\n  --line: #dbe1ff;\n  --accent: #7c3aed;\n  --accent2: #06b6d4;\n  --quote-bg: #f3f0ff;\n  --code-bg: #12132a;\n  --code-ink: #22d3ee;\n  background: radial-gradient(circle at 10% 10%, rgba(124,58,237,.16), transparent 36%),\n              radial-gradient(circle at 90% 90%, rgba(6,182,212,.18), transparent 38%), #eef2ff !important;\n}\nbody.night[data-palette] {\n  --bg: #070815;\n  --paper: #0f1126;\n  --ink: #eef2ff;\n  --muted: #8b94c7;\n  --line: #232754;\n  --accent: #f43f5e;\n  --accent2: #22d3ee;\n  --quote-bg: #151836;\n  background: radial-gradient(circle at 15% 15%, rgba(244,63,94,.18), transparent 40%),\n              radial-gradient(circle at 85% 85%, rgba(34,211,238,.16), transparent 42%), #070815 !important;\n}\n.book {\n  border-radius: 20px;\n  border: 1.5px solid color-mix(in srgb, var(--accent2) 45%, var(--line));\n  box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 18%, transparent);\n}\n.cover[data-cover] {\n  background: linear-gradient(135deg, #10122a, #1d1542 55%, #0c263b) !important;\n  color: #fff;\n}\n.cover[data-cover] h1 { color: #22d3ee !important; text-shadow: 0 0 24px rgba(34,211,238,.4); }\n.cover[data-cover] .cover-subtitle, .cover[data-cover] .cover-description { color: #c7d2fe !important; }\n.article h1 { color: var(--accent) !important; border-bottom: 2px solid var(--accent2); }\n.article h2 { color: var(--accent2) !important; border-inline-start: 4px solid var(--accent); }\n.article pre { border: 1px solid rgba(34,211,238,.35); box-shadow: 0 0 18px rgba(34,211,238,.12); }\n.start-reading-btn { background: linear-gradient(90deg, #7c3aed, #06b6d4) !important; box-shadow: 0 0 22px rgba(6,182,212,.45); }";
+  }
+});
+
+// Snippets/Nora - Editorial Minimal.css
+var require_Nora_Editorial_Minimal = __commonJS({
+  "Snippets/Nora - Editorial Minimal.css"(exports2, module2) {
+    module2.exports = '/* =========================================================\r\n   Nora Reader — Editorial Minimal Snippet (Light & Dark)\r\n   ========================================================= */\r\n\r\n/* ۱. قاب کتاب با سایهٔ نرم و ظریف */\r\n.book {\r\n  border-radius: 24px;\r\n  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);\r\n}\r\nbody.night .book {\r\n  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);\r\n}\r\n\r\n/* ۲. تایپوگرافی تمیز و هم‌ترازی پاراگراف‌ها */\r\n.article p {\r\n  text-align: justify;\r\n  text-justify: inter-word;\r\n  margin: 1.05em 0;\r\n}\r\n\r\n/* ۳. تیترها با طراحی مجله‌ای و مینیمال */\r\n.article h1 {\r\n  border-bottom: 0;\r\n  padding-bottom: 14px;\r\n  position: relative;\r\n}\r\n.article h1::after {\r\n  content: "";\r\n  position: absolute;\r\n  bottom: 0;\r\n  inset-inline-start: 0;\r\n  width: 72px;\r\n  height: 4px;\r\n  border-radius: 999px;\r\n  background: linear-gradient(90deg, var(--accent), var(--accent2));\r\n}\r\n\r\n.article h2 {\r\n  border-inline-start-width: 4px;\r\n  border-radius: 4px;\r\n  padding-block: 4px;\r\n  padding-inline: 14px;\r\n  background: linear-gradient(\r\n    to inline-end,\r\n    color-mix(in srgb, var(--accent2) 9%, transparent),\r\n    transparent 75%\r\n  );\r\n}\r\n\r\n/* ۴. نقل‌قول‌های شیک و خوانا */\r\n.article blockquote {\r\n  border-radius: 16px;\r\n  padding: 18px 22px;\r\n  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));\r\n  border-inline-start: 4px solid var(--accent);\r\n  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);\r\n}\r\nbody.night .article blockquote {\r\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);\r\n}\r\n\r\n/* ۵. جداول مدرن با افکت هاور */\r\n.article table {\r\n  border-radius: 14px;\r\n  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);\r\n}\r\n.article tbody tr {\r\n  transition: background 0.15s ease;\r\n}\r\n.article tbody tr:hover td {\r\n  background: color-mix(in srgb, var(--accent) 8%, var(--paper));\r\n}\r\n\r\n/* ۶. تصاویر و نمودارهای Mermaid با قاب برجسته */\r\n.md-figure img,\r\n.nora-mermaid-wrap {\r\n  border-radius: 18px;\r\n  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);\r\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\r\n}\r\n.md-figure img:hover,\r\n.nora-mermaid-wrap:hover {\r\n  transform: translateY(-2px);\r\n  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);\r\n}\r\n\r\n/* ۷. خط جداکنندهٔ ظریف‌تر */\r\n.article hr {\r\n  height: 2px;\r\n  opacity: 0.45;\r\n  margin: 2.8em auto;\r\n  max-width: 60%;\r\n}\r\n\r\n/* ۸. دکمه‌های ناوبری پایین صفحه به شکل کپسولی */\r\n.navrow button {\r\n  border-radius: 999px;\r\n  padding: 10px 20px;\r\n  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);\r\n}';
+  }
+});
+
+// Snippets/Nora - Matcha Calm.css
+var require_Nora_Matcha_Calm = __commonJS({
+  "Snippets/Nora - Matcha Calm.css"(exports2, module2) {
+    module2.exports = "/* === Nora Snippet 4: Matcha Calm === */\nbody[data-palette] {\n  --bg: #edf5ee;\n  --paper: #fcfffc;\n  --ink: #1d2e22;\n  --muted: #587260;\n  --line: #d4e6d7;\n  --accent: #2f855a;\n  --accent2: #84a93c;\n  --quote-bg: #eef7ee;\n  --code-bg: #e8f3e9;\n  --code-ink: #276749;\n  background: radial-gradient(circle at 85% 15%, rgba(132,169,60,.22), transparent 40%),\n              radial-gradient(circle at 12% 85%, rgba(47,133,90,.16), transparent 42%), #edf5ee !important;\n}\nbody.night[data-palette] {\n  --bg: #0e1912;\n  --paper: #16241b;\n  --ink: #e8f5ec;\n  --muted: #98b5a1;\n  --line: #284031;\n  --accent: #68d391;\n  --accent2: #b7e36b;\n  --quote-bg: #1c2f23;\n  background: #0e1912 !important;\n}\n.cover[data-cover] {\n  background: radial-gradient(circle at 85% 18%, rgba(132,169,60,.28), transparent 45%),\n              linear-gradient(155deg, #fcfffc, #e6f3e8) !important;\n}\nbody.night .cover[data-cover] {\n  background: radial-gradient(circle at 85% 18%, rgba(104,211,145,.20), transparent 45%),\n              linear-gradient(155deg, #132219, #1d3326) !important;\n}\n.book { border-radius: 26px; box-shadow: 0 18px 46px rgba(47,133,90,.10); }\n.article h2 {\n  border-inline-start: 5px solid var(--accent2);\n  background: color-mix(in srgb, var(--accent2) 12%, transparent);\n  padding: 6px 14px;\n  border-radius: 12px;\n}\n.article blockquote { border-radius: 18px; border-inline-start: 5px solid var(--accent); }\n.start-reading-btn { background: linear-gradient(135deg, #2f855a, #84a93c) !important; }";
+  }
+});
+
+// Snippets/Nora - Persian Turquoise & Gold.css
+var require_Nora_Persian_Turquoise_Gold = __commonJS({
+  "Snippets/Nora - Persian Turquoise & Gold.css"(exports2, module2) {
+    module2.exports = "/* === Nora Snippet 1: Persian Turquoise & Gold === */\nbody[data-palette] {\n  --bg: #fdf8ee;\n  --paper: #fffdf9;\n  --ink: #1a2a36;\n  --muted: #5a6d7a;\n  --line: #e6dec8;\n  --accent: #0ca9aa;\n  --accent2: #1e3a8a;\n  --quote-bg: #eef9f9;\n  --code-bg: #f4efe2;\n  --code-ink: #9a6b16;\n  background: radial-gradient(circle at 12% 10%, rgba(12,169,170,.16), transparent 40%),\n              radial-gradient(circle at 88% 88%, rgba(212,160,23,.18), transparent 42%), #fdf8ee !important;\n}\nbody.night[data-palette] {\n  --bg: #0c1720;\n  --paper: #122330;\n  --ink: #eef7f7;\n  --muted: #93b3bd;\n  --line: #213c4e;\n  --accent: #2dd4bf;\n  --accent2: #eab308;\n  --quote-bg: #172e3e;\n  background: radial-gradient(circle at 15% 15%, rgba(45,212,191,.14), transparent 42%), #0c1720 !important;\n}\n.cover[data-cover] {\n  background: radial-gradient(circle at 50% 0%, rgba(12,169,170,.24), transparent 55%),\n              linear-gradient(160deg, #fffdf9, #f7efd8) !important;\n  box-shadow: inset 0 0 0 10px rgba(255,255,255,.6), inset 0 0 0 12px rgba(212,160,23,.45);\n}\nbody.night .cover[data-cover] {\n  background: radial-gradient(circle at 50% 0%, rgba(45,212,191,.22), transparent 55%),\n              linear-gradient(160deg, #10202c, #182b3a) !important;\n  box-shadow: inset 0 0 0 10px rgba(255,255,255,.03), inset 0 0 0 12px rgba(234,179,8,.35);\n}\n.book { border-top: 6px solid #0ca9aa; border-radius: 20px; }\n.article h1 { color: #1e3a8a !important; border-bottom: 2px solid #d4a017; }\nbody.night .article h1 { color: #eab308 !important; }\n.article h2 { color: #0b8a8b !important; border-inline-start: 5px solid #d4a017; background: rgba(12,169,170,.08); padding: 6px 14px; border-radius: 8px; }\nbody.night .article h2 { color: #2dd4bf !important; }\n.article blockquote { border-inline-start: 5px solid #0ca9aa; border: 1px solid rgba(212,160,23,.35); }\n.start-reading-btn { background: linear-gradient(135deg, #0ca9aa, #1e3a8a) !important; }";
+  }
+});
+
+// Snippets/Nora - Vibrant Joy.css
+var require_Nora_Vibrant_Joy = __commonJS({
+  "Snippets/Nora - Vibrant Joy.css"(exports2, module2) {
+    module2.exports = '/* =========================================================\n   Nora Reader — Vibrant Joy (نسخه اصلاح‌شده با تغییر محسوس)\n   ========================================================= */\n\n/* ۱. بازنویسی قطعی پالت رنگی در حالت روز */\nbody[data-palette] {\n  --bg: #fff4ec;\n  --paper: #ffffff;\n  --ink: #241e38;\n  --muted: #6c6288;\n  --line: #f3dff0;\n  --accent: #ff477e;      /* صورتی مرجانی پررنگ */\n  --accent2: #00b4a6;     /* فیروزه‌ای زنده */\n  --quote-bg: #fff0f5;\n  --code-bg: #f4eeff;\n  --code-ink: #7c3aed;\n  --stat-bg: rgba(0, 180, 166, 0.14);\n  --stat-border: rgba(0, 180, 166, 0.35);\n  --stat-ink: #007f75;\n  background-color: #fff4ec !important;\n  background-image:\n    radial-gradient(circle at 8% 10%, rgba(255, 209, 102, 0.42), transparent 36%),\n    radial-gradient(circle at 92% 14%, rgba(0, 180, 166, 0.28), transparent 38%),\n    radial-gradient(circle at 85% 90%, rgba(255, 71, 126, 0.26), transparent 40%) !important;\n  background-attachment: fixed;\n}\n\n/* ۲. بازنویسی قطعی پالت رنگی در حالت شب */\nbody.night[data-palette] {\n  --bg: #130f26;\n  --paper: #1e1838;\n  --ink: #f8f5ff;\n  --muted: #bcb2de;\n  --line: #362c60;\n  --accent: #ff7096;\n  --accent2: #3ee6d6;\n  --quote-bg: #2a204a;\n  --code-bg: #2c2252;\n  --code-ink: #ffd166;\n  background-color: #130f26 !important;\n  background-image:\n    radial-gradient(circle at 12% 14%, rgba(255, 112, 150, 0.22), transparent 40%),\n    radial-gradient(circle at 88% 84%, rgba(62, 230, 214, 0.20), transparent 42%) !important;\n}\n\n/* ۳. تغییر کامل جلد (Cover) به حالت شاد و رنگارنگ */\n.cover[data-cover] {\n  background:\n    radial-gradient(circle at 15% 20%, rgba(255, 209, 102, 0.45), transparent 42%),\n    radial-gradient(circle at 85% 78%, rgba(255, 71, 126, 0.30), transparent 45%),\n    radial-gradient(circle at 80% 18%, rgba(0, 180, 166, 0.28), transparent 40%),\n    linear-gradient(145deg, #ffffff, #fff5f8) !important;\n}\nbody.night .cover[data-cover] {\n  background:\n    radial-gradient(circle at 15% 20%, rgba(255, 112, 150, 0.28), transparent 45%),\n    radial-gradient(circle at 85% 78%, rgba(62, 230, 214, 0.24), transparent 48%),\n    linear-gradient(150deg, #1b1535, #291c4a 55%, #162e3d) !important;\n}\n\n/* ۴. نوار رنگین‌کمانی بالای صفحه کتاب */\n.book {\n  border-radius: 26px;\n  border: 2px solid color-mix(in srgb, var(--accent) 28%, var(--line));\n  box-shadow: 0 22px 60px rgba(255, 71, 126, 0.14);\n}\n.book::before {\n  content: "";\n  display: block;\n  height: 7px;\n  width: 100%;\n  background: linear-gradient(90deg, #ff477e, #ff9f43, #ffd166, #00b4a6, #7c3aed);\n}\n\n/* ۵. تیترهای گرادیانتی و پرانرژی */\n.article h1 {\n  border-bottom: 0;\n  background: linear-gradient(120deg, #ff477e, #ff8c42, #7c3aed);\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent !important;\n  padding-bottom: 14px;\n  position: relative;\n}\n.article h1::after {\n  content: "";\n  position: absolute;\n  bottom: 0;\n  inset-inline-start: 0;\n  width: 110px;\n  height: 5px;\n  border-radius: 999px;\n  background: linear-gradient(90deg, #ff477e, #ffd166, #00b4a6);\n}\n\n.article h2 {\n  color: #009688 !important;\n  border-inline-start: 6px solid #00b4a6;\n  border-radius: 12px;\n  padding: 8px 16px;\n  background: linear-gradient(90deg, rgba(0, 180, 166, 0.16), rgba(255, 209, 102, 0.12));\n}\nbody.night .article h2 {\n  color: #4ef0e0 !important;\n  background: linear-gradient(90deg, rgba(62, 230, 214, 0.16), rgba(124, 58, 237, 0.14));\n}\n\n/* ۶. نقل‌قول‌ها و جداول با رنگ‌های زنده */\n.article blockquote {\n  border-radius: 18px;\n  padding: 16px 20px;\n  background: linear-gradient(135deg, rgba(255, 71, 126, 0.12), rgba(255, 209, 102, 0.16)) !important;\n  border: 1.5px solid rgba(255, 71, 126, 0.28);\n  border-inline-start: 6px solid #ff477e;\n}\n\n.article th {\n  background: linear-gradient(90deg, rgba(255, 71, 126, 0.18), rgba(0, 180, 166, 0.18)) !important;\n  color: var(--ink) !important;\n  font-weight: 800;\n}\n\n.start-reading-btn {\n  background: linear-gradient(135deg, #ff477e, #ff9f43, #00b4a6) !important;\n  box-shadow: 0 10px 28px rgba(255, 71, 126, 0.36);\n}';
+  }
+});
+
+// Snippets/Nora - Warm Sunset & Peach.css
+var require_Nora_Warm_Sunset_Peach = __commonJS({
+  "Snippets/Nora - Warm Sunset & Peach.css"(exports2, module2) {
+    module2.exports = "/* === Nora Snippet 5: Warm Sunset & Peach === */\nbody[data-palette] {\n  --bg: #fff2eb;\n  --paper: #fffdfb;\n  --ink: #331f1a;\n  --muted: #846258;\n  --line: #f4dcd0;\n  --accent: #e85d3f;\n  --accent2: #f59e0b;\n  --quote-bg: #fff1e6;\n  --code-bg: #fceae0;\n  --code-ink: #c2410c;\n  background: linear-gradient(135deg, #fff2eb 0%, #ffe6d5 50%, #fff4db 100%) !important;\n  background-attachment: fixed;\n}\nbody.night[data-palette] {\n  --bg: #1b100e;\n  --paper: #271815;\n  --ink: #fceee9;\n  --muted: #c9a69b;\n  --line: #472e28;\n  --accent: #ff8566;\n  --accent2: #fbbf24;\n  --quote-bg: #33201c;\n  background: radial-gradient(circle at 80% 20%, rgba(255,133,102,.18), transparent 45%), #1b100e !important;\n}\n.cover[data-cover] {\n  background: radial-gradient(circle at 20% 20%, rgba(245,158,11,.32), transparent 45%),\n              radial-gradient(circle at 85% 80%, rgba(232,93,63,.28), transparent 48%),\n              linear-gradient(150deg, #fffdfb, #ffe9dc) !important;\n}\nbody.night .cover[data-cover] {\n  background: radial-gradient(circle at 20% 20%, rgba(251,191,36,.20), transparent 45%),\n              radial-gradient(circle at 85% 80%, rgba(255,133,102,.22), transparent 48%),\n              linear-gradient(150deg, #271815, #381e19) !important;\n}\n.book { border-radius: 24px; border: 1.5px solid color-mix(in srgb, var(--accent) 24%, var(--line)); }\n.article h1 { color: var(--accent) !important; border-bottom: 3px dashed color-mix(in srgb, var(--accent2) 55%, transparent); }\n.article h2 { color: var(--accent) !important; border-inline-start: 5px solid var(--accent2); }\n.article blockquote { border-inline-start: 5px solid var(--accent2); border-radius: 16px; }\n.start-reading-btn { background: linear-gradient(135deg, #e85d3f, #f59e0b) !important; }";
+  }
+});
+
+// src/utils/themes.js
+var require_themes = __commonJS({
+  "src/utils/themes.js"(exports2, module2) {
+    "use strict";
+    var { normalizePath } = require("obsidian");
+    var { request, fetchFirstText } = require_net();
+    var REPO = "singhaf9270/nora-html-exlplorer";
+    var BRANCH = "main";
+    var API_LIST_URL = `https://api.github.com/repos/${REPO}/contents/Snippets?ref=${BRANCH}`;
+    var MIRRORS = [
+      `https://raw.githubusercontent.com/${REPO}/${BRANCH}/Snippets/`,
+      `https://cdn.jsdelivr.net/gh/${REPO}@${BRANCH}/Snippets/`
+    ];
+    var BUILTIN_THEMES = [
+      {
+        file: "Nora - Classic Book & Sepia.css",
+        css: require_Nora_Classic_Book_Sepia(),
+        fa: ["کتاب کلاسیک", "کاغذ گرم و حس کتاب چاپی، مناسب متن‌های بلند"],
+        en: ["Classic Book & Sepia", "Warm paper and a printed-book feel for long reads"]
+      },
+      {
+        file: "Nora - Cyber Neon.css",
+        css: require_Nora_Cyber_Neon(),
+        fa: ["نئون سایبری", "جلد تیره با درخشش بنفش و فیروزه‌ای، برای یادداشت‌های فنی"],
+        en: ["Cyber Neon", "Dark cover with a violet and cyan glow, good for tech notes"]
+      },
+      {
+        file: "Nora - Editorial Minimal.css",
+        css: require_Nora_Editorial_Minimal(),
+        fa: ["مینیمال مجله‌ای", "چیدمان ساده و مجله‌ای با رنگ‌های پیش‌فرض نورا"],
+        en: ["Editorial Minimal", "A clean magazine layout in Nora’s default colors"]
+      },
+      {
+        file: "Nora - Matcha Calm.css",
+        css: require_Nora_Matcha_Calm(),
+        fa: ["ماچای آرام", "سبزهای ملایم و گوشه‌های نرم، آرام برای چشم"],
+        en: ["Matcha Calm", "Soft greens and rounded corners, easy on the eyes"]
+      },
+      {
+        file: "Nora - Persian Turquoise & Gold.css",
+        css: require_Nora_Persian_Turquoise_Gold(),
+        fa: ["فیروزه و طلا", "تیترهای فیروزه‌ای و قاب طلایی با حال‌وهوای ایرانی"],
+        en: ["Persian Turquoise & Gold", "Turquoise headings and a gold frame with a Persian mood"]
+      },
+      {
+        file: "Nora - Vibrant Joy.css",
+        css: require_Nora_Vibrant_Joy(),
+        fa: ["شادیِ رنگارنگ", "رنگ‌های زنده و پرانرژی برای متن‌های سرحال"],
+        en: ["Vibrant Joy", "Bright, energetic colors for lively writing"]
+      },
+      {
+        file: "Nora - Warm Sunset & Peach.css",
+        css: require_Nora_Warm_Sunset_Peach(),
+        fa: ["غروب هلویی", "گرادیان گرم هلو و نارنجی، دلنشین برای خاطره و داستان"],
+        en: ["Warm Sunset & Peach", "Warm peach gradients for journals and stories"]
+      }
+    ];
+    var DEFAULT_LOOK = {
+      light: { bg: "#f3f5fb", paper: "#ffffff", ink: "#22253a", muted: "#636b84", accent: "#5849c7", accent2: "#15948f" },
+      dark: { bg: "#12141f", paper: "#1a1d2b", ink: "#e8eaf6", muted: "#a3a9c3", accent: "#a99cff", accent2: "#4fd1c7" }
+    };
+    function isThemeFile(name) {
+      return /^nora[^/\\]*\.css$/i.test(String(name || "")) && !String(name).includes("..");
+    }
+    function themeInfo(file, lang) {
+      const builtin = BUILTIN_THEMES.find((t) => t.file === file);
+      const fallback = String(file || "").replace(/^.*\//, "").replace(/^Nora\s*-\s*/i, "").replace(/\.css$/i, "");
+      const [name, desc] = builtin ? builtin[lang === "en" ? "en" : "fa"] : [fallback, ""];
+      return { name, desc };
+    }
+    function snippetPath(app, file) {
+      return normalizePath(`${app.vault.configDir}/snippets/${file}`);
+    }
+    async function listRemoteThemes() {
+      let reason = "offline";
+      try {
+        const res = await request(API_LIST_URL, { headers: { Accept: "application/vnd.github+json" } });
+        const entries = JSON.parse(res.text);
+        if (Array.isArray(entries)) {
+          return entries.filter((e) => e && e.type === "file" && isThemeFile(e.name)).map((e) => ({ file: e.name, url: e.download_url }));
+        }
+      } catch (err) {
+        if (err.status === 403 || err.status === 429) reason = "ratelimit";
+      }
+      try {
+        const index = JSON.parse(await fetchFirstText(MIRRORS.map((base) => base + "index.json")));
+        return (index.themes || []).filter(isThemeFile).map((file) => ({ file, url: MIRRORS[0] + encodeURIComponent(file) }));
+      } catch (err) {
+        const error = new Error("themes unavailable");
+        error.reason = reason;
+        throw error;
+      }
+    }
+    function fetchRemoteCss(file, url) {
+      const urls = [url, ...MIRRORS.map((base) => base + encodeURIComponent(file))].filter(Boolean);
+      return fetchFirstText([...new Set(urls)]);
+    }
+    function ruleBody(css, selector) {
+      const match = css.match(new RegExp(`(?:^|[{}])\\s*${selector}\\s*\\{([^{}]*)\\}`));
+      return match ? match[1] : "";
+    }
+    function declaration(body, property) {
+      const match = body.match(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`, "i"));
+      return match ? match[1].replace(/!important/i, "").trim() : "";
+    }
+    function themeLook(cssText) {
+      const css = String(cssText || "").replace(/\/\*[\s\S]*?\*\//g, "");
+      const read = (rootSelector, coverSelector, fallback) => {
+        const root = ruleBody(css, rootSelector);
+        const look = {};
+        for (const key of Object.keys(fallback)) look[key] = declaration(root, `--${key}`) || fallback[key];
+        const cover = ruleBody(css, coverSelector);
+        look.cover = declaration(cover, "background") || `linear-gradient(160deg, ${look.paper}, ${look.bg})`;
+        return look;
+      };
+      const light = read("body\\[data-palette\\]", "\\.cover\\[data-cover\\]", DEFAULT_LOOK.light);
+      const dark = read("body\\.night\\[data-palette\\]", "body\\.night \\.cover\\[data-cover\\]", DEFAULT_LOOK.dark);
+      const heading = declaration(ruleBody(css, "\\.cover\\[data-cover\\] h1"), "color");
+      light.title = heading || light.ink;
+      dark.title = heading || dark.ink;
+      if (!declaration(ruleBody(css, "body\\.night \\.cover\\[data-cover\\]"), "background") && heading) {
+        dark.cover = light.cover;
+      }
+      return { light, dark };
+    }
+    module2.exports = { BUILTIN_THEMES, isThemeFile, themeInfo, snippetPath, listRemoteThemes, fetchRemoteCss, themeLook };
+  }
+});
+
+// src/ui/components.js
+var require_components = __commonJS({
+  "src/ui/components.js"(exports2, module2) {
+    "use strict";
+    var { setIcon } = require("obsidian");
+    var { PALETTE_SWATCHES, COVER_PREVIEWS } = require_constants();
+    var { themeInfo } = require_themes();
+    var { fmtNum } = require_language();
+    var plain = (text) => String(text || "").replace(/^[^\p{L}\p{N}(]+/u, "");
+    function prepareModal(modal, cls, dir) {
+      modal.modalEl.addClass("nora-modal", cls);
+      modal.modalEl.toggleClass("nora-rtl", dir === "rtl");
+      modal.modalEl.toggleClass("nora-ltr", dir !== "rtl");
+      modal.contentEl.empty();
+      modal.contentEl.addClass("nora-ui");
+      modal.contentEl.setAttribute("dir", dir);
+    }
+    function icon(parent, name, cls = "") {
+      const el = parent.createSpan({ cls: `nora-icon ${cls}`.trim(), attr: { "aria-hidden": "true" } });
+      setIcon(el, name);
+      return el;
+    }
+    function button(parent, { label, iconName, cls = "", title, onClick }) {
+      const el = parent.createEl("button", { cls: `nora-btn ${cls}`.trim(), attr: { type: "button" } });
+      if (title) el.setAttribute("aria-label", title);
+      if (iconName) icon(el, iconName);
+      el.createSpan({ cls: "nora-btn-label", text: label });
+      if (onClick) el.addEventListener("click", onClick);
+      return el;
+    }
+    function modalHeader(parent, { logo, title, subtitle, actions = [] }) {
+      const header = parent.createDiv({ cls: "nora-head" });
+      header.createDiv({ cls: "nora-logo", text: logo, attr: { "aria-hidden": "true" } });
+      const titles = header.createDiv({ cls: "nora-head-titles" });
+      titles.createEl("h2", { text: title });
+      if (subtitle) titles.createEl("p", { text: subtitle });
+      if (actions.length) {
+        const box = header.createDiv({ cls: "nora-head-actions" });
+        for (const action of actions) button(box, { ...action, cls: "is-chip" });
+      }
+      return header;
+    }
+    function section(parent, title, iconName) {
+      const card = parent.createDiv({ cls: "nora-card" });
+      const head = card.createDiv({ cls: "nora-card-head" });
+      icon(head, iconName);
+      head.createEl("h3", { text: plain(title) });
+      return card.createDiv({ cls: "nora-card-body" });
+    }
+    function field(parent, label, wide) {
+      const wrap = parent.createEl("label", { cls: wide ? "nora-field is-wide" : "nora-field" });
+      wrap.createSpan({ cls: "nora-label", text: label });
+      return wrap;
+    }
+    function group(parent, label, wide) {
+      const wrap = parent.createDiv({ cls: wide ? "nora-field is-wide" : "nora-field" });
+      wrap.createSpan({ cls: "nora-label", text: label });
+      return wrap;
+    }
+    function textInput(parent, label, state, key, { placeholder = "", wide = false, multiline = false, onInput } = {}) {
+      const wrap = field(parent, label, wide);
+      const input = multiline ? wrap.createEl("textarea", { attr: { rows: "3", placeholder } }) : wrap.createEl("input", { type: "text", attr: { placeholder } });
+      input.value = state[key] || "";
+      const syncDir = () => input.value ? input.setAttribute("dir", "auto") : input.removeAttribute("dir");
+      syncDir();
+      input.addEventListener("input", () => {
+        state[key] = input.value;
+        syncDir();
+        if (onInput) onInput(input.value);
+      });
+      return input;
+    }
+    function selectInput(parent, label, state, key, options) {
+      const wrap = field(parent, label);
+      const select = wrap.createEl("select", { cls: "dropdown" });
+      for (const [value, text] of options) select.createEl("option", { value, text });
+      select.value = String(state[key]);
+      select.addEventListener("change", () => {
+        state[key] = select.value;
+      });
+      return select;
+    }
+    function choices(parent, className, { options, value, onChange, label }, renderOption) {
+      const box = parent.createDiv({ cls: className, attr: { role: "radiogroup", "aria-label": label || "" } });
+      const buttons = options.map((option) => {
+        const el = box.createEl("button", { attr: { type: "button", role: "radio" } });
+        renderOption(el, option);
+        el.addEventListener("click", () => {
+          set(option[0]);
+          onChange(option[0]);
+        });
+        return [option[0], el];
+      });
+      const set = (next) => buttons.forEach(([v, el]) => {
+        el.toggleClass("is-active", v === next);
+        el.setAttribute("aria-checked", String(v === next));
+      });
+      set(value);
+      return { el: box, set };
+    }
+    function segmented(parent, config) {
+      return choices(parent, "nora-segmented", config, (el, [, text, iconName]) => {
+        if (iconName) icon(el, iconName);
+        if (config.iconOnly) el.setAttribute("aria-label", text);
+        else el.createSpan({ text });
+      });
+    }
+    function toggle(parent, { label, desc, checked, onChange }) {
+      const row = parent.createEl("label", { cls: "nora-toggle" });
+      const text = row.createSpan({ cls: "nora-toggle-text" });
+      text.createSpan({ text: label });
+      if (desc) text.createSpan({ cls: "nora-toggle-desc", text: desc });
+      const input = row.createEl("input", { cls: "nora-switch", type: "checkbox", attr: { role: "switch" } });
+      input.checked = Boolean(checked);
+      input.addEventListener("change", () => onChange(input.checked));
+      return input;
+    }
+    function pill(parent, iconName, text) {
+      const el = parent.createSpan({ cls: "nora-pill" });
+      icon(el, iconName);
+      return el.createSpan({ text: plain(text) });
+    }
+    function themeThumb(parent, look) {
+      const thumb = parent.createSpan({ cls: "nora-thumb", attr: { "aria-hidden": "true" } });
+      thumb.style.background = look.cover;
+      for (const [cls, color] of [["kicker", look.accent2], ["title", look.title], ["line", look.muted], ["line short", look.muted], ["dot", look.accent]]) {
+        thumb.createSpan({ cls: `nora-thumb-${cls}` }).style.background = color;
+      }
+      return thumb;
+    }
+    function activeThemeName(settings, lang, t) {
+      if (settings.customCssPath) return themeInfo(settings.customCssPath.split("/").pop(), lang).name;
+      return (settings.customCss || "").trim() ? t.customCssLabel : "";
+    }
+    function appearanceSection(parent, { t, lang, state, settings }) {
+      const body = section(parent, t.sectionStyle, "palette");
+      const themeName = activeThemeName(settings, lang, t);
+      if (themeName) {
+        const note = body.createDiv({ cls: "nora-note" });
+        icon(note, "brush");
+        note.createSpan({ text: t.activeThemeNote(themeName) });
+      }
+      const row = body.createDiv({ cls: "nora-row" });
+      segmented(group(row, t.fieldTheme), {
+        label: t.fieldTheme,
+        options: [["light", plain(t.optLight), "sun"], ["dark", plain(t.optDark), "moon"]],
+        value: state.theme,
+        onChange: (v) => {
+          state.theme = v;
+        }
+      });
+      segmented(group(row, t.fieldReadingMode), {
+        label: t.fieldReadingMode,
+        options: ["paginated", "book", "scroll", "focus"].map((v, i) => [v, [t.reader.rmPaginated, t.reader.rmBook, t.reader.rmScroll, t.reader.rmFocus][i]]),
+        value: state.readingMode,
+        onChange: (v) => {
+          state.readingMode = v;
+        }
+      });
+      choices(group(body, t.fieldPalette, true), "nora-swatches", { label: t.fieldPalette, options: t.palettes, value: state.palette, onChange: (v) => {
+        state.palette = v;
+      } }, (el, [value, text]) => {
+        const [a, b] = PALETTE_SWATCHES[value] || PALETTE_SWATCHES.default;
+        el.createSpan({ cls: "nora-swatch-dot" }).style.background = `linear-gradient(135deg, ${a} 50%, ${b} 50%)`;
+        el.createSpan({ text });
+      });
+      choices(group(body, t.fieldCoverStyle, true), "nora-covers", { label: t.fieldCoverStyle, options: t.covers, value: state.coverStyle, onChange: (v) => {
+        state.coverStyle = v;
+      } }, (el, [value, text]) => {
+        el.createSpan({ cls: "nora-cover-preview" }).style.background = COVER_PREVIEWS[value] || COVER_PREVIEWS.aurora;
+        el.createSpan({ text: plain(text) });
+      });
+      const grid = body.createDiv({ cls: "nora-grid is-3" });
+      selectInput(grid, t.fieldFontFamily, state, "fontFamily", t.fontFamilies);
+      selectInput(grid, t.fieldFontSize, state, "fontSize", t.fontSizes);
+      selectInput(grid, t.fieldWidth, state, "width", t.widths);
+      selectInput(grid, t.fieldDirection, state, "direction", t.directions);
+      selectInput(grid, t.fieldReaderLang, state, "readerLanguage", t.readerLangs);
+    }
+    function footer(parent) {
+      const bar = parent.createDiv({ cls: "nora-footer" });
+      return { bar, start: bar.createDiv({ cls: "nora-footer-group" }), end: bar.createDiv({ cls: "nora-footer-group is-end" }) };
+    }
+    module2.exports = {
+      plain,
+      prepareModal,
+      icon,
+      button,
+      modalHeader,
+      section,
+      field,
+      group,
+      textInput,
+      selectInput,
+      segmented,
+      toggle,
+      pill,
+      themeThumb,
+      activeThemeName,
+      appearanceSection,
+      footer,
+      fmtNum
+    };
+  }
+});
+
 // src/ui/folder-export-modal.js
 var require_folder_export_modal = __commonJS({
   "src/ui/folder-export-modal.js"(exports2, module2) {
@@ -4064,6 +5093,20 @@ var require_folder_export_modal = __commonJS({
     var { Modal, Notice, TFile, TFolder, normalizePath } = require("obsidian");
     var { fmtNum } = require_language();
     var { safeFileName } = require_text();
+    var {
+      plain,
+      prepareModal,
+      modalHeader,
+      section,
+      field,
+      textInput,
+      toggle,
+      pill,
+      button,
+      footer,
+      icon,
+      appearanceSection
+    } = require_components();
     var { I18N } = require_i18n();
     var NoraFolderExportModal = class extends Modal {
       constructor(app, plugin, initialFolder = null) {
@@ -4145,259 +5188,229 @@ var require_folder_export_modal = __commonJS({
         this.syncNoteItems();
         this.renderForm();
       }
+      getDestBase() {
+        const state = this.state;
+        const base = (state.exportFolder || "").trim() || "Nora Exports";
+        const folderName = state.folderPath === "/" ? "Vault-Root" : safeFileName(state.folderPath.split("/").pop());
+        return normalizePath(`${base}/${folderName}`);
+      }
+      moveItem(from, to) {
+        if (to < 0 || to >= this.noteItems.length || from === to) return;
+        const [item] = this.noteItems.splice(from, 1);
+        this.noteItems.splice(to, 0, item);
+        this.renderOrderList();
+      }
+      refreshStats() {
+        const t = this.t;
+        const count = this.getSelectedOrderedFiles().length;
+        this.countEl.textContent = plain(t.statFolderNotes(fmtNum(count, this.lang)));
+        this.destEl.textContent = plain(t.statExportDest(this.getDestBase()));
+        this.startLabel.textContent = t.btnBuildBook(fmtNum(count, this.lang));
+        this.startBtn.disabled = count === 0 || Boolean(this.busy);
+      }
+      renderOrderList() {
+        const t = this.t;
+        const list = this.orderListEl;
+        const scroll = list.scrollTop;
+        list.empty();
+        if (!this.noteItems.length) {
+          list.createDiv({ cls: "nora-order-empty", text: t.batchNoNotes });
+          this.refreshStats();
+          return;
+        }
+        const basePrefix = this.state.folderPath === "/" ? "" : this.state.folderPath + "/";
+        this.noteItems.forEach((item, idx) => {
+          const row = list.createDiv({ cls: "nora-order-item" + (item.included ? "" : " is-excluded"), attr: { draggable: "true" } });
+          icon(row, "grip-vertical", "nora-order-grip");
+          const cb = row.createEl("input", { type: "checkbox", cls: "nora-order-cb", attr: { "aria-label": item.file.basename } });
+          cb.checked = item.included;
+          cb.addEventListener("change", () => {
+            item.included = cb.checked;
+            row.toggleClass("is-excluded", !item.included);
+            this.refreshStats();
+          });
+          row.createSpan({ cls: "nora-order-idx", text: fmtNum(idx + 1, this.lang) });
+          const nameWrap = row.createDiv({ cls: "nora-order-name" });
+          nameWrap.createSpan({ text: item.file.basename, attr: { dir: "auto" } });
+          const rel = basePrefix && item.file.path.startsWith(basePrefix) ? item.file.path.slice(basePrefix.length) : item.file.path;
+          if (rel.includes("/")) nameWrap.createSpan({ cls: "nora-order-sub", text: rel.slice(0, rel.lastIndexOf("/")) });
+          const moves = row.createDiv({ cls: "nora-order-moves" });
+          const move = (iconName, label, to, disabled) => {
+            const btn = moves.createEl("button", { cls: "nora-order-move-btn", attr: { type: "button", "aria-label": label } });
+            icon(btn, iconName);
+            btn.disabled = disabled;
+            btn.addEventListener("click", () => this.moveItem(idx, to));
+          };
+          move("arrow-up", t.btnMoveUp, idx - 1, idx === 0);
+          move("arrow-down", t.btnMoveDown, idx + 1, idx === this.noteItems.length - 1);
+          row.addEventListener("dragstart", (event) => {
+            this.dragIndex = idx;
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", item.file.path);
+            row.addClass("is-dragging");
+          });
+          row.addEventListener("dragend", () => {
+            this.dragIndex = null;
+            row.removeClass("is-dragging");
+          });
+          row.addEventListener("dragover", (event) => {
+            if (this.dragIndex === null || this.dragIndex === void 0) return;
+            event.preventDefault();
+            row.addClass("is-drop-target");
+          });
+          row.addEventListener("dragleave", () => row.removeClass("is-drop-target"));
+          row.addEventListener("drop", (event) => {
+            if (this.dragIndex === null || this.dragIndex === void 0) return;
+            event.preventDefault();
+            this.moveItem(this.dragIndex, idx);
+          });
+        });
+        list.scrollTop = scroll;
+        this.refreshStats();
+      }
       renderForm() {
         const { contentEl } = this;
-        const uiLang = this.plugin.getUiLang();
-        const t = I18N[uiLang];
+        this.lang = this.plugin.getUiLang();
+        const t = I18N[this.lang];
+        this.t = t;
         const state = this.state;
-        contentEl.empty();
-        this.modalEl.addClass("nora-modal");
-        this.modalEl.toggleClass("nora-rtl", t.dir === "rtl");
-        this.modalEl.toggleClass("nora-ltr", t.dir === "ltr");
-        const header = contentEl.createDiv({ cls: "nora-modal-header" });
-        header.createDiv({ cls: "nora-modal-logo", text: t.logoChar });
-        const titleWrap = header.createDiv({ cls: "nora-modal-title-wrap" });
-        titleWrap.createEl("h2", { text: t.folderModalTitle });
-        titleWrap.createEl("p", { text: t.folderModalDesc });
-        const headerActions = header.createDiv({ cls: "nora-header-actions" });
-        const langBtn = headerActions.createEl("button", {
-          cls: "nora-lang-switch",
-          text: t.langSwitchLabel,
-          attr: { title: t.langSwitchTitle, type: "button" }
-        });
-        langBtn.addEventListener("click", async () => {
-          await this.plugin.toggleUiLanguage();
-          this.renderForm();
-        });
-        const folderGrid = contentEl.createDiv({ cls: "nora-grid" });
-        const folderWrap = folderGrid.createDiv({ cls: "nora-field" });
-        folderWrap.createEl("label", { text: t.fieldSelectFolder });
-        const folderSel = folderWrap.createEl("select");
-        this.getAllFolders().forEach((f) => {
-          const label = f.path === "/" ? t.vaultRootLabel : f.path;
-          const opt = folderSel.createEl("option", { value: f.path, text: label });
-          if (f.path === state.folderPath) opt.selected = true;
-        });
-        const destWrap = folderGrid.createDiv({ cls: "nora-field" });
-        destWrap.createEl("label", { text: t.fieldExportFolder });
-        const destInput = destWrap.createEl("input", { type: "text", attr: { placeholder: t.phExportFolder } });
-        destInput.value = state.exportFolder || "";
-        const folderOptsRow = contentEl.createDiv({ cls: "nora-toggle-row" });
-        const subLabel = folderOptsRow.createEl("label");
-        const subCb = subLabel.createEl("input", { type: "checkbox" });
-        subCb.checked = state.includeSubfolders;
-        subLabel.appendText(t.toggleSubfolders);
-        const statsBar = contentEl.createDiv({ cls: "nora-stats-bar" });
-        const countPill = statsBar.createSpan({ cls: "nora-stat-pill" });
-        const destPill = statsBar.createSpan({ cls: "nora-stat-pill" });
-        contentEl.createDiv({ cls: "nora-section-title", text: t.sectionNoteOrder });
-        const orderBox = contentEl.createDiv({ cls: "nora-order-box" });
-        const orderToolbar = orderBox.createDiv({ cls: "nora-order-toolbar" });
-        const orderListEl = orderBox.createDiv({ cls: "nora-order-list" });
-        contentEl.createDiv({ cls: "nora-section-title", text: t.sectionCover });
-        const metaGrid = contentEl.createDiv({ cls: "nora-grid" });
-        const addInput = (parent, label, key, placeholder = "", wide = false, multiline = false, onChangeCb = null) => {
-          const wrap = parent.createDiv({ cls: "nora-field" + (wide ? " wide" : "") });
-          wrap.createEl("label", { text: label });
-          const el = multiline ? wrap.createEl("textarea", { attr: { placeholder, rows: "3" } }) : wrap.createEl("input", { type: "text", attr: { placeholder } });
-          el.value = state[key] || "";
-          el.addEventListener("input", () => {
-            state[key] = el.value;
-            if (onChangeCb) onChangeCb(el.value);
-          });
-          return el;
-        };
-        const titleInput = addInput(metaGrid, t.fieldTitle, "title", t.phTitle, false, false, () => {
-          this.userEditedTitle = true;
-        });
-        const fileNameInput = addInput(metaGrid, t.fieldFileName, "fileName", t.phFileName, false, false, () => {
-          this.userEditedFileName = true;
-        });
-        addInput(metaGrid, t.fieldDocType, "docType", t.phDocType);
-        addInput(metaGrid, t.fieldAuthor, "author", t.phAuthor);
-        addInput(metaGrid, t.fieldSubtitle, "subtitle", t.phSubtitle);
-        addInput(metaGrid, t.fieldCategory, "category", t.phCategory);
-        addInput(metaGrid, t.fieldYear, "year", t.phYear);
-        addInput(metaGrid, t.fieldDescription, "description", t.phDescription, true, true);
-        contentEl.createDiv({ cls: "nora-section-title", text: t.sectionStyle });
-        const styleGrid = contentEl.createDiv({ cls: "nora-grid-3" });
-        const addSelect = (parent, label, key, options, wide = false) => {
-          const wrap = parent.createDiv({ cls: "nora-field" + (wide ? " wide" : "") });
-          wrap.createEl("label", { text: label });
-          const sel = wrap.createEl("select");
-          options.forEach(([val, text]) => {
-            const opt = sel.createEl("option", { value: val, text });
-            if (val === state[key]) opt.selected = true;
-          });
-          sel.addEventListener("change", () => {
-            state[key] = sel.value;
-          });
-          return sel;
-        };
-        addSelect(styleGrid, t.fieldTheme, "theme", [["light", t.optLight], ["dark", t.optDark]]);
-        addSelect(styleGrid, t.fieldPalette, "palette", t.palettes);
-        addSelect(styleGrid, t.fieldCoverStyle, "coverStyle", t.covers);
-        addSelect(styleGrid, t.fieldDirection, "direction", t.directions);
-        addSelect(styleGrid, t.fieldFontFamily, "fontFamily", t.fontFamilies);
-        addSelect(styleGrid, t.fieldFontSize, "fontSize", t.fontSizes);
-        addSelect(styleGrid, t.fieldWidth, "width", t.widths);
-        addSelect(styleGrid, t.fieldReadingMode, "readingMode", t.readingModes);
-        addSelect(styleGrid, t.fieldReaderLang, "readerLanguage", t.readerLangs);
-        const extraRow = contentEl.createDiv({ cls: "nora-toggle-row" });
-        const embedLabel = extraRow.createEl("label");
-        const embedCb = embedLabel.createEl("input", { type: "checkbox" });
-        embedCb.checked = state.embedAttachments;
-        embedCb.addEventListener("change", () => {
-          state.embedAttachments = embedCb.checked;
-        });
-        embedLabel.appendText(t.toggleEmbed);
-        const openDirLabel = extraRow.createEl("label");
-        const openDirCb = openDirLabel.createEl("input", { type: "checkbox" });
-        openDirCb.checked = state.openFolderAfter;
-        openDirCb.addEventListener("change", () => {
-          state.openFolderAfter = openDirCb.checked;
-        });
-        openDirLabel.appendText(t.toggleOpenFolder);
-        const progressBox = contentEl.createDiv({ cls: "nora-progress-box" });
-        const progressText = progressBox.createDiv({ cls: "nora-progress-text" });
-        const progressTrack = progressBox.createDiv({ cls: "nora-progress-track" });
-        const progressFill = progressTrack.createDiv({ cls: "nora-progress-fill" });
-        const actions = contentEl.createDiv({ cls: "nora-actions" });
-        const rightGroup = actions.createDiv({ cls: "nora-actions-group nora-actions-full" });
-        const startBtn = rightGroup.createEl("button", { cls: "nora-btn primary", text: t.btnStartBatch });
-        const getDestBase = () => {
-          const baseExport = (state.exportFolder || "").trim() || "Nora Exports";
-          const folderName = state.folderPath === "/" ? "Vault-Root" : safeFileName(state.folderPath.split("/").pop());
-          return normalizePath(`${baseExport}/${folderName}`);
-        };
-        const refreshStats = () => {
-          const selectedCount = this.getSelectedOrderedFiles().length;
-          countPill.textContent = t.statFolderNotes(fmtNum(selectedCount, uiLang));
-          destPill.textContent = t.statExportDest(getDestBase());
-          startBtn.disabled = selectedCount === 0;
-        };
-        const renderOrderList = () => {
-          orderListEl.empty();
-          if (!this.noteItems.length) {
-            orderListEl.createDiv({ cls: "nora-order-empty", text: t.batchNoNotes });
-            refreshStats();
-            return;
-          }
-          const basePrefix = state.folderPath === "/" ? "" : state.folderPath + "/";
-          this.noteItems.forEach((item, idx) => {
-            const row = orderListEl.createDiv({ cls: "nora-order-item" + (item.included ? "" : " is-excluded") });
-            const cb = row.createEl("input", { type: "checkbox", cls: "nora-order-cb" });
-            cb.checked = item.included;
-            cb.addEventListener("change", () => {
-              item.included = cb.checked;
-              row.toggleClass("is-excluded", !item.included);
-              refreshStats();
-            });
-            row.createSpan({ cls: "nora-order-idx", text: fmtNum(idx + 1, uiLang) });
-            const nameWrap = row.createDiv({ cls: "nora-order-name" });
-            nameWrap.createSpan({ text: item.file.basename });
-            const rel = basePrefix && item.file.path.startsWith(basePrefix) ? item.file.path.slice(basePrefix.length) : item.file.path;
-            if (rel.includes("/")) {
-              nameWrap.createSpan({ cls: "nora-order-sub", text: rel.slice(0, rel.lastIndexOf("/")) });
+        const scroll = contentEl.scrollTop;
+        prepareModal(this, "nora-folder-modal", t.dir);
+        modalHeader(contentEl, {
+          logo: t.logoChar,
+          title: t.folderModalTitle,
+          subtitle: t.folderModalDesc,
+          actions: [{
+            label: this.lang === "fa" ? "English" : "فارسی",
+            iconName: "languages",
+            title: t.langSwitchTitle,
+            onClick: async () => {
+              await this.plugin.toggleUiLanguage();
+              this.renderForm();
             }
-            const moveBtns = row.createDiv({ cls: "nora-order-moves" });
-            const upBtn = moveBtns.createEl("button", {
-              cls: "nora-order-move-btn",
-              text: "↑",
-              attr: { type: "button", title: t.btnMoveUp }
-            });
-            upBtn.disabled = idx === 0;
-            upBtn.addEventListener("click", () => {
-              if (idx <= 0) return;
-              const tmp = this.noteItems[idx - 1];
-              this.noteItems[idx - 1] = this.noteItems[idx];
-              this.noteItems[idx] = tmp;
-              renderOrderList();
-            });
-            const downBtn = moveBtns.createEl("button", {
-              cls: "nora-order-move-btn",
-              text: "↓",
-              attr: { type: "button", title: t.btnMoveDown }
-            });
-            downBtn.disabled = idx === this.noteItems.length - 1;
-            downBtn.addEventListener("click", () => {
-              if (idx >= this.noteItems.length - 1) return;
-              const tmp = this.noteItems[idx + 1];
-              this.noteItems[idx + 1] = this.noteItems[idx];
-              this.noteItems[idx] = tmp;
-              renderOrderList();
-            });
-          });
-          refreshStats();
-        };
-        const addSortBtn = (label, comparator) => {
-          const btn = orderToolbar.createEl("button", { cls: "nora-order-sort-btn", text: label, attr: { type: "button" } });
+          }]
+        });
+        const source = section(contentEl, t.sectionNoteOrder, "folder");
+        const sourceGrid = source.createDiv({ cls: "nora-grid" });
+        const folderSel = field(sourceGrid, t.fieldSelectFolder).createEl("select", { cls: "dropdown" });
+        for (const folder of this.getAllFolders()) {
+          folderSel.createEl("option", { value: folder.path, text: folder.path === "/" ? t.vaultRootLabel : folder.path });
+        }
+        folderSel.value = state.folderPath;
+        this.folderSel = folderSel;
+        textInput(sourceGrid, t.fieldExportFolder, state, "exportFolder", { placeholder: t.phExportFolder, onInput: () => this.refreshStats() });
+        toggle(source.createDiv({ cls: "nora-toggles" }), {
+          label: t.toggleSubfolders,
+          checked: state.includeSubfolders,
+          onChange: (v) => {
+            state.includeSubfolders = v;
+            this.syncNoteItems();
+            this.renderOrderList();
+          }
+        });
+        const orderBox = source.createDiv({ cls: "nora-order-box" });
+        const toolbar = orderBox.createDiv({ cls: "nora-order-toolbar" });
+        this.orderListEl = orderBox.createDiv({ cls: "nora-order-list" });
+        const pills = source.createDiv({ cls: "nora-pills" });
+        this.countEl = pill(pills, "list", "");
+        this.destEl = pill(pills, "folder", "");
+        const mtime = (item) => item.file.stat ? item.file.stat.mtime : 0;
+        const byName = (a, b) => a.file.basename.localeCompare(b.file.basename, void 0, { numeric: true });
+        const sorters = [
+          [t.sortAlphaAsc, byName],
+          [t.sortAlphaDesc, (a, b) => byName(b, a)],
+          [t.sortMtimeDesc, (a, b) => mtime(b) - mtime(a)],
+          [t.sortMtimeAsc, (a, b) => mtime(a) - mtime(b)]
+        ];
+        for (const [label, comparator] of sorters) {
+          const btn = toolbar.createEl("button", { cls: "nora-order-sort-btn", text: label, attr: { type: "button" } });
           btn.addEventListener("click", () => {
             this.noteItems.sort(comparator);
-            renderOrderList();
+            this.renderOrderList();
           });
-        };
-        addSortBtn(t.sortAlphaAsc, (a, b) => a.file.basename.localeCompare(b.file.basename, void 0, { numeric: true }));
-        addSortBtn(t.sortAlphaDesc, (a, b) => b.file.basename.localeCompare(a.file.basename, void 0, { numeric: true }));
-        addSortBtn(t.sortMtimeDesc, (a, b) => (b.file.stat ? b.file.stat.mtime : 0) - (a.file.stat ? a.file.stat.mtime : 0));
-        addSortBtn(t.sortMtimeAsc, (a, b) => (a.file.stat ? a.file.stat.mtime : 0) - (b.file.stat ? b.file.stat.mtime : 0));
-        const toggleAllBtn = orderToolbar.createEl("button", { cls: "nora-order-sort-btn", text: t.toggleSelectAll, attr: { type: "button" } });
-        toggleAllBtn.addEventListener("click", () => {
+        }
+        const toggleAll = toolbar.createEl("button", { cls: "nora-order-sort-btn is-end", text: t.toggleSelectAll, attr: { type: "button" } });
+        toggleAll.addEventListener("click", () => {
           const allChecked = this.noteItems.every((x) => x.included);
-          this.noteItems.forEach((x) => {
-            x.included = !allChecked;
-          });
-          renderOrderList();
+          for (const item of this.noteItems) item.included = !allChecked;
+          this.renderOrderList();
         });
-        destInput.addEventListener("input", () => {
-          state.exportFolder = destInput.value;
-          refreshStats();
-        });
+        const cover = section(contentEl, t.sectionCover, "book-open").createDiv({ cls: "nora-grid" });
+        const titleInput = textInput(cover, t.fieldTitle, state, "title", { placeholder: t.phTitle, wide: true, onInput: () => {
+          this.userEditedTitle = true;
+        } });
+        textInput(cover, t.fieldSubtitle, state, "subtitle", { placeholder: t.phSubtitle, wide: true });
+        textInput(cover, t.fieldAuthor, state, "author", { placeholder: t.phAuthor });
+        textInput(cover, t.fieldCategory, state, "category", { placeholder: t.phCategory });
+        textInput(cover, t.fieldDocType, state, "docType", { placeholder: t.phDocType });
+        textInput(cover, t.fieldYear, state, "year", { placeholder: t.phYear });
+        textInput(cover, t.fieldDescription, state, "description", { placeholder: t.phDescription, wide: true, multiline: true });
+        appearanceSection(contentEl, { t, lang: this.lang, state, settings: this.plugin.settings });
+        const output = section(contentEl, t.sectionOutput, "download");
+        const outputGrid = output.createDiv({ cls: "nora-grid" });
+        const fileNameInput = textInput(outputGrid, t.fieldFileName, state, "fileName", { placeholder: t.phFileName, wide: true, onInput: () => {
+          this.userEditedFileName = true;
+        } });
+        const toggles = output.createDiv({ cls: "nora-toggles" });
+        toggle(toggles, { label: t.toggleEmbed, checked: state.embedAttachments, onChange: (v) => {
+          state.embedAttachments = v;
+        } });
+        toggle(toggles, { label: t.toggleOpenFolder, checked: state.openFolderAfter, onChange: (v) => {
+          state.openFolderAfter = v;
+        } });
+        const bar = footer(contentEl);
+        const progressBox = bar.bar.createDiv({ cls: "nora-progress-box" });
+        bar.bar.prepend(progressBox);
+        const progressText = progressBox.createDiv({ cls: "nora-progress-text" });
+        const progressFill = progressBox.createDiv({ cls: "nora-progress-track" }).createDiv({ cls: "nora-progress-fill" });
+        this.startBtn = button(bar.end, { label: "", iconName: "book-open", cls: "primary", onClick: () => void this.start(progressBox, progressText, progressFill) });
+        this.startLabel = this.startBtn.querySelector(".nora-btn-label");
         folderSel.addEventListener("change", () => {
           state.folderPath = folderSel.value;
-          const newLabel = state.folderPath === "/" ? "Vault" : state.folderPath.split("/").pop();
+          const label = state.folderPath === "/" ? "Vault" : state.folderPath.split("/").pop();
           if (!this.userEditedTitle) {
-            state.title = newLabel || "Nora Collection";
+            state.title = label || "Nora Collection";
             titleInput.value = state.title;
           }
           if (!this.userEditedFileName) {
-            state.fileName = safeFileName(newLabel || "Nora-Collection") + "-Complete";
+            state.fileName = safeFileName(label || "Nora-Collection") + "-Complete";
             fileNameInput.value = state.fileName;
           }
           this.syncNoteItems();
-          renderOrderList();
+          this.renderOrderList();
         });
-        subCb.addEventListener("change", () => {
-          state.includeSubfolders = subCb.checked;
-          this.syncNoteItems();
-          renderOrderList();
-        });
-        renderOrderList();
-        startBtn.addEventListener("click", async () => {
-          const files = this.getSelectedOrderedFiles();
-          if (!files.length) {
-            new Notice(t.batchNoNotes);
-            return;
-          }
-          startBtn.disabled = true;
-          folderSel.disabled = true;
-          progressBox.addClass("active");
-          try {
-            await this.plugin.exportMergedFolder(files, state, {
-              folderPath: state.folderPath,
-              onProgress: (index, total, file) => {
-                progressText.textContent = t.batchProgress(fmtNum(index, uiLang), fmtNum(total, uiLang), file.basename);
-                progressFill.style.width = `${Math.round(index / total * 100)}%`;
-              }
-            });
-            this.close();
-          } catch (err) {
-            console.error("[Nora HTML Exporter] Merged folder export error:", err);
-            new Notice(t.noticeError(err.message || err));
-            startBtn.disabled = false;
-            folderSel.disabled = false;
-          }
-        });
+        this.renderOrderList();
+        contentEl.scrollTop = scroll;
+      }
+      async start(progressBox, progressText, progressFill) {
+        const t = this.t;
+        const state = this.state;
+        const files = this.getSelectedOrderedFiles();
+        if (!files.length) {
+          new Notice(t.batchNoNotes);
+          return;
+        }
+        this.busy = true;
+        this.startBtn.disabled = true;
+        this.folderSel.disabled = true;
+        progressBox.addClass("active");
+        try {
+          await this.plugin.exportMergedFolder(files, state, {
+            folderPath: state.folderPath,
+            onProgress: (index, total, file) => {
+              progressText.textContent = t.batchProgress(fmtNum(index, this.lang), fmtNum(total, this.lang), file.basename);
+              progressFill.style.width = `${Math.round(index / total * 100)}%`;
+            }
+          });
+          this.close();
+        } catch (err) {
+          console.error("[Nora HTML Exporter] Merged folder export error:", err);
+          new Notice(t.noticeError(err.message || err));
+          this.startBtn.disabled = false;
+          this.folderSel.disabled = false;
+        } finally {
+          this.busy = false;
+        }
       }
       onClose() {
         this.contentEl.empty();
@@ -4411,13 +5424,26 @@ var require_folder_export_modal = __commonJS({
 var require_export_modal = __commonJS({
   "src/ui/export-modal.js"(exports2, module2) {
     "use strict";
-    var { Modal } = require("obsidian");
+    var { Modal, Platform } = require("obsidian");
     var { fmtNum } = require_language();
     var { stripFrontmatter } = require_text();
+    var { stripHiddenSyntax } = require_preprocess();
     var { calcStats } = require_stats();
     var { collectLocalTargets } = require_resolve();
     var { extractNoteMetadata } = require_frontmatter();
     var { NoraFolderExportModal } = require_folder_export_modal();
+    var {
+      plain,
+      prepareModal,
+      modalHeader,
+      section,
+      textInput,
+      toggle,
+      pill,
+      button,
+      footer,
+      appearanceSection
+    } = require_components();
     var { I18N } = require_i18n();
     var NoraExportModal = class extends Modal {
       constructor(app, plugin, file, overrides = {}) {
@@ -4430,162 +5456,119 @@ var require_export_modal = __commonJS({
       }
       async onOpen() {
         this.cachedMd = await this.app.vault.read(this.file);
-        const uiLang = this.plugin.getUiLang();
-        const meta = extractNoteMetadata(this.app, this.file, this.plugin.settings, uiLang);
+        const settings = this.plugin.settings;
+        const meta = extractNoteMetadata(this.app, this.file, settings, this.plugin.getUiLang());
+        const pick = (key, fallback) => this.overrides[key] || settings[key] || fallback;
         this.state = {
           ...meta,
-          theme: this.overrides.theme || this.plugin.settings.theme,
-          palette: this.overrides.palette || this.plugin.settings.palette,
-          coverStyle: this.overrides.coverStyle || this.plugin.settings.coverStyle,
-          direction: this.overrides.direction || this.plugin.settings.direction,
-          fontFamily: this.overrides.fontFamily || this.plugin.settings.fontFamily || "Vazirmatn",
-          fontSize: String(this.overrides.fontSize || this.plugin.settings.fontSize),
-          width: this.overrides.width || this.plugin.settings.width,
-          readingMode: this.overrides.readingMode || this.plugin.settings.readingMode || "paginated",
-          readerLanguage: this.overrides.readerLanguage || this.plugin.settings.readerLanguage,
-          exportFolder: this.overrides.exportFolder !== void 0 ? this.overrides.exportFolder : this.plugin.settings.exportFolder || "",
-          embedAttachments: this.plugin.settings.embedAttachments,
-          openAfterExport: this.plugin.settings.openAfterExport,
-          saveMetadataToFrontmatter: this.plugin.settings.saveMetadataToFrontmatter
+          theme: pick("theme", "light"),
+          palette: pick("palette", "default"),
+          coverStyle: pick("coverStyle", "aurora"),
+          direction: pick("direction", "auto"),
+          fontFamily: pick("fontFamily", "Vazirmatn"),
+          fontSize: String(pick("fontSize", 16)),
+          width: pick("width", "850"),
+          readingMode: pick("readingMode", "paginated"),
+          readerLanguage: pick("readerLanguage", "auto"),
+          exportFolder: this.overrides.exportFolder !== void 0 ? this.overrides.exportFolder : settings.exportFolder || "",
+          embedAttachments: settings.embedAttachments,
+          openAfterExport: settings.openAfterExport,
+          saveMetadataToFrontmatter: settings.saveMetadataToFrontmatter
         };
+        this.scope.register(["Mod"], "Enter", () => {
+          void this.run("vault");
+          return false;
+        });
         this.renderForm();
+      }
+      async run(mode) {
+        if (this.busy) return;
+        this.busy = true;
+        for (const btn of this.actionButtons) btn.disabled = true;
+        try {
+          if (await this.plugin.exportNote(this.file, this.state, { mode }) !== false) this.close();
+        } finally {
+          this.busy = false;
+          for (const btn of this.actionButtons) btn.disabled = false;
+        }
       }
       renderForm() {
         const { contentEl } = this;
-        const uiLang = this.plugin.getUiLang();
-        const t = I18N[uiLang];
+        const lang = this.plugin.getUiLang();
+        const t = I18N[lang];
         const state = this.state;
-        contentEl.empty();
-        this.modalEl.addClass("nora-modal");
-        this.modalEl.toggleClass("nora-rtl", t.dir === "rtl");
-        this.modalEl.toggleClass("nora-ltr", t.dir === "ltr");
-        const bodyMd = stripFrontmatter(this.cachedMd);
-        const stats = calcStats(bodyMd);
-        const localTargets = collectLocalTargets(this.cachedMd);
-        const header = contentEl.createDiv({ cls: "nora-modal-header" });
-        header.createDiv({ cls: "nora-modal-logo", text: t.logoChar });
-        const titleWrap = header.createDiv({ cls: "nora-modal-title-wrap" });
-        titleWrap.createEl("h2", { text: t.modalTitle });
-        titleWrap.createEl("p", { text: t.modalNoteLabel(this.file.path) });
-        const headerActions = header.createDiv({ cls: "nora-header-actions" });
-        const batchBtn = headerActions.createEl("button", {
-          cls: "nora-lang-switch",
-          text: t.btnBatchHeader,
-          attr: { title: t.btnBatchHeaderTitle, type: "button" }
+        const scroll = contentEl.scrollTop;
+        prepareModal(this, "nora-export-modal", t.dir);
+        modalHeader(contentEl, {
+          logo: t.logoChar,
+          title: t.modalTitle,
+          subtitle: t.modalNoteLabel(this.file.path),
+          actions: [
+            {
+              label: plain(t.btnBatchHeader),
+              iconName: "folder",
+              title: t.btnBatchHeaderTitle,
+              onClick: () => {
+                const parentFolder = this.file ? this.file.parent : this.app.vault.getRoot();
+                this.close();
+                new NoraFolderExportModal(this.app, this.plugin, parentFolder).open();
+              }
+            },
+            {
+              label: lang === "fa" ? "English" : "فارسی",
+              iconName: "languages",
+              title: t.langSwitchTitle,
+              onClick: async () => {
+                await this.plugin.toggleUiLanguage();
+                this.renderForm();
+              }
+            }
+          ]
         });
-        batchBtn.addEventListener("click", () => {
-          const parentFolder = this.file ? this.file.parent : this.app.vault.getRoot();
-          this.close();
-          new NoraFolderExportModal(this.app, this.plugin, parentFolder).open();
-        });
-        const langBtn = headerActions.createEl("button", {
-          cls: "nora-lang-switch",
-          text: t.langSwitchLabel,
-          attr: { title: t.langSwitchTitle, type: "button" }
-        });
-        langBtn.addEventListener("click", async () => {
-          await this.plugin.toggleUiLanguage();
-          this.renderForm();
-        });
-        contentEl.createDiv({ cls: "nora-section-title", text: t.sectionCover });
-        const metaGrid = contentEl.createDiv({ cls: "nora-grid" });
-        const addInput = (parent, label, key, placeholder = "", wide = false, multiline = false) => {
-          const wrap = parent.createDiv({ cls: "nora-field" + (wide ? " wide" : "") });
-          wrap.createEl("label", { text: label });
-          const el = multiline ? wrap.createEl("textarea", { attr: { placeholder, rows: "3" } }) : wrap.createEl("input", { type: "text", attr: { placeholder } });
-          el.value = state[key] || "";
-          el.addEventListener("input", () => {
-            state[key] = el.value;
-          });
-          return el;
-        };
-        const addSelect = (parent, label, key, options, wide = false) => {
-          const wrap = parent.createDiv({ cls: "nora-field" + (wide ? " wide" : "") });
-          wrap.createEl("label", { text: label });
-          const sel = wrap.createEl("select");
-          options.forEach(([val, text]) => {
-            const opt = sel.createEl("option", { value: val, text });
-            if (val === state[key]) opt.selected = true;
-          });
-          sel.addEventListener("change", () => {
-            state[key] = sel.value;
-          });
-          return sel;
-        };
-        addInput(metaGrid, t.fieldTitle, "title", t.phTitle);
-        addInput(metaGrid, t.fieldFileName, "fileName", t.phFileName);
-        addInput(metaGrid, t.fieldExportFolder, "exportFolder", t.phExportFolder, true);
-        addInput(metaGrid, t.fieldDocType, "docType", t.phDocType);
-        addInput(metaGrid, t.fieldAuthor, "author", t.phAuthor);
-        addInput(metaGrid, t.fieldSubtitle, "subtitle", t.phSubtitle);
-        addInput(metaGrid, t.fieldCategory, "category", t.phCategory);
-        addInput(metaGrid, t.fieldYear, "year", t.phYear);
-        addInput(metaGrid, t.fieldDescription, "description", t.phDescription, true, true);
-        contentEl.createDiv({ cls: "nora-section-title", text: t.sectionStyle });
-        const styleGrid = contentEl.createDiv({ cls: "nora-grid-3" });
-        addSelect(styleGrid, t.fieldTheme, "theme", [["light", t.optLight], ["dark", t.optDark]]);
-        addSelect(styleGrid, t.fieldPalette, "palette", t.palettes);
-        addSelect(styleGrid, t.fieldCoverStyle, "coverStyle", t.covers);
-        addSelect(styleGrid, t.fieldDirection, "direction", t.directions);
-        addSelect(styleGrid, t.fieldFontFamily, "fontFamily", t.fontFamilies);
-        addSelect(styleGrid, t.fieldFontSize, "fontSize", t.fontSizes);
-        addSelect(styleGrid, t.fieldWidth, "width", t.widths);
-        addSelect(styleGrid, t.fieldReadingMode, "readingMode", t.readingModes);
-        addSelect(styleGrid, t.fieldReaderLang, "readerLanguage", t.readerLangs);
-        const toggleRow = contentEl.createDiv({ cls: "nora-toggle-row" });
-        const embedLabel = toggleRow.createEl("label");
-        const embedCb = embedLabel.createEl("input", { type: "checkbox" });
-        embedCb.checked = state.embedAttachments;
-        embedCb.addEventListener("change", () => {
-          state.embedAttachments = embedCb.checked;
-        });
-        embedLabel.appendText(t.toggleEmbed);
-        const openLabel = toggleRow.createEl("label");
-        const openCb = openLabel.createEl("input", { type: "checkbox" });
-        openCb.checked = state.openAfterExport;
-        openCb.addEventListener("change", () => {
-          state.openAfterExport = openCb.checked;
-        });
-        openLabel.appendText(t.toggleOpen);
-        const fmLabel = toggleRow.createEl("label");
-        const fmCb = fmLabel.createEl("input", { type: "checkbox" });
-        fmCb.checked = state.saveMetadataToFrontmatter;
-        fmCb.addEventListener("change", () => {
-          state.saveMetadataToFrontmatter = fmCb.checked;
-        });
-        fmLabel.appendText(t.toggleSaveFrontmatter);
-        const statsBar = contentEl.createDiv({ cls: "nora-stats-bar" });
-        statsBar.createSpan({ cls: "nora-stat-pill", text: t.statWords(fmtNum(stats.words, uiLang)) });
-        statsBar.createSpan({ cls: "nora-stat-pill", text: t.statMinutes(fmtNum(stats.minutes, uiLang)) });
-        statsBar.createSpan({ cls: "nora-stat-pill", text: t.statAttach(fmtNum(localTargets.length, uiLang)) });
-        const actions = contentEl.createDiv({ cls: "nora-actions" });
-        const leftGroup = actions.createDiv({ cls: "nora-actions-group" });
-        const rightGroup = actions.createDiv({ cls: "nora-actions-group" });
-        const previewBtn = leftGroup.createEl("button", { cls: "nora-btn", text: t.btnPreview });
-        previewBtn.addEventListener("click", async () => {
-          await this.plugin.activatePreviewView(this.file, state);
-          this.close();
-        });
-        const downloadBtn = rightGroup.createEl("button", { cls: "nora-btn", text: t.btnDownload });
-        downloadBtn.addEventListener("click", async () => {
-          downloadBtn.disabled = true;
-          try {
-            await this.plugin.exportNote(this.file, state, { mode: "download" });
+        const visible = stripHiddenSyntax(this.cachedMd);
+        const stats = calcStats(stripFrontmatter(visible));
+        const pills = contentEl.createDiv({ cls: "nora-pills" });
+        pill(pills, "file-text", t.statWords(fmtNum(stats.words, lang)));
+        pill(pills, "clock", t.statMinutes(fmtNum(stats.minutes, lang)));
+        pill(pills, "paperclip", t.statAttach(fmtNum(collectLocalTargets(visible).length, lang)));
+        const cover = section(contentEl, t.sectionCover, "book-open").createDiv({ cls: "nora-grid" });
+        textInput(cover, t.fieldTitle, state, "title", { placeholder: t.phTitle, wide: true });
+        textInput(cover, t.fieldSubtitle, state, "subtitle", { placeholder: t.phSubtitle, wide: true });
+        textInput(cover, t.fieldAuthor, state, "author", { placeholder: t.phAuthor });
+        textInput(cover, t.fieldCategory, state, "category", { placeholder: t.phCategory });
+        textInput(cover, t.fieldDocType, state, "docType", { placeholder: t.phDocType });
+        textInput(cover, t.fieldYear, state, "year", { placeholder: t.phYear });
+        textInput(cover, t.fieldDescription, state, "description", { placeholder: t.phDescription, wide: true, multiline: true });
+        appearanceSection(contentEl, { t, lang, state, settings: this.plugin.settings });
+        const output = section(contentEl, t.sectionOutput, "download");
+        const outputGrid = output.createDiv({ cls: "nora-grid" });
+        textInput(outputGrid, t.fieldFileName, state, "fileName", { placeholder: t.phFileName });
+        textInput(outputGrid, t.fieldExportFolder, state, "exportFolder", { placeholder: t.phExportFolder });
+        const toggles = output.createDiv({ cls: "nora-toggles" });
+        toggle(toggles, { label: t.toggleEmbed, checked: state.embedAttachments, onChange: (v) => {
+          state.embedAttachments = v;
+        } });
+        toggle(toggles, { label: t.toggleOpen, checked: state.openAfterExport, onChange: (v) => {
+          state.openAfterExport = v;
+        } });
+        toggle(toggles, { label: t.toggleSaveFrontmatter, checked: state.saveMetadataToFrontmatter, onChange: (v) => {
+          state.saveMetadataToFrontmatter = v;
+        } });
+        const bar = footer(contentEl);
+        button(bar.start, {
+          label: plain(t.btnPreview),
+          iconName: "eye",
+          onClick: async () => {
+            await this.plugin.activatePreviewView(this.file, state);
             this.close();
-          } finally {
-            downloadBtn.disabled = false;
           }
         });
-        const saveVaultBtn = rightGroup.createEl("button", { cls: "nora-btn primary", text: t.btnSaveVault });
-        saveVaultBtn.addEventListener("click", async () => {
-          saveVaultBtn.disabled = true;
-          try {
-            await this.plugin.exportNote(this.file, state, { mode: "vault" });
-            this.close();
-          } finally {
-            saveVaultBtn.disabled = false;
-          }
-        });
+        this.actionButtons = [];
+        if (!(Platform && Platform.isMobile)) {
+          this.actionButtons.push(button(bar.end, { label: plain(t.btnDownload), iconName: "download", onClick: () => void this.run("download") }));
+        }
+        this.actionButtons.push(button(bar.end, { label: plain(t.btnSaveVault), iconName: "save", cls: "primary", onClick: () => void this.run("vault") }));
+        contentEl.scrollTop = scroll;
       }
       onClose() {
         this.contentEl.empty();
@@ -4600,6 +5583,7 @@ var require_preview_view = __commonJS({
   "src/ui/preview-view.js"(exports2, module2) {
     "use strict";
     var { ItemView, Notice } = require("obsidian");
+    var { icon, plain } = require_components();
     var { VIEW_TYPE_NORA_PREVIEW } = require_constants();
     var { resolveReaderLang } = require_language();
     var { resolveAttachmentsMap } = require_resolve();
@@ -4637,7 +5621,7 @@ var require_preview_view = __commonJS({
         this.buildUi();
         this.registerEvent(this.app.workspace.on("active-leaf-change", () => {
           const active = this.app.workspace.getActiveFile();
-          if (active && active.extension === "md") {
+          if (active && active.extension === "md" && active !== this.currentFile) {
             this.currentFile = active;
             this.scheduleRefresh();
           }
@@ -4658,7 +5642,7 @@ var require_preview_view = __commonJS({
         const t = I18N[uiLang];
         const container = this.containerEl.children[1];
         container.empty();
-        container.addClass("nora-preview-root");
+        container.addClass("nora-preview-root", "nora-ui");
         container.toggleClass("nora-rtl", t.dir === "rtl");
         container.toggleClass("nora-ltr", t.dir === "ltr");
         const toolbar = container.createDiv({ cls: "nora-preview-toolbar" });
@@ -4667,15 +5651,16 @@ var require_preview_view = __commonJS({
         this.titleSpan = brand.createSpan({ text: t.viewBrandDefault });
         const controls = toolbar.createDiv({ cls: "nora-preview-controls" });
         const langBtn = controls.createEl("button", {
-          text: t.langSwitchLabel,
-          attr: { title: t.langSwitchTitle, type: "button" }
+          cls: "nora-btn is-icon",
+          attr: { "aria-label": t.langSwitchTitle, type: "button" }
         });
+        icon(langBtn, "languages");
         langBtn.onclick = async () => {
           await this.plugin.toggleUiLanguage();
         };
         this.themeSel = controls.createEl("select", { attr: { title: t.fieldTheme } });
         [["light", t.optLight], ["dark", t.optDark]].forEach(([v, label]) => {
-          const o = this.themeSel.createEl("option", { value: v, text: label });
+          const o = this.themeSel.createEl("option", { value: v, text: plain(label) });
           if (v === this.viewPrefs.theme) o.selected = true;
         });
         this.themeSel.onchange = () => {
@@ -4700,7 +5685,9 @@ var require_preview_view = __commonJS({
           this.viewPrefs.coverStyle = this.coverSel.value;
           this.refresh();
         };
-        const exportBtn = controls.createEl("button", { cls: "nora-export-mini", text: t.viewExportBtn });
+        const exportBtn = controls.createEl("button", { cls: "nora-btn primary", attr: { type: "button" } });
+        icon(exportBtn, "download");
+        exportBtn.createSpan({ text: plain(t.viewExportBtn) });
         exportBtn.onclick = () => {
           const targetFile = this.currentFile || this.app.workspace.getActiveFile();
           if (!targetFile) {
@@ -4771,6 +5758,12 @@ var require_preview_view = __commonJS({
           customCssName: customStyle.name,
           forExport: false
         }, attachmentsMap, mermaidMap, mathMap);
+        const sameNote = this.shownPath === this.currentFile.path;
+        const scrollY = sameNote && this.iframe.contentWindow ? this.iframe.contentWindow.scrollY : 0;
+        this.iframe.onload = () => {
+          if (scrollY) setTimeout(() => this.iframe.contentWindow && this.iframe.contentWindow.scrollTo(0, scrollY), 50);
+        };
+        this.shownPath = this.currentFile.path;
         this.iframe.srcdoc = html;
       }
       async onClose() {
@@ -4788,8 +5781,8 @@ var require_guide_view = __commonJS({
     var { ItemView, MarkdownRenderer } = require("obsidian");
     var { VIEW_TYPE_NORA_GUIDE } = require_constants();
     var { renderMarkdown } = require_render();
-    var { fa } = require_fa();
     var { I18N } = require_i18n();
+    var slugify = (value) => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[\u200c\u200f\u202a-\u202e]/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
     var NoraGuideView = class extends ItemView {
       constructor(leaf, plugin) {
         super(leaf);
@@ -4823,10 +5816,10 @@ var require_guide_view = __commonJS({
       async renderGuide() {
         const container = this.containerEl.children[1];
         if (!container) return;
-        const fa2 = this.language === "fa";
+        const fa = this.language === "fa";
         container.empty();
         container.addClass("markdown-preview-view", "markdown-rendered", "is-readable-line-width");
-        container.setAttribute("dir", fa2 ? "rtl" : "ltr");
+        container.setAttribute("dir", fa ? "rtl" : "ltr");
         container.style.padding = "24px 32px";
         container.style.overflowY = "auto";
         const sizer = container.createDiv({ cls: "markdown-preview-sizer markdown-preview-section" });
@@ -4839,6 +5832,32 @@ var require_guide_view = __commonJS({
         } else {
           sizer.innerHTML = renderMarkdown(this.markdown, { forExport: false, lang: this.language }).html;
         }
+        this.setupGuideToc(sizer);
+      }
+      setupGuideToc(root) {
+        const headings = [...root.querySelectorAll("h1,h2,h3,h4,h5,h6")];
+        const bySlug = /* @__PURE__ */ new Map();
+        for (const heading of headings) {
+          const base = slugify(heading.textContent);
+          let slug = base;
+          for (let n = 1; bySlug.has(slug); n++) slug = `${base}-${n}`;
+          bySlug.set(slug, heading);
+          heading.style.scrollMarginTop = "20px";
+        }
+        root.addEventListener("click", (event) => {
+          const link = event.target.closest('a[href^="#"]');
+          if (!link) return;
+          let fragment = link.getAttribute("href").slice(1);
+          try {
+            fragment = decodeURIComponent(fragment);
+          } catch (err) {
+          }
+          const target = [...root.querySelectorAll("[id]")].find((el) => el.id === fragment) || bySlug.get(slugify(fragment));
+          if (!target) return;
+          event.preventDefault();
+          event.stopPropagation();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       }
       async onClose() {
         const container = this.containerEl.children[1];
@@ -4854,30 +5873,432 @@ var require_changelog_modal = __commonJS({
   "src/ui/changelog-modal.js"(exports2, module2) {
     "use strict";
     var { Modal } = require("obsidian");
-    var { fa } = require_fa();
     var { I18N } = require_i18n();
+    var { prepareModal, modalHeader, section, button, footer } = require_components();
     var NoraChangelogModal = class extends Modal {
-      constructor(app, language) {
+      constructor(app, language, plugin) {
         super(app);
         this.language = language === "en" ? "en" : "fa";
+        this.plugin = plugin;
       }
       onOpen() {
-        const fa2 = this.language === "fa", t = I18N[this.language], { contentEl } = this;
-        contentEl.empty();
-        contentEl.addClass("nora-changelog-modal");
-        contentEl.setAttribute("dir", fa2 ? "rtl" : "ltr");
-        contentEl.createEl("h2", { text: t.changelogTitle });
-        contentEl.createEl("p", { text: t.changelogVersion, cls: "nora-changelog-version" });
-        const list = contentEl.createEl("ul");
-        for (const item of t.changelogItems) list.createEl("li", { text: item });
-        const close = contentEl.createEl("button", { text: fa2 ? "بستن" : "Close", cls: "nora-changelog-close" });
-        close.addEventListener("click", () => this.close());
+        const t = I18N[this.language];
+        const version = this.plugin && this.plugin.manifest.version || "";
+        prepareModal(this, "nora-changelog-modal", t.dir);
+        const root = this.contentEl;
+        modalHeader(root, { logo: t.logoChar, title: t.changelogTitle, subtitle: t.changelogVersion(version) });
+        for (const [title, iconName, items] of [[t.changelogNewTitle, "sparkles", t.changelogNew], [t.changelogFixedTitle, "check", t.changelogFixed]]) {
+          const list = section(root, title, iconName).createEl("ul", { cls: "nora-changelog-list" });
+          for (const item of items) list.createEl("li", { text: item });
+        }
+        button(footer(root).end, { label: t.close, cls: "primary", onClick: () => this.close() });
       }
       onClose() {
         this.contentEl.empty();
       }
     };
     module2.exports = { NoraChangelogModal };
+  }
+});
+
+// src/ui/snippet-browser-modal.js
+var require_snippet_browser_modal = __commonJS({
+  "src/ui/snippet-browser-modal.js"(exports2, module2) {
+    "use strict";
+    var { Modal, Notice, Platform } = require("obsidian");
+    var { I18N } = require_i18n();
+    var { buildStandaloneHtml } = require_build_html();
+    var { BUILTIN_THEMES, themeInfo, snippetPath, listRemoteThemes, fetchRemoteCss, themeLook } = require_themes();
+    var { plain, prepareModal, modalHeader, icon, button, segmented, themeThumb } = require_components();
+    var DEVICE_WIDTH = { desktop: 1080, mobile: 390 };
+    var sameCss = (a, b) => String(a).replace(/\r\n?/g, "\n").trim() === String(b).replace(/\r\n?/g, "\n").trim();
+    var SAMPLES = {
+      fa: {
+        title: "هنرِ خواندنِ عمیق",
+        docType: "کتابخانهٔ نورا",
+        subtitle: "یادداشت‌هایی دربارهٔ تمرکز و لذت مطالعه",
+        author: "نورا",
+        md: [
+          "# قدرت یک صفحه در هر بار",
+          "خواندن فقط عبور چشم از روی واژه‌ها نیست؛ **فرصتی برای مکث** و ساختن معنایی تازه است. با ==هایلایت==، [پیوند](https://obsidian.md) و `کد درون‌خطی` ظاهر متن را بسنجید.",
+          "## آرام‌تر بخوانیم",
+          "> گاهی یک جملهٔ خوب، دریچه‌ای تازه به جهان باز می‌کند.",
+          "- خوانایی و تضاد رنگی مناسب\n- فاصله‌گذاری متعادل\n    - میان بندها و تیترها\n- [x] هماهنگ در روز و شب",
+          "| ویژگی | مقدار |\n| --- | --- |\n| فونت | وزیرمتن |\n| حالت | روز و شب |",
+          "```js\nconst page = 1; // نمونهٔ کد\n```",
+          "---",
+          "پاراگراف پایانی برای دیدن فاصله‌ها و رنگ پس‌زمینه."
+        ].join("\n\n")
+      },
+      en: {
+        title: "The Art of Deep Reading",
+        docType: "Nora Library",
+        subtitle: "Notes on focus and the joy of reading",
+        author: "Nora",
+        md: [
+          "# One page at a time",
+          "Reading is more than moving your eyes across words; it is **a chance to pause** and build new meaning. Judge the look of ==highlights==, [links](https://obsidian.md) and `inline code`.",
+          "## Read at a gentler pace",
+          "> Sometimes a single good sentence opens a new window on the world.",
+          "- Readable text and contrast\n- Balanced spacing\n    - between paragraphs and headings\n- [x] Works in light and dark",
+          "| Feature | Value |\n| --- | --- |\n| Font | Vazirmatn |\n| Mode | Light and dark |",
+          "```js\nconst page = 1; // sample code\n```",
+          "---",
+          "A closing paragraph to show spacing and the page background."
+        ].join("\n\n")
+      }
+    };
+    var NoraSnippetBrowserModal = class extends Modal {
+      constructor(app, plugin, onChange, initialFile) {
+        super(app);
+        this.plugin = plugin;
+        this.onChange = onChange;
+        this.items = BUILTIN_THEMES.map((t) => ({ file: t.file, builtinCss: t.css, remoteCss: "", url: "" }));
+        this.installed = /* @__PURE__ */ new Map();
+        this.selectedFile = initialFile || "";
+        this.status = "loading";
+        this.alive = false;
+        this.busy = false;
+        this.confirmUpdate = "";
+        this.previewKey = null;
+      }
+      onOpen() {
+        const settings = this.plugin.settings;
+        this.alive = true;
+        this.lang = this.plugin.getUiLang();
+        this.t = I18N[this.lang];
+        this.view = {
+          page: "cover",
+          theme: settings.theme === "dark" ? "dark" : "light",
+          direction: this.lang === "en" ? "ltr" : "rtl",
+          device: Platform && Platform.isMobile ? "mobile" : "desktop"
+        };
+        const activeFile = (settings.customCssPath || "").split("/").pop();
+        const has = (file) => this.items.some((i) => i.file === file);
+        if (!has(this.selectedFile)) this.selectedFile = has(activeFile) ? activeFile : this.items[0].file;
+        this.render();
+        void this.loadInstalled().then(() => this.refreshRemote());
+      }
+      onClose() {
+        this.alive = false;
+        if (this.observer) this.observer.disconnect();
+        this.contentEl.empty();
+      }
+      render() {
+        const t = this.t;
+        prepareModal(this, "nora-gallery-modal", t.dir);
+        const root = this.contentEl;
+        modalHeader(root, { logo: t.logoChar, title: t.remoteSnippetsTitle, subtitle: t.remoteSnippetsIntro });
+        const body = root.createDiv({ cls: "nora-gallery" });
+        const side = body.createDiv({ cls: "nora-gallery-side" });
+        this.statusEl = side.createDiv({ attr: { role: "status" } });
+        this.listEl = side.createDiv({ cls: "nora-gallery-list", attr: { role: "listbox", "aria-label": t.remoteSnippetsTitle } });
+        this.listEl.addEventListener("keydown", (e) => this.onListKey(e));
+        const main = body.createDiv({ cls: "nora-gallery-main" });
+        const bar = main.createDiv({ cls: "nora-gallery-toolbar" });
+        const control = (key, label, options, iconOnly) => segmented(bar, {
+          label,
+          options,
+          iconOnly,
+          value: this.view[key],
+          onChange: (v) => {
+            this.view[key] = v;
+            this.renderPreview();
+          }
+        });
+        control("page", t.remoteSnippetPreview, [["cover", t.previewCover, "book-open"], ["page", t.previewPage, "file-text"]]);
+        control("direction", t.fieldDirection, [["rtl", t.remoteSnippetRtl], ["ltr", t.remoteSnippetLtr]]);
+        control("theme", t.fieldTheme, [["light", plain(t.optLight), "sun"], ["dark", plain(t.optDark), "moon"]], true);
+        control("device", t.previewDevice, [["desktop", t.previewDesktop, "monitor"], ["mobile", t.previewMobile, "smartphone"]], true);
+        this.stageEl = main.createDiv({ cls: "nora-gallery-stage" });
+        this.frame = this.stageEl.createEl("iframe", { attr: { title: t.remoteSnippetPreview, sandbox: "allow-scripts" } });
+        this.detailEl = main.createDiv({ cls: "nora-gallery-detail" });
+        this.observer = new ResizeObserver(() => this.fitFrame());
+        this.observer.observe(this.stageEl);
+        this.renderStatus();
+        this.renderList();
+        this.renderDetail();
+        this.renderPreview();
+      }
+      current() {
+        return this.items.find((i) => i.file === this.selectedFile) || this.items[0];
+      }
+      cssFor(item) {
+        return item && (item.remoteCss || item.builtinCss) || "";
+      }
+      isActive(file) {
+        return this.plugin.settings.customCssPath === snippetPath(this.app, file);
+      }
+      isOutdated(item) {
+        return Boolean(item.remoteCss) && this.installed.has(item.file) && !sameCss(this.installed.get(item.file), item.remoteCss);
+      }
+      badgeFor(item) {
+        const t = this.t;
+        if (this.isActive(item.file)) return ["active", t.themeActive];
+        if (this.isOutdated(item)) return ["update", t.themeUpdate];
+        if (this.installed.has(item.file)) return ["installed", t.themeInstalled];
+        return item.builtinCss ? null : ["new", t.themeNew];
+      }
+      async loadInstalled() {
+        const adapter = this.app.vault.adapter;
+        await Promise.all(this.items.map(async (item) => {
+          try {
+            const path = snippetPath(this.app, item.file);
+            if (await adapter.exists(path)) this.installed.set(item.file, await adapter.read(path));
+            else this.installed.delete(item.file);
+          } catch (err) {
+            console.warn("[Nora] Could not read installed theme:", item.file, err);
+          }
+        }));
+        if (this.alive) {
+          this.renderList();
+          this.renderDetail();
+        }
+      }
+      async refreshRemote() {
+        this.status = "loading";
+        this.renderStatus();
+        let remote;
+        try {
+          remote = await listRemoteThemes();
+        } catch (err) {
+          if (!this.alive) return;
+          this.status = err.reason || "offline";
+          this.renderStatus();
+          return;
+        }
+        if (!this.alive) return;
+        for (const { file, url } of remote) {
+          const item = this.items.find((i) => i.file === file);
+          if (item) item.url = url;
+          else this.items.push({ file, builtinCss: "", remoteCss: "", url });
+        }
+        this.status = "online";
+        this.renderStatus();
+        await this.loadInstalled();
+        const wanted = this.items.filter((i) => !i.builtinCss || this.installed.has(i.file) || i.file === this.selectedFile);
+        await Promise.all(wanted.map((i) => this.loadRemoteCss(i)));
+      }
+      async loadRemoteCss(item) {
+        if (!item.url || item.remoteCss) return;
+        try {
+          item.remoteCss = await fetchRemoteCss(item.file, item.url);
+        } catch (err) {
+          console.warn("[Nora] Could not fetch theme:", item.file, err.message);
+          return;
+        }
+        if (!this.alive) return;
+        this.renderList();
+        if (item.file === this.selectedFile) {
+          this.renderDetail();
+          this.renderPreview();
+        }
+      }
+      renderStatus() {
+        const t = this.t;
+        const el = this.statusEl;
+        if (!el) return;
+        el.empty();
+        el.className = `nora-gallery-status is-${this.status}`;
+        const [iconName, text] = {
+          loading: ["loader", t.themesChecking],
+          online: ["check", t.themesOnline],
+          ratelimit: ["info", t.themesRateLimited],
+          offline: ["wifi-off", t.themesOffline]
+        }[this.status];
+        icon(el, iconName);
+        el.createSpan({ text });
+        if (this.status === "ratelimit" || this.status === "offline") {
+          button(el, { label: t.retry, iconName: "refresh-cw", cls: "is-link", onClick: () => void this.refreshRemote() });
+        }
+      }
+      renderList() {
+        const list = this.listEl;
+        if (!list) return;
+        const hadFocus = list.contains(list.ownerDocument.activeElement);
+        const { scrollTop, scrollLeft } = list;
+        list.empty();
+        for (const item of this.items) {
+          const info = themeInfo(item.file, this.lang);
+          const selected = item.file === this.selectedFile;
+          const card = list.createEl("button", {
+            cls: `nora-theme-card${selected ? " is-selected" : ""}`,
+            attr: { type: "button", role: "option", "aria-selected": String(selected), tabindex: selected ? "0" : "-1" }
+          });
+          themeThumb(card, themeLook(this.cssFor(item)).light);
+          const text = card.createSpan({ cls: "nora-theme-card-text" });
+          const heading = text.createSpan({ cls: "nora-theme-card-title" });
+          heading.createEl("strong", { text: info.name });
+          const badge = this.badgeFor(item);
+          if (badge) heading.createSpan({ cls: `nora-badge is-${badge[0]}`, text: badge[1] });
+          if (info.desc) text.createSpan({ cls: "nora-theme-card-desc", text: info.desc });
+          card.addEventListener("click", () => this.select(item.file));
+        }
+        list.scrollTop = scrollTop;
+        list.scrollLeft = scrollLeft;
+        if (hadFocus) list.querySelector(".is-selected")?.focus();
+      }
+      select(file) {
+        this.selectedFile = file;
+        this.confirmUpdate = "";
+        this.renderList();
+        this.renderDetail();
+        this.renderPreview();
+        void this.loadRemoteCss(this.current());
+      }
+      onListKey(event) {
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const index = this.items.findIndex((i) => i.file === this.selectedFile);
+        const next = this.items[(index + step + this.items.length) % this.items.length];
+        this.select(next.file);
+        const card = this.listEl.querySelector(".is-selected");
+        card?.focus();
+        card?.scrollIntoView({ block: "nearest" });
+      }
+      renderDetail() {
+        const el = this.detailEl;
+        if (!el) return;
+        el.empty();
+        const t = this.t;
+        const item = this.current();
+        const info = themeInfo(item.file, this.lang);
+        const text = el.createDiv({ cls: "nora-gallery-detail-text" });
+        const title = text.createDiv({ cls: "nora-theme-card-title" });
+        title.createEl("strong", { text: info.name });
+        const badge = this.badgeFor(item);
+        if (badge) title.createSpan({ cls: `nora-badge is-${badge[0]}`, text: badge[1] });
+        text.createDiv({ cls: "nora-gallery-file", text: item.file, attr: { dir: "ltr" } });
+        const actions = el.createDiv({ cls: "nora-gallery-actions" });
+        const active = this.isActive(item.file);
+        const installed = this.installed.has(item.file);
+        if (this.isOutdated(item)) {
+          button(actions, {
+            label: this.confirmUpdate === item.file ? t.themeUpdateConfirm : t.themeUpdateAction,
+            iconName: "refresh-cw",
+            cls: this.confirmUpdate === item.file ? "is-warning" : "",
+            onClick: () => void this.update(item)
+          }).disabled = this.busy;
+        }
+        if (active) button(actions, { label: t.themeDeactivate, onClick: () => void this.apply(item, false) }).disabled = this.busy;
+        const primary = button(actions, {
+          label: this.busy ? t.remoteSnippetInstalling : active ? t.themeActiveNow : installed ? t.themeActivate : t.remoteSnippetDownload,
+          iconName: active ? "check" : installed ? "sparkles" : "download",
+          cls: "primary",
+          onClick: () => void this.apply(item, true)
+        });
+        primary.disabled = active || this.busy || !this.cssFor(item);
+      }
+      async install(item) {
+        await this.loadRemoteCss(item);
+        const css = this.cssFor(item);
+        if (!css) throw new Error(this.t.remoteSnippetsFailed);
+        const adapter = this.app.vault.adapter;
+        const path = snippetPath(this.app, item.file);
+        const dir = path.slice(0, path.lastIndexOf("/"));
+        if (!await adapter.exists(dir)) await adapter.mkdir(dir);
+        await adapter.write(path, css);
+        this.installed.set(item.file, css);
+      }
+      async run(task) {
+        if (this.busy) return;
+        this.busy = true;
+        this.renderDetail();
+        try {
+          await task();
+        } catch (err) {
+          console.warn("[Nora] Theme action failed:", err);
+          new Notice(this.t.noticeError(err.message || err));
+        } finally {
+          this.busy = false;
+          if (this.alive) {
+            this.renderList();
+            this.renderDetail();
+          }
+        }
+      }
+      apply(item, activate) {
+        return this.run(async () => {
+          if (!activate) {
+            await this.onChange("");
+            new Notice(this.t.themeDeactivated);
+            return;
+          }
+          if (!this.installed.has(item.file)) await this.install(item);
+          await this.onChange(snippetPath(this.app, item.file));
+          new Notice(this.t.remoteSnippetDownloaded);
+        });
+      }
+      update(item) {
+        if (this.confirmUpdate !== item.file) {
+          this.confirmUpdate = item.file;
+          this.renderDetail();
+          return Promise.resolve();
+        }
+        this.confirmUpdate = "";
+        return this.run(async () => {
+          await this.install(item);
+          this.plugin.refreshOpenPreviews();
+          new Notice(this.t.themeUpdated);
+        });
+      }
+      renderPreview() {
+        if (!this.frame) return;
+        const item = this.current();
+        const css = this.cssFor(item);
+        const key = [item.file, this.view.page, this.view.theme, this.view.direction, css].join("\n");
+        this.fitFrame();
+        if (key === this.previewKey) return;
+        this.previewKey = key;
+        this.frame.srcdoc = css ? this.buildPreview(css) : "";
+      }
+      // The preview is the real exported reader, so what you see is what you get.
+      buildPreview(css) {
+        const { direction, theme, page } = this.view;
+        const lang = direction === "rtl" ? "fa" : "en";
+        const sample = SAMPLES[lang];
+        const { palette, coverStyle, fontFamily } = this.plugin.settings;
+        const html = buildStandaloneHtml(sample.md, {
+          title: sample.title,
+          docType: sample.docType,
+          subtitle: sample.subtitle,
+          author: sample.author,
+          theme,
+          palette,
+          coverStyle,
+          fontFamily,
+          direction,
+          readerLanguage: lang,
+          uiLang: lang,
+          fontSize: 16,
+          width: "850",
+          readingMode: "paginated",
+          customCss: css,
+          forExport: false,
+          splitMarkedChaptersOnly: true
+        }, /* @__PURE__ */ new Map());
+        if (page !== "page") return html;
+        const end = html.lastIndexOf("</body>");
+        return `${html.slice(0, end)}<script>document.getElementById('startReadingBtn').click();</script>${html.slice(end)}`;
+      }
+      // Renders at a real screen width and scales down, so "desktop" looks like desktop.
+      fitFrame() {
+        if (!this.stageEl || !this.frame) return;
+        const width = this.stageEl.clientWidth;
+        const height = this.stageEl.clientHeight;
+        if (!width || !height) return;
+        const virtual = this.view.device === "desktop" ? Math.max(DEVICE_WIDTH.desktop, width) : DEVICE_WIDTH.mobile;
+        const scale = Math.min(1, width / virtual);
+        Object.assign(this.frame.style, {
+          width: `${virtual}px`,
+          height: `${height / scale}px`,
+          transform: `scale(${scale})`,
+          left: `${Math.max(0, (width - virtual * scale) / 2)}px`
+        });
+      }
+    };
+    module2.exports = { NoraSnippetBrowserModal };
   }
 });
 
@@ -4922,206 +6343,225 @@ var require_settings_tab = __commonJS({
     "use strict";
     var { PluginSettingTab, Setting } = require("obsidian");
     var { listVaultCssSnippets } = require_custom_css();
+    var { BUILTIN_THEMES, themeInfo, themeLook, snippetPath } = require_themes();
     var { NoraChangelogModal } = require_changelog_modal();
+    var { NoraSnippetBrowserModal } = require_snippet_browser_modal();
     var { noraSupportLogo } = require_support_logo();
-    var { fa } = require_fa();
+    var { plain, button, themeThumb, activeThemeName } = require_components();
     var { I18N } = require_i18n();
     var NoraSettingTab = class extends PluginSettingTab {
       constructor(app, plugin) {
         super(app, plugin);
         this.plugin = plugin;
       }
+      async save(refreshPreviews) {
+        await this.plugin.saveSettings();
+        if (refreshPreviews) this.plugin.refreshOpenPreviews();
+      }
+      // Typing should not rebuild the live preview on every key press.
+      refreshPreviewsSoon() {
+        clearTimeout(this.previewTimer);
+        this.previewTimer = setTimeout(() => this.plugin.refreshOpenPreviews(), 600);
+      }
+      heading(text) {
+        new Setting(this.containerEl).setName(text).setHeading();
+      }
+      dropdown(name, key, options, { desc, preview = false, parse = (v) => v } = {}) {
+        const setting = new Setting(this.containerEl).setName(name);
+        if (desc) setting.setDesc(desc);
+        setting.addDropdown((dd) => {
+          for (const [value, label] of options) dd.addOption(value, plain(label) || label);
+          dd.setValue(String(this.plugin.settings[key] ?? "")).onChange(async (val) => {
+            this.plugin.settings[key] = parse(val);
+            await this.save(preview);
+          });
+        });
+      }
+      text(name, key, desc, placeholder) {
+        new Setting(this.containerEl).setName(name).setDesc(desc).addText((input) => input.setPlaceholder(placeholder).setValue(this.plugin.settings[key] || "").onChange(async (val) => {
+          this.plugin.settings[key] = val.trim();
+          await this.save(false);
+        }));
+      }
+      toggle(name, key, desc) {
+        new Setting(this.containerEl).setName(name).setDesc(desc).addToggle((toggle) => toggle.setValue(this.plugin.settings[key]).onChange(async (val) => {
+          this.plugin.settings[key] = val;
+          await this.save(false);
+        }));
+      }
       display() {
         const { containerEl } = this;
-        const uiLang = this.plugin.getUiLang();
-        const t = I18N[uiLang];
+        const lang = this.plugin.getUiLang();
+        const t = I18N[lang];
+        const settings = this.plugin.settings;
+        this.lang = lang;
+        this.t = t;
         containerEl.empty();
-        containerEl.addClass("nora-settings");
+        containerEl.addClass("nora-settings", "nora-ui");
         containerEl.toggleClass("nora-rtl", t.dir === "rtl");
         containerEl.toggleClass("nora-ltr", t.dir === "ltr");
-        containerEl.createEl("h2", { text: t.settingsHeading });
-        new Setting(containerEl).setName(t.setUiLangName).setDesc(t.setUiLangDesc).addDropdown((dd) => dd.addOption("fa", "فارسی (Persian)").addOption("en", "English").addOption("auto", t.setUiLangAuto).setValue(this.plugin.settings.uiLanguage).onChange(async (val) => {
-          this.plugin.settings.uiLanguage = val;
-          await this.plugin.saveSettings();
-          this.plugin.refreshOpenPreviews();
+        containerEl.setAttribute("dir", t.dir);
+        this.renderHero(containerEl);
+        this.heading(t.secLanguage);
+        new Setting(containerEl).setName(t.setUiLangName).setDesc(t.setUiLangDesc).addDropdown((dd) => dd.addOption("fa", "فارسی (Persian)").addOption("en", "English").addOption("auto", t.setUiLangAuto).setValue(settings.uiLanguage).onChange(async (val) => {
+          settings.uiLanguage = val;
+          await this.save(true);
           this.display();
         }));
-        new Setting(containerEl).setName(t.setReaderLangName).setDesc(t.setReaderLangDesc).addDropdown((dd) => {
-          t.readerLangs.forEach(([v, label]) => dd.addOption(v, label));
-          return dd.setValue(this.plugin.settings.readerLanguage).onChange(async (val) => {
-            this.plugin.settings.readerLanguage = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-        });
-        new Setting(containerEl).setName(t.setFolderName).setDesc(t.setFolderDesc).addText((text) => text.setPlaceholder(t.setFolderPh).setValue(this.plugin.settings.exportFolder).onChange(async (val) => {
-          this.plugin.settings.exportFolder = val.trim();
-          await this.plugin.saveSettings();
-        }));
-        new Setting(containerEl).setName(t.setDocTypeName).setDesc(t.setDocTypeDesc).addText((text) => text.setPlaceholder(t.phDocType).setValue(this.plugin.settings.docType).onChange(async (val) => {
-          this.plugin.settings.docType = val.trim();
-          await this.plugin.saveSettings();
-        }));
-        new Setting(containerEl).setName(t.setThemeName).addDropdown((dd) => dd.addOption("light", t.optLight).addOption("dark", t.optDark).setValue(this.plugin.settings.theme).onChange(async (val) => {
-          this.plugin.settings.theme = val;
-          await this.plugin.saveSettings();
-        }));
-        new Setting(containerEl).setName(t.setPaletteName).addDropdown((dd) => {
-          t.palettes.forEach(([v, label]) => dd.addOption(v, label));
-          return dd.setValue(this.plugin.settings.palette).onChange(async (val) => {
-            this.plugin.settings.palette = val;
-            await this.plugin.saveSettings();
-          });
-        });
-        new Setting(containerEl).setName(t.setCoverName).addDropdown((dd) => {
-          t.covers.forEach(([v, label]) => dd.addOption(v, label));
-          return dd.setValue(this.plugin.settings.coverStyle).onChange(async (val) => {
-            this.plugin.settings.coverStyle = val;
-            await this.plugin.saveSettings();
-          });
-        });
-        new Setting(containerEl).setName(t.setDirName).addDropdown((dd) => {
-          t.directions.forEach(([v, label]) => dd.addOption(v, label));
-          return dd.setValue(this.plugin.settings.direction).onChange(async (val) => {
-            this.plugin.settings.direction = val;
-            await this.plugin.saveSettings();
-          });
-        });
-        new Setting(containerEl).setName(t.setFontFamilyName).addDropdown((dd) => {
-          t.fontFamilies.forEach(([v, label]) => dd.addOption(v, label));
-          return dd.setValue(this.plugin.settings.fontFamily || "Vazirmatn").onChange(async (val) => {
-            this.plugin.settings.fontFamily = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-        });
-        new Setting(containerEl).setName(t.setReadingModeName).addDropdown((dd) => {
-          t.readingModes.forEach(([v, label]) => dd.addOption(v, label));
-          return dd.setValue(this.plugin.settings.readingMode || "paginated").onChange(async (val) => {
-            this.plugin.settings.readingMode = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-        });
-        new Setting(containerEl).setName(t.setEmbedName).setDesc(t.setEmbedDesc).addToggle((toggle) => toggle.setValue(this.plugin.settings.embedAttachments).onChange(async (val) => {
-          this.plugin.settings.embedAttachments = val;
-          await this.plugin.saveSettings();
-        }));
-        new Setting(containerEl).setName(t.setOpenName).setDesc(t.setOpenDesc).addToggle((toggle) => toggle.setValue(this.plugin.settings.openAfterExport).onChange(async (val) => {
-          this.plugin.settings.openAfterExport = val;
-          await this.plugin.saveSettings();
-        }));
-        new Setting(containerEl).setName(t.setSaveFrontmatterName).setDesc(t.setSaveFrontmatterDesc).addToggle((toggle) => toggle.setValue(this.plugin.settings.saveMetadataToFrontmatter).onChange(async (val) => {
-          this.plugin.settings.saveMetadataToFrontmatter = val;
-          await this.plugin.saveSettings();
-        }));
-        new Setting(containerEl).setName(t.setChapterHeadingName).setDesc(t.setChapterHeadingDesc).addDropdown((dd) => {
-          for (let level = 1; level <= 6; level++) {
-            dd.addOption(String(level), `H${level}`);
-          }
-          return dd.setValue(String(this.plugin.settings.chapterHeadingLevel || "1")).onChange(async (val) => {
-            this.plugin.settings.chapterHeadingLevel = val;
-            await this.plugin.saveSettings();
-          });
-        });
-        const cssFileSetting = new Setting(containerEl).setName(t.setCustomCssFileName).setDesc(t.setCustomCssFileDesc);
-        let cssDropdown = null;
-        const populateSnippets = async () => {
-          if (!cssDropdown) return;
-          const selectEl = cssDropdown.selectEl;
-          const currentVal = this.plugin.settings.customCssPath || "";
-          const snippets = await listVaultCssSnippets(this.app);
-          selectEl.empty();
-          cssDropdown.addOption("", t.setCustomCssNone);
-          let foundCurrent = !currentVal;
-          for (const item of snippets) {
-            cssDropdown.addOption(item.path, item.label);
-            if (item.path === currentVal) foundCurrent = true;
-          }
-          if (currentVal && !foundCurrent) {
-            cssDropdown.addOption(currentVal, `⚠️ ${currentVal}`);
-          }
-          cssDropdown.setValue(currentVal);
-        };
-        cssFileSetting.addDropdown((dd) => {
-          cssDropdown = dd;
-          dd.addOption("", t.setCustomCssNone);
-          const currentVal = this.plugin.settings.customCssPath || "";
-          if (currentVal) dd.addOption(currentVal, currentVal);
-          dd.setValue(currentVal);
-          dd.onChange(async (val) => {
-            this.plugin.settings.customCssPath = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-          return dd;
-        }).addExtraButton((btn) => btn.setIcon("refresh-cw").setTooltip(t.setCustomCssRefresh).onClick(() => {
-          void populateSnippets();
-        }));
-        void populateSnippets();
-        new Setting(containerEl).setName(t.setCustomCssName).setDesc(t.setCustomCssDesc).addTextArea((text) => {
-          text.setPlaceholder(t.setCustomCssPh).setValue(this.plugin.settings.customCss || "").onChange(async (val) => {
-            this.plugin.settings.customCss = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-          text.inputEl.rows = 6;
-          text.inputEl.dir = "ltr";
-          text.inputEl.style.width = "100%";
-          text.inputEl.style.minWidth = "240px";
-          text.inputEl.style.fontFamily = "var(--font-monospace, ui-monospace, SFMono-Regular, Consolas, monospace)";
-          text.inputEl.style.fontSize = "12px";
-          return text;
-        });
-        this.addGuidesSection(containerEl, uiLang === "fa");
-        this.addSupportSection(containerEl, uiLang === "fa");
+        this.dropdown(t.setReaderLangName, "readerLanguage", t.readerLangs, { desc: t.setReaderLangDesc, preview: true });
+        this.heading(t.secThemes);
+        this.themeCard = containerEl.createDiv({ cls: "nora-theme-hero" });
+        this.renderThemeCard();
+        this.renderCssSettings();
+        this.heading(t.secAppearance);
+        this.dropdown(t.setThemeName, "theme", [["light", t.optLight], ["dark", t.optDark]]);
+        this.dropdown(t.setPaletteName, "palette", t.palettes);
+        this.dropdown(t.setCoverName, "coverStyle", t.covers);
+        this.dropdown(t.setReadingModeName, "readingMode", t.readingModes, { preview: true });
+        this.dropdown(t.setFontFamilyName, "fontFamily", t.fontFamilies, { preview: true });
+        this.dropdown(t.fieldFontSize, "fontSize", t.fontSizes, { preview: true, parse: Number });
+        this.dropdown(t.fieldWidth, "width", t.widths, { preview: true });
+        this.dropdown(t.setDirName, "direction", t.directions);
+        this.text(t.setDocTypeName, "docType", t.setDocTypeDesc, t.phDocType);
+        this.heading(t.secOutput);
+        this.text(t.setFolderName, "exportFolder", t.setFolderDesc, t.setFolderPh);
+        this.toggle(t.setEmbedName, "embedAttachments", t.setEmbedDesc);
+        this.toggle(t.setOpenName, "openAfterExport", t.setOpenDesc);
+        this.toggle(t.setSaveFrontmatterName, "saveMetadataToFrontmatter", t.setSaveFrontmatterDesc);
+        this.dropdown(t.setChapterHeadingName, "chapterHeadingLevel", [1, 2, 3, 4, 5, 6].map((n) => [String(n), `H${n}`]), { desc: t.setChapterHeadingDesc });
+        this.addGuidesSection(containerEl);
+        this.addSupportSection(containerEl, lang === "fa");
       }
-      addGuidesSection(container, fa2) {
-        const t = I18N[fa2 ? "fa" : "en"];
+      renderHero(container) {
+        const t = this.t;
+        const hero = container.createDiv({ cls: "nora-settings-hero" });
+        hero.createDiv({ cls: "nora-logo", text: t.logoChar, attr: { "aria-hidden": "true" } });
+        const titles = hero.createDiv({ cls: "nora-head-titles" });
+        const name = titles.createDiv({ cls: "nora-settings-name" });
+        name.createSpan({ text: "Nora HTML Exporter" });
+        name.createSpan({ cls: "nora-badge", text: `v${this.plugin.manifest.version}`, attr: { dir: "ltr" } });
+        titles.createEl("p", { text: t.settingsTagline });
+        const actions = hero.createDiv({ cls: "nora-head-actions" });
+        button(actions, { label: t.userGuide, iconName: "book-open", cls: "is-chip", onClick: () => void this.plugin.openPluginGuide(this.lang) });
+        button(actions, { label: t.changelogButton, iconName: "sparkles", cls: "is-chip", onClick: () => new NoraChangelogModal(this.app, this.lang, this.plugin).open() });
+      }
+      async useTheme(path) {
+        this.plugin.settings.customCssPath = path;
+        await this.save(true);
+        if (!this.themeCard) return;
+        this.renderThemeCard();
+        await this.populateSnippets();
+      }
+      openGallery(file) {
+        new NoraSnippetBrowserModal(this.app, this.plugin, (path) => this.useTheme(path), file).open();
+      }
+      renderThemeCard() {
+        const t = this.t;
+        const card = this.themeCard;
+        const settings = this.plugin.settings;
+        card.empty();
+        const activeFile = settings.customCssPath ? settings.customCssPath.split("/").pop() : "";
+        const active = BUILTIN_THEMES.find((theme) => theme.file === activeFile);
+        const head = card.createDiv({ cls: "nora-theme-hero-head" });
+        themeThumb(head, themeLook(active ? active.css : "").light);
+        const titles = head.createDiv({ cls: "nora-theme-hero-text" });
+        titles.createDiv({ cls: "nora-theme-hero-title", text: t.setRemoteSnippetsName });
+        titles.createDiv({ cls: "nora-theme-hero-desc", text: t.setRemoteSnippetsDesc });
+        const name = activeThemeName(settings, this.lang, t);
+        titles.createDiv({ cls: "nora-theme-hero-current", text: name ? t.themeCardActive(name) : t.themeCardNone });
+        button(head, { label: t.setRemoteSnippetsBrowse, iconName: "palette", cls: "primary", onClick: () => this.openGallery() });
+        const strip = card.createDiv({ cls: "nora-theme-strip" });
+        for (const theme of BUILTIN_THEMES) {
+          const info = themeInfo(theme.file, this.lang);
+          const isActive = settings.customCssPath === snippetPath(this.app, theme.file);
+          const item = strip.createEl("button", {
+            cls: `nora-theme-mini${isActive ? " is-active" : ""}`,
+            attr: { type: "button", "aria-label": info.name, "aria-pressed": String(isActive) }
+          });
+          themeThumb(item, themeLook(theme.css).light);
+          item.createSpan({ text: info.name });
+          item.addEventListener("click", () => this.openGallery(theme.file));
+        }
+      }
+      async populateSnippets() {
+        const dd = this.cssDropdown;
+        if (!dd) return;
+        const current = this.plugin.settings.customCssPath || "";
+        const snippets = await listVaultCssSnippets(this.app);
+        dd.selectEl.empty();
+        dd.addOption("", this.t.setCustomCssNone);
+        for (const item of snippets) dd.addOption(item.path, item.label);
+        if (current && !snippets.some((item) => item.path === current)) dd.addOption(current, `⚠️ ${current}`);
+        dd.setValue(current);
+      }
+      renderCssSettings() {
+        const t = this.t;
+        const settings = this.plugin.settings;
+        new Setting(this.containerEl).setName(t.setCustomCssFileName).setDesc(t.setCustomCssFileDesc).addDropdown((dd) => {
+          this.cssDropdown = dd;
+          const current = settings.customCssPath || "";
+          dd.addOption("", t.setCustomCssNone);
+          if (current) dd.addOption(current, current);
+          dd.setValue(current);
+          dd.onChange(async (val) => {
+            settings.customCssPath = val;
+            await this.save(true);
+            this.renderThemeCard();
+          });
+        }).addExtraButton((btn) => btn.setIcon("refresh-cw").setTooltip(t.setCustomCssRefresh).onClick(() => {
+          void this.populateSnippets();
+        }));
+        void this.populateSnippets();
+        new Setting(this.containerEl).setName(t.setCustomCssName).setDesc(t.setCustomCssDesc).setClass("nora-css-setting").addTextArea((area) => {
+          area.setPlaceholder(t.setCustomCssPh).setValue(settings.customCss || "").onChange(async (val) => {
+            settings.customCss = val;
+            await this.save(false);
+            this.refreshPreviewsSoon();
+          });
+          area.inputEl.rows = 7;
+          area.inputEl.dir = "ltr";
+          area.inputEl.spellcheck = false;
+        });
+      }
+      addGuidesSection(container) {
+        const t = this.t;
         const root = container.createDiv({ cls: "nora-guides" });
-        root.setAttribute("dir", fa2 ? "rtl" : "ltr");
         root.createEl("h3", { cls: "nora-guides-heading", text: t.guideHeading });
         root.createEl("p", { cls: "nora-guides-desc", text: t.guideIntro });
         const actions = root.createDiv({ cls: "nora-guide-actions" });
         const guides = [
-          { label: t.guideFa, lang: "fa", primary: fa2 },
-          { label: t.guideEn, lang: "en", primary: !fa2 }
+          { label: t.guideFa, lang: "fa" },
+          { label: t.guideEn, lang: "en" }
         ];
         for (const guide of guides) {
-          const btn = actions.createEl("button", {
-            cls: guide.primary ? "nora-guide-button primary" : "nora-guide-button",
-            text: guide.label
-          });
-          btn.type = "button";
-          btn.setAttribute("aria-label", guide.label);
-          btn.addEventListener("click", () => {
-            void this.plugin.openPluginGuide(guide.lang);
+          button(actions, {
+            label: guide.label,
+            iconName: "book-open",
+            cls: guide.lang === this.lang ? "primary" : "",
+            onClick: () => {
+              void this.plugin.openPluginGuide(guide.lang);
+            }
           });
         }
-        const row = root.createDiv({ cls: "nora-changelog-row" });
-        row.createSpan({ cls: "nora-changelog-label", text: t.changelogTitle });
-        const button = row.createEl("button", { cls: "nora-changelog-button", text: t.changelogButton });
-        button.type = "button";
-        button.addEventListener("click", () => new NoraChangelogModal(this.app, this.plugin.getUiLang()).open());
       }
-      addSupportSection(container, fa2) {
-        const t = I18N[fa2 ? "fa" : "en"];
+      addSupportSection(container, fa) {
+        const t = I18N[fa ? "fa" : "en"];
         const root = container.createDiv({ cls: "nora-support" });
-        root.setAttribute("dir", fa2 ? "rtl" : "ltr");
+        root.setAttribute("dir", fa ? "rtl" : "ltr");
         root.createEl("h3", { cls: "nora-support-heading", text: t.supportHeading });
         root.createEl("p", { cls: "nora-support-intro", text: t.supportIntro });
         const grid = root.createDiv({ cls: "nora-channel-grid" });
         const channels = [
-          ["bale", fa2 ? "بله" : "Bale", "https://ble.ir/obsidiantut"],
-          ["telegram", fa2 ? "تلگرام" : "Telegram", "https://t.me/obsidiantut"],
-          ["youtube", fa2 ? "یوتیوب" : "YouTube", "https://youtube.com/@obsidiantut"]
+          ["bale", fa ? "بله" : "Bale", "https://ble.ir/obsidiantut"],
+          ["telegram", fa ? "تلگرام" : "Telegram", "https://t.me/obsidiantut"],
+          ["youtube", fa ? "یوتیوب" : "YouTube", "https://youtube.com/@obsidiantut"]
         ];
         for (const [type, name, url] of channels) {
           const card = grid.createEl("a", { cls: "nora-channel" });
           card.href = url;
           card.setAttribute("target", "_blank");
           card.setAttribute("rel", "noopener noreferrer");
-          card.setAttribute("aria-label", (fa2 ? "عضویت در کانال " : "Join our ") + name);
+          card.setAttribute("aria-label", (fa ? "عضویت در کانال " : "Join our ") + name);
           const logoSpan = card.createSpan({ cls: "nora-channel-logo" });
           noraSupportLogo(logoSpan, type);
           card.createSpan({ cls: "nora-channel-name", text: name });
@@ -5134,10 +6574,10 @@ var require_settings_tab = __commonJS({
         const copy = donation.createDiv({ cls: "nora-donation-copy" });
         copy.createEl("h4", { cls: "nora-donation-title", text: t.supportDonationTitle });
         copy.createEl("p", { cls: "nora-donation-desc", text: t.supportDonationDesc });
-        const button = donation.createEl("a", { cls: "nora-donation-button", text: t.supportDonate });
-        button.href = this.plugin.manifest.fundingUrl || "https://reymit.ir/singhaf9270";
-        button.setAttribute("target", "_blank");
-        button.setAttribute("rel", "noopener noreferrer");
+        const link = donation.createEl("a", { cls: "nora-donation-button", text: t.supportDonate });
+        link.href = this.plugin.manifest.fundingUrl || "https://reymit.ir/singhaf9270";
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
       }
     };
     module2.exports = { NoraSettingTab };
@@ -5148,7 +6588,7 @@ var require_settings_tab = __commonJS({
 var require_plugin = __commonJS({
   "src/plugin.js"(exports2, module2) {
     "use strict";
-    var { Plugin, Notice, TFile, TFolder, normalizePath, requestUrl } = require("obsidian");
+    var { Plugin, Notice, TFile, TFolder, normalizePath } = require("obsidian");
     var { VIEW_TYPE_NORA_PREVIEW, VIEW_TYPE_NORA_GUIDE, DEFAULT_SETTINGS } = require_constants();
     var { resolveUiLang, fmtNum } = require_language();
     var { safeFileName, parseMultiList, stripFrontmatter, normPath } = require_text();
@@ -5165,6 +6605,8 @@ var require_plugin = __commonJS({
     var { NoraChangelogModal } = require_changelog_modal();
     var { NoraSettingTab } = require_settings_tab();
     var { I18N } = require_i18n();
+    var { fetchFirstText } = require_net();
+    var { stripHiddenSyntax, namespaceFootnotes, closeOpenFences } = require_preprocess();
     var NoraHtmlExporterPlugin = class extends Plugin {
       getUiLang() {
         return resolveUiLang(this.settings ? this.settings.uiLanguage : "fa");
@@ -5184,15 +6626,15 @@ var require_plugin = __commonJS({
         });
       }
       async onload() {
-        await this.loadSettings();
+        const isFreshInstall = await this.loadSettings();
         const currentVersion = this.manifest.version;
-        const previousVersion = this.settings.lastSeenVersion;
-        const isUpgrade = previousVersion !== currentVersion;
-        if (isUpgrade) {
-          new Notice(I18N[this.getUiLang()].changelogUpdated, 7e3);
-          window.setTimeout(() => new NoraChangelogModal(this.app, this.getUiLang()).open(), 500);
-        }
-        if (previousVersion !== currentVersion) {
+        if (this.settings.lastSeenVersion !== currentVersion) {
+          if (!isFreshInstall) {
+            this.app.workspace.onLayoutReady(() => {
+              new Notice(I18N[this.getUiLang()].changelogUpdated, 7e3);
+              new NoraChangelogModal(this.app, this.getUiLang(), this).open();
+            });
+          }
           this.settings.lastSeenVersion = currentVersion;
           await this.saveSettings();
         }
@@ -5234,7 +6676,7 @@ var require_plugin = __commonJS({
               if (!checking) {
                 const uiLang = this.getUiLang();
                 const meta = extractNoteMetadata(this.app, file, this.settings, uiLang);
-                this.exportNote(file, { ...meta, ...this.settings }, { mode: "vault" });
+                this.exportNote(file, { ...this.settings, ...meta }, { mode: "vault" });
               }
               return true;
             }
@@ -5285,16 +6727,13 @@ var require_plugin = __commonJS({
         const path = normalizePath(`${pluginDir}/${fileName}`);
         const url = isFa ? "https://raw.githubusercontent.com/singhaf9270/nora-html-exlplorer/main/Nora-HTML-Exporter-Guide-FA.md" : "https://raw.githubusercontent.com/singhaf9270/nora-html-exlplorer/main/Nora_HTML_Exporter_Complete_English_Guide.md";
         try {
-          let content = "";
-          if (await this.app.vault.adapter.exists(path)) {
-            content = await this.app.vault.adapter.read(path);
-          } else {
-            const response = await requestUrl({ url, method: "GET" });
-            if (response.status < 200 || response.status >= 300 || !response.text) {
-              throw new Error(`Guide request failed (HTTP ${response.status})`);
-            }
-            content = response.text;
+          let content;
+          try {
+            content = await fetchFirstText([url, url.replace("https://raw.githubusercontent.com/singhaf9270/nora-html-exlplorer/main/", "https://cdn.jsdelivr.net/gh/singhaf9270/nora-html-exlplorer@main/")]);
             await this.app.vault.adapter.write(path, content);
+          } catch (err) {
+            if (!await this.app.vault.adapter.exists(path)) throw err;
+            content = await this.app.vault.adapter.read(path);
           }
           const indexed = this.app.vault.getAbstractFileByPath(path);
           if (indexed instanceof TFile) {
@@ -5316,12 +6755,11 @@ var require_plugin = __commonJS({
           new Notice(I18N[lang].guideDownloadFailedNotice, 8e3);
         }
       }
-      onunload() {
-        this.app.workspace.detachLeavesOfType(VIEW_TYPE_NORA_PREVIEW);
-        this.app.workspace.detachLeavesOfType(VIEW_TYPE_NORA_GUIDE);
-      }
+      // Returns true when there was no saved data yet (first install).
       async loadSettings() {
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+        const data = await this.loadData();
+        this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+        return !data;
       }
       async saveSettings() {
         await this.saveData(this.settings);
@@ -5354,30 +6792,27 @@ var require_plugin = __commonJS({
           }
         }
       }
+      // Saves only the cover fields the user actually changed, so exporting never
+      // copies the file name, tags or defaults into the note's properties.
       async saveMetadataToNoteFrontmatter(file, options) {
         if (!file || !this.app.fileManager || typeof this.app.fileManager.processFrontMatter !== "function") return;
+        const base = extractNoteMetadata(this.app, file, this.settings, this.getUiLang());
+        const changes = {};
+        for (const key of ["title", "docType", "subtitle", "year", "description"]) {
+          const value = String(options[key] || "").trim();
+          if (value && value !== String(base[key] || "").trim()) changes[key] = value;
+        }
+        for (const key of ["author", "category"]) {
+          const value = parseMultiList(options[key]);
+          if (value.length && value.join("\n") !== parseMultiList(base[key]).join("\n")) {
+            changes[key] = value.length === 1 ? value[0] : value;
+          }
+        }
+        const exportName = safeFileName(options.fileName || "");
+        if (exportName && base.fileName && exportName !== base.fileName) changes.exportName = exportName;
+        if (!Object.keys(changes).length) return;
         try {
-          await this.app.fileManager.processFrontMatter(file, (fm) => {
-            const setOrKeep = (key, val) => {
-              const v = String(val || "").trim();
-              if (v) fm[key] = v;
-            };
-            setOrKeep("title", options.title);
-            const fName = safeFileName(options.fileName || "");
-            if (fName && fName !== safeFileName(file.basename)) {
-              fm.exportName = fName;
-            }
-            setOrKeep("docType", options.docType);
-            const authors = parseMultiList(options.author);
-            if (authors.length === 1) fm.author = authors[0];
-            else if (authors.length > 1) fm.author = authors;
-            setOrKeep("subtitle", options.subtitle);
-            const categories = parseMultiList(options.category);
-            if (categories.length === 1) fm.category = categories[0];
-            else if (categories.length > 1) fm.category = categories;
-            setOrKeep("year", options.year);
-            setOrKeep("description", options.description);
-          });
+          await this.app.fileManager.processFrontMatter(file, (fm) => Object.assign(fm, changes));
         } catch (err) {
           console.warn("[Nora] Failed to save metadata to frontmatter:", err);
         }
@@ -5412,7 +6847,7 @@ var require_plugin = __commonJS({
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
             new Notice(t.noticeDownloaded(outName));
-            return;
+            return true;
           }
           const folder = (options.exportFolder !== void 0 ? options.exportFolder : this.settings.exportFolder || "").trim();
           let targetDir = folder ? normalizePath(folder) : file.parent ? file.parent.path : "";
@@ -5426,9 +6861,11 @@ var require_plugin = __commonJS({
           if (shouldOpen) {
             this.openFileInSystemBrowser(targetPath);
           }
+          return true;
         } catch (err) {
           console.error("[Nora HTML Exporter] Export error:", err);
           new Notice(t.noticeError(err.message || err));
+          return false;
         }
       }
       async exportMergedFolder(files, state, { folderPath = "/", onProgress = null } = {}) {
@@ -5443,7 +6880,8 @@ var require_plugin = __commonJS({
           const file = files[index];
           if (typeof onProgress === "function") onProgress(index + 1, files.length, file);
           const markdown = await this.app.vault.read(file);
-          let cleanMarkdown = stripFrontmatter(markdown);
+          const visible = stripHiddenSyntax(stripFrontmatter(markdown));
+          let cleanMarkdown = closeOpenFences(namespaceFootnotes(visible, `n${index + 1}`));
           const sectionTitle = file.basename || file.name;
           const noteAttachments = await resolveAttachmentsMap(this.app, markdown, file, {
             forExport: true,
@@ -5464,7 +6902,7 @@ var require_plugin = __commonJS({
 
 ${cleanMarkdown}`);
         }
-        const combinedMarkdown = combinedParts.join("\n\n---\n\n");
+        const combinedMarkdown = combinedParts.join("\n\n");
         const folderLabel = folderPath === "/" ? "Vault" : folderPath.split("/").pop();
         const mermaidMap = await renderMermaidBlocksMap(combinedMarkdown);
         const mathMap = await renderMathBlocksMap(combinedMarkdown);

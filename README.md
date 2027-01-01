@@ -13,13 +13,13 @@ Create beautiful, standalone HTML reading experiences from your Obsidian notes. 
 - **Bilingual interface:** Persian and English plugin UI and exported reader.
 - **Reader customization:** Light/dark mode, color palettes, cover styles, text direction, font size, and page width.
 - **Distraction-free reading:** A dedicated focus mode with an unobtrusive on-page control bar, quick access to the table of contents, and reader settings while staying in the book.
-- **Remote reader themes:** Browse Nora themes hosted on GitHub, preview them in a realistic sample book, and install a selected theme directly into Obsidian snippets.
+- **Reader themes:** Browse ready-made Nora themes (bundled, and refreshed from GitHub), preview them in the real reader, and install one into Obsidian snippets.
 - **Interactive reader:** Table of contents, text search, bookmarks, highlights, annotations, footnotes, and print/PDF support.
 - **Frontmatter metadata:** Use note metadata for the exported cover and document details.
 
 ## What's new in 1.3.4
 
-This maintenance release fixes the plugin manifest description validation issue, removes an unsupported CSS declaration from the Editorial Minimal theme, and adds GitHub artifact attestations to release builds.
+A redesigned theme gallery that keeps working when GitHub is unavailable, a refreshed settings tab and export windows, and fixes for highlights, book-mode printing, hidden comments, nested lists, and folder-export footnotes.
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete release notes.
 
@@ -82,7 +82,7 @@ The plugin is implemented in JavaScript and uses the Obsidian plugin API. The re
 
 - `main.js` — plugin logic and standalone HTML reader generator
 - `styles.css` — plugin modal, settings, and preview styles
-- `manifest.json` — plugin metadata
+- `manifest.json` — Obsidian plugin metadata
 
 ## License
 

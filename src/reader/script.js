@@ -2,13 +2,16 @@
 
 const { shortHash } = require('../utils/hash');
 
-function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette }) {
+function buildReaderScript({ readerStrings, footnotes, bookUid, noteUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette }) {
   return `(()=>{
   const S=${JSON.stringify(readerStrings)};
   const FN_LIST=${JSON.stringify(footnotes)};
   const FN_MAP=new Map(FN_LIST.map(f=>[String(f.num),f]));
   const HL_HEX={yellow:'#ffe066',green:'#8ce99a',blue:'#74c0fc',pink:'#faa2c1',purple:'#d0bfff'};
   const bookId=${JSON.stringify(bookUid)};
+  const noteId=${JSON.stringify(noteUid)};
+  // Copies state saved by older exports (keyed by content) to the stable key.
+  function adoptKey(key,oldKey){try{if(localStorage.getItem(key)===null){const v=localStorage.getItem(oldKey);if(v!==null) localStorage.setItem(key,v)}}catch(e){}}
   const docLabel=${JSON.stringify(meta.docType)};
   const defaultPrefs={
     night:${dark ? 'true' : 'false'},
@@ -30,6 +33,51 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
   const prev=document.querySelector('#prev'), next=document.querySelector('#next');
   const startBtn=document.querySelector('#startReadingBtn');
   startBtn.textContent=isRtl?(S.startReading+' ←'):(S.startReading+' →');
+
+  /* ===== پنجره‌ها و پیام‌های خوانشگر (جایگزین alert و confirm و prompt) ===== */
+  const toastEl=document.createElement('div');
+  toastEl.className='nora-toast';
+  toastEl.setAttribute('role','status');
+  toastEl.setAttribute('aria-live','polite');
+  document.body.append(toastEl);
+  let toastTimer=null;
+  function toast(text){
+    toastEl.textContent=text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600);
+  }
+  let openDialog=null;
+  function closeDialog(result){
+    if(!openDialog) return;
+    const d=openDialog;openDialog=null;
+    d.el.remove();
+    if(d.focus&&d.focus.focus) d.focus.focus({preventScroll:true});
+    d.resolve(result);
+  }
+  // Resolves to null (cancelled), true, or the typed text when opts.input is set.
+  function askDialog(opts){
+    closeDialog(null);
+    return new Promise(resolve=>{
+      const el=document.createElement('div');el.className='nora-dialog';
+      const box=document.createElement('div');box.className='nora-dialog-box';
+      box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',opts.title);
+      const title=document.createElement('div');title.className='nora-dialog-title';title.textContent=opts.title;box.append(title);
+      if(opts.message){const p=document.createElement('p');p.className='nora-dialog-message';p.dir='auto';p.textContent=opts.message;box.append(p)}
+      let input=null;
+      if(opts.input){input=document.createElement('textarea');input.className='nora-dialog-input';input.rows=4;box.append(input)}
+      const row=document.createElement('div');row.className='nora-dialog-actions';
+      const add=(label,cls,ok)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',()=>closeDialog(ok?(input?input.value.trim():true):null));row.append(b);return b};
+      add(opts.cancel||S.dialogCancel,'',false);
+      const okBtn=add(opts.ok,'primary'+(opts.danger?' danger':''),true);
+      box.append(row);el.append(box);
+      el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el) closeDialog(null)});
+      el.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();okBtn.click()}});
+      openDialog={el,resolve,focus:document.activeElement};
+      document.body.append(el);
+      (input||okBtn).focus({preventScroll:true});
+    });
+  }
 
   const temp=document.createElement('div');
   temp.innerHTML=raw;
@@ -342,25 +390,32 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
   const markBtn=document.querySelector('#markBtn');
   const posKey='nora-pos-v2-'+bookId;
   const prefsKey='nora-prefs-v3-'+bookId+${JSON.stringify(hasCustomCss ? '-' + shortHash(customCssText) : '')};
-  const tasksKey='nora-tasks-'+bookId;
+  const tasksKey='nora-tasks-'+noteId;
+  adoptKey(tasksKey,'nora-tasks-'+bookId);
   let current=-1, subPage=0, totalSubPages=1, bookStep=0;
   const BOOK_GAP=32;
-  const marksKey='nora-marks-'+bookId;
+  const marksKey='nora-marks-'+noteId;
+  adoptKey(marksKey,'nora-marks-'+bookId);
   let marks=[];
   try{marks=JSON.parse(localStorage.getItem(marksKey)||'[]')}catch(e){}
 
   /* ===== چک‌باکس‌های تعاملی با ذخیره وضعیت ===== */
   let savedTasks={};
   try{savedTasks=JSON.parse(localStorage.getItem(tasksKey)||'{}')||{}}catch(e){}
+  // Keyed by the task's text, so editing the note cannot move states to other tasks.
   function initTaskCheckboxes(){
+    const seen=new Map(), legacy=Object.keys(savedTasks).every(k=>/^\\d+$/.test(k)), converted={};
     sourceEl.querySelectorAll('input.nora-task-cb').forEach((cb,idx)=>{
-      cb.dataset.taskIdx=String(idx);
-      if(Object.prototype.hasOwnProperty.call(savedTasks,String(idx))){
-        cb.checked=!!savedTasks[String(idx)];
-      }
+      const text=(cb.closest('label')||cb.parentElement).textContent.trim().slice(0,120);
+      const n=seen.get(text)||0;seen.set(text,n+1);
+      const key=text+'#'+n, original=cb.defaultChecked, saved=savedTasks[key];
+      cb.dataset.taskKey=key;
+      if(legacy&&savedTasks[idx]!==undefined){cb.checked=!!savedTasks[idx];converted[key]=[cb.checked,original]}
+      else if(Array.isArray(saved)&&saved[1]===original) cb.checked=!!saved[0];
       const li=cb.closest('li.nora-task-item');
       if(li) li.classList.toggle('is-checked',cb.checked);
     });
+    if(legacy&&Object.keys(converted).length){savedTasks=converted;try{localStorage.setItem(tasksKey,JSON.stringify(savedTasks))}catch(e){}}
   }
   initTaskCheckboxes();
   sourceEl.addEventListener('change',e=>{
@@ -368,8 +423,8 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     if(!cb) return;
     const li=cb.closest('li.nora-task-item');
     if(li) li.classList.toggle('is-checked',cb.checked);
-    if(cb.dataset.taskIdx!==undefined){
-      savedTasks[cb.dataset.taskIdx]=cb.checked;
+    if(cb.dataset.taskKey){
+      savedTasks[cb.dataset.taskKey]=[cb.checked,cb.defaultChecked];
       try{localStorage.setItem(tasksKey,JSON.stringify(savedTasks))}catch(err){}
     }
   });
@@ -624,7 +679,7 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     hideFocusControls();
   };
   document.addEventListener('click',e=>{
-    if(!isFocusMode()||e.target.closest('.focus-controls,.settings-drawer,.toc-drawer,.settings-shade,.toc-shade,a,button,input,textarea,select,video,audio,pre,table')) return;
+    if(!isFocusMode()||e.target.closest('.focus-controls,.settings-drawer,.toc-drawer,.settings-shade,.toc-shade,.nora-dialog,.nora-toast,mark,a,button,input,textarea,select,video,audio,pre,table')) return;
     if(focusControls.classList.contains('visible')) hideFocusControls();
     else showFocusControls();
   });
@@ -633,13 +688,16 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
 
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
+      if(openDialog){closeDialog(null);return}
       if(mmdLb.classList.contains('open')){closeMmdLb();return}
       if(lightbox.classList.contains('open')){closeLb();return}
       if(fnPop.classList.contains('open')){closeFnPop();return}
       if(setDrawer.classList.contains('open')){toggleSettings(false);return}
       if(tocDrawer.classList.contains('open')){toggleToc(false);return}
+      if(isFocusMode()){prefs.readingMode=prefs.previousReadingMode||'scroll';applyPrefs()}
+      return;
     }
-    if(e.target.matches('input,textarea,select')) return;
+    if(openDialog||e.target.matches('input,textarea,select')) return;
     if(e.key==='ArrowLeft'){ if(isRtl) goNextPage(); else goPrevPage(); }
     if(e.key==='ArrowRight'){ if(isRtl) goPrevPage(); else goNextPage(); }
   });
@@ -710,17 +768,14 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     if(nextMode==='focus'&&prefs.readingMode!=='focus') prefs.previousReadingMode=prefs.readingMode||'scroll';
     prefs.readingMode=nextMode;applyPrefs();
   });
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&isFocusMode()){
-      prefs.readingMode=prefs.previousReadingMode||'scroll';
-      applyPrefs();
-    }
-  });
   document.querySelectorAll('[data-palette-val]').forEach(b=>b.onclick=()=>{prefs.palette=b.dataset.paletteVal;applyPrefs()});
   document.querySelectorAll('[data-cover-val]').forEach(b=>b.onclick=()=>{prefs.cover=b.dataset.coverVal;if(prefs.palette==='custom')prefs.palette=fallbackPalette;applyPrefs()});
   document.querySelectorAll('[data-hl-val]').forEach(b=>b.onclick=()=>{prefs.hlColor=b.dataset.hlVal;applyPrefs()});
   document.querySelector('#resetSettingsBtn').onclick=()=>{prefs={...defaultPrefs};applyPrefs()};
   document.querySelector('#printBtn').onclick=()=>{toggleSettings(false);setTimeout(()=>window.print(),180)};
+  let nightBeforePrint=false;
+  window.addEventListener('beforeprint',()=>{nightBeforePrint=document.body.classList.contains('night');document.body.classList.remove('night')});
+  window.addEventListener('afterprint',()=>{if(nightBeforePrint) document.body.classList.add('night')});
 
   tocItems.onclick=e=>{
     const a=e.target.closest('a[href^="#"]');
@@ -749,7 +804,7 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     const titleSpan=document.createElement('span');titleSpan.textContent=S.bookmarksLabel;marksBox.append(titleSpan);
     marks.forEach((m,i)=>{
       const chip=document.createElement('span');chip.className='bm-chip';
-      const a=document.createElement('a');a.href='#';a.dataset.page=String(m.page);a.textContent=nf(i+1)+'. '+m.label;
+      const a=document.createElement('a');a.href='#';a.dataset.page=String(m.page);a.dataset.idx=String(i);a.textContent=nf(i+1)+'. '+m.label;
       const del=document.createElement('button');del.type='button';del.className='bm-del';del.dataset.delIndex=String(i);del.title=S.delMarkTitle;del.textContent='×';
       chip.append(a,del);marksBox.append(chip);
     });
@@ -760,107 +815,188 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
   marksBox.onclick=e=>{
     const del=e.target.closest('button[data-del-index]');
     if(del){e.preventDefault();e.stopPropagation();const idx=+del.dataset.delIndex;if(idx>=0&&idx<marks.length){marks.splice(idx,1);saveMarks();renderMarks()}return}
-    if(e.target.id==='clearAllMarks'){if(confirm(S.clearAllConfirm)){marks=[];saveMarks();renderMarks()}return}
+    if(e.target.id==='clearAllMarks'){askDialog({title:S.clearAllConfirm,ok:S.dialogDelete,danger:true}).then(ok=>{if(ok){marks=[];saveMarks();renderMarks()}});return}
     const a=e.target.closest('a[data-page]');
-    if(a){e.preventDefault();show(+a.dataset.page,true)}
+    if(a){
+      e.preventDefault();
+      // Follow the heading if chapters moved since the bookmark was made.
+      const mark=marks[+a.dataset.idx];
+      const found=mark?all.findIndex(p=>pageLabel(p)===mark.label):-1;
+      show(found>=0?found:+a.dataset.page,true);
+    }
   };
+  function pageLabel(p){
+    const h=p.querySelector('h1,h2,h3')||p.querySelector('p');
+    return (h?h.textContent:'').trim().slice(0,40);
+  }
   markBtn.onclick=()=>{
-    if(current<0){alert(S.alertBookmarkSection);return}
+    if(current<0){toast(S.alertBookmarkSection);return}
     const existingIdx=marks.findIndex(m=>m.page===current);
     if(existingIdx>=0){marks.splice(existingIdx,1);saveMarks();renderMarks();return}
-    const h=all[current].querySelector('h1,h2,h3')||all[current].querySelector('p');
-    const label=(h?h.textContent:(S.sectionWord+' '+nf(current+1))).trim().slice(0,40);
+    const label=pageLabel(all[current])||(S.sectionWord+' '+nf(current+1));
     marks.push({page:current,label});saveMarks();renderMarks();
   };
 
-  const annotationKey='nora-annotations-'+bookId;
-  const origImgSrcs=all.map(p=>[...p.querySelectorAll('img[src^="data:"]')].map(img=>img.src));
-  function saveAnnotations(){
-    try{
-      const payload=all.map(p=>{
-        const clone=p.querySelector('.article').cloneNode(true);
-        clone.querySelectorAll('img[src^="data:"]').forEach((img,idx)=>{
-          img.setAttribute('data-nora-img-idx',String(idx));
-          img.setAttribute('src','');
-        });
-        return clone.innerHTML;
-      });
-      localStorage.setItem(annotationKey,JSON.stringify(payload));
-    }catch(e){}
+  const annotationKey='nora-annotations-v2-'+noteId;
+  const legacyAnnotationKey='nora-annotations-'+bookId;
+  let annotations=[];
+  const articleOf=i=>all[i]&&all[i].querySelector('.article');
+  function textOffset(root,node,offset){
+    const r=root.ownerDocument.createRange();r.selectNodeContents(root);r.setEnd(node,offset);
+    return r.toString().length;
   }
-  try{
-    const saved=JSON.parse(localStorage.getItem(annotationKey)||'null');
-    if(Array.isArray(saved)) all.forEach((p,i)=>{
-      if(typeof saved[i]==='string'){
-        const art=p.querySelector('.article');
-        art.innerHTML=saved[i];
-        art.querySelectorAll('img[data-nora-img-idx]').forEach(img=>{
-          const idx=+img.getAttribute('data-nora-img-idx');
-          if(origImgSrcs[i]&&origImgSrcs[i][idx]) img.src=origImgSrcs[i][idx];
-          img.removeAttribute('data-nora-img-idx');
-        });
-      }
-    });
-    initTaskCheckboxes();
-  }catch(e){}
-  function getSelectedTextSlices(root, range){
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
-      acceptNode(node){
-        if(!node.nodeValue||!node.nodeValue.length) return NodeFilter.FILTER_REJECT;
-        if(node.parentElement&&node.parentElement.closest('mark')) return NodeFilter.FILTER_REJECT;
-        if(!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    const slices=[];let n;
-    while((n=walker.nextNode())){
-      const start=(n===range.startContainer)?range.startOffset:0;
-      const end=(n===range.endContainer)?range.endOffset:n.nodeValue.length;
-      if(end<=start) continue;
-      if(!n.nodeValue.slice(start,end).trim()) continue;
-      slices.push({node:n,start,end});
+  function textSlices(root,start,end){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const slices=[];let n,pos=0;
+    while(pos<end&&(n=walker.nextNode())){
+      const len=n.nodeValue.length, from=Math.max(0,start-pos), to=Math.min(len,end-pos);
+      pos+=len;
+      if(to<=from||(n.parentElement&&n.parentElement.closest('mark,svg,math'))||!n.nodeValue.slice(from,to).trim()) continue;
+      slices.push({node:n,start:from,end:to});
     }
     return slices;
   }
-  function annotate(withNote){
-    if(current<0){alert(S.alertAnnotateSection);return}
-    const sel=window.getSelection();
-    if(!sel||sel.isCollapsed){alert(S.alertSelectText);return}
-    const range=sel.getRangeAt(0);
-    const article=all[current].querySelector('.article');
-    if(!article.contains(range.commonAncestorContainer)){alert(S.alertSameSection);return}
-    const slices=getSelectedTextSlices(article,range);
-    if(!slices.length){alert(S.alertInvalidSelection);return}
-    let note='';
-    if(withNote){note=prompt(S.promptNote,'');if(note===null) return}
-    const hid='h-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
-    const color=prefs.hlColor||'yellow';
+  function wrapSlices(slices,rec){
     for(const {node,start,end} of slices){
       if(end<node.nodeValue.length) node.splitText(end);
       const target=start>0?node.splitText(start):node;
       const mark=document.createElement('mark');
-      mark.dataset.hid=hid;
-      if(withNote){mark.className='note';mark.dataset.comment=note;mark.title=S.titleNoteMark}
-      else{mark.className='hl-'+color;mark.dataset.highlight=color;mark.title=S.titleHlMark}
+      mark.dataset.hid=rec.hid;
+      if(typeof rec.note==='string'){mark.className='note';mark.dataset.comment=rec.note;mark.title=S.titleNoteMark}
+      else{mark.className='hl-'+rec.color;mark.dataset.highlight=rec.color;mark.title=S.titleHlMark}
       target.parentNode.insertBefore(mark,target);mark.appendChild(target);
     }
-    sel.removeAllRanges();saveAnnotations();
+  }
+  // Finds where a saved passage is now, even if the note was edited since.
+  function locate(rec){
+    const nearest=(full,needle,shift)=>{
+      let best=-1;
+      for(let at=full.indexOf(needle);at>=0;at=full.indexOf(needle,at+1)){
+        if(best<0||Math.abs(at+shift-rec.start)<Math.abs(best-rec.start)) best=at+shift;
+      }
+      return best;
+    };
+    const order=[rec.page].concat(all.map((_,i)=>i).filter(i=>i!==rec.page));
+    for(const i of order){
+      const art=articleOf(i);if(!art) continue;
+      const at=nearest(art.textContent,rec.prefix+rec.text,rec.prefix.length);
+      if(at>=0) return {art,start:at};
+    }
+    const art=articleOf(rec.page);
+    const at=art&&rec.text.length>3?nearest(art.textContent,rec.text,0):-1;
+    return at>=0?{art,start:at}:null;
+  }
+  function applyAnnotation(rec){
+    const hit=rec&&rec.text?locate(rec):null;
+    if(hit) wrapSlices(textSlices(hit.art,hit.start,hit.start+rec.text.length),rec);
+  }
+  function saveAnnotations(){
+    try{localStorage.setItem(annotationKey,JSON.stringify(annotations));return true}catch(e){return false}
+  }
+  // Older exports saved whole chapters as HTML (which could bring back old text). Convert once.
+  function migrateAnnotations(saved){
+    const out=[];
+    saved.forEach((html,page)=>{
+      if(typeof html!=='string') return;
+      const box=new DOMParser().parseFromString(html,'text/html').body;
+      const found=new Map();
+      box.querySelectorAll('mark[data-hid]').forEach(m=>{
+        const start=textOffset(box,m,0), end=start+m.textContent.length, rec=found.get(m.dataset.hid);
+        if(rec){rec.start=Math.min(rec.start,start);rec.end=Math.max(rec.end,end)}
+        else found.set(m.dataset.hid,{hid:m.dataset.hid,page,start,end,color:m.dataset.highlight||'yellow',note:m.classList.contains('note')?(m.dataset.comment||''):null});
+      });
+      found.forEach(rec=>{rec.text=box.textContent.slice(rec.start,rec.end);rec.prefix=box.textContent.slice(Math.max(0,rec.start-32),rec.start);out.push(rec)});
+    });
+    return out;
+  }
+  try{
+    const stored=JSON.parse(localStorage.getItem(annotationKey)||'null');
+    if(Array.isArray(stored)) annotations=stored;
+    else{
+      const legacy=JSON.parse(localStorage.getItem(legacyAnnotationKey)||'null');
+      if(Array.isArray(legacy)){
+        annotations=migrateAnnotations(legacy);
+        if(saveAnnotations()) localStorage.removeItem(legacyAnnotationKey);
+      }
+    }
+    annotations.forEach(applyAnnotation);
+  }catch(e){}
+
+  // On phones, tapping a toolbar button can clear the selection just before the click.
+  let lastRange=null, clearedAt=0;
+  document.addEventListener('selectionchange',()=>{
+    const s=window.getSelection();
+    if(s&&!s.isCollapsed&&s.rangeCount&&sourceEl.contains(s.getRangeAt(0).commonAncestorContainer)){lastRange=s.getRangeAt(0).cloneRange();clearedAt=0}
+    else if(lastRange&&!clearedAt) clearedAt=Date.now();
+  });
+  function selectionRange(){
+    const s=window.getSelection();
+    if(s&&!s.isCollapsed&&s.rangeCount) return s.getRangeAt(0);
+    return lastRange&&Date.now()-clearedAt<1500?lastRange:null;
+  }
+  async function annotate(withNote){
+    if(current<0){toast(S.alertAnnotateSection);return}
+    const range=selectionRange();
+    if(!range){toast(S.alertSelectText);return}
+    const page=current, article=articleOf(page);
+    if(!article.contains(range.commonAncestorContainer)){toast(S.alertSameSection);return}
+    const start=textOffset(article,range.startContainer,range.startOffset);
+    const end=textOffset(article,range.endContainer,range.endOffset);
+    if(!textSlices(article,start,end).length){toast(S.alertInvalidSelection);return}
+    let note=null;
+    if(withNote){
+      note=await askDialog({title:S.promptNote,input:true,ok:S.dialogSave});
+      if(note===null) return;
+    }
+    const full=article.textContent;
+    const rec={hid:'h-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),page,start,end,text:full.slice(start,end),prefix:full.slice(Math.max(0,start-32),start),color:prefs.hlColor||'yellow',note};
+    annotations.push(rec);
+    wrapSlices(textSlices(article,start,end),rec);
+    const sel=window.getSelection();if(sel) sel.removeAllRanges();
+    lastRange=null;
+    saveAnnotations();
   }
   function removeAnnotation(mark){
-    const article=mark.closest('.article')||sourceEl;
-    const hid=mark.dataset.hid;
-    const targets=hid?[...article.querySelectorAll('mark[data-hid="'+CSS.escape(hid)+'"]')]:[mark];
-    const parents=new Set();
-    targets.forEach(m=>{const parent=m.parentNode;if(!parent) return;parents.add(parent);while(m.firstChild) parent.insertBefore(m.firstChild,m);parent.removeChild(m)});
-    parents.forEach(p=>p.normalize());saveAnnotations();
+    const hid=mark.dataset.hid, parents=new Set();
+    sourceEl.querySelectorAll('mark[data-hid="'+CSS.escape(hid)+'"]').forEach(m=>{
+      const parent=m.parentNode;parents.add(parent);
+      while(m.firstChild) parent.insertBefore(m.firstChild,m);
+      parent.removeChild(m);
+    });
+    parents.forEach(p=>p.normalize());
+    annotations=annotations.filter(a=>a.hid!==hid);
+    saveAnnotations();
   }
-  document.querySelector('#highlightBtn').onclick=()=>annotate(false);
-  document.querySelector('#commentBtn').onclick=()=>annotate(true);
+  for(const [id,withNote] of [['#highlightBtn',false],['#commentBtn',true]]){
+    const btn=document.querySelector(id);
+    btn.addEventListener('mousedown',e=>e.preventDefault());
+    btn.onclick=()=>annotate(withNote);
+  }
+  sourceEl.addEventListener('click',async e=>{
+    const m=e.target.closest('mark[data-hid]');
+    if(!m||!sourceEl.contains(m)) return;
+    if(m.classList.contains('note')){
+      if(await askDialog({title:S.noteDialogTitle,message:m.dataset.comment||'',ok:S.dialogDelete,cancel:S.dialogClose,danger:true})) removeAnnotation(m);
+    }else if(await askDialog({title:S.confirmDeleteHl,ok:S.dialogDelete,danger:true})) removeAnnotation(m);
+  });
+
+  /* ===== پیوندهای داخلی (#عنوان) ===== */
+  const slug=v=>String(v||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\\u200c\\u200f\\u202a-\\u202e]/g,'').replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-+|-+$/g,'');
+  function scrollToHit(target){
+    if(isBookMode()) jumpToElementInBook(target);
+    else window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-window.innerHeight/4,behavior:'smooth'});
+  }
   sourceEl.addEventListener('click',e=>{
-    const m=e.target.closest('mark');
-    if(!m||!e.currentTarget.contains(m)) return;
-    if(m.classList.contains('note')){alert(S.alertNotePrefix+(m.dataset.comment||''));if(confirm(S.confirmDeleteNote)) removeAnnotation(m)}
-    else if(m.dataset.highlight||m.className.startsWith('hl-')){if(confirm(S.confirmDeleteHl)) removeAnnotation(m)}
+    const a=e.target.closest('a[href^="#"]');
+    if(!a||a.classList.contains('fn-link')||a.classList.contains('fn-back')) return;
+    let fragment=a.getAttribute('href').slice(1);
+    try{fragment=decodeURIComponent(fragment)}catch(err){}
+    const wanted=slug(fragment);
+    if(!wanted) return;
+    for(let i=0;i<all.length;i++){
+      const el=[...all[i].querySelectorAll('h1,h2,h3,h4,h5,h6,.nora-chapter-banner')].find(h=>h.id===fragment||slug(h.textContent)===wanted);
+      if(el){e.preventDefault();show(i,false,0);setTimeout(()=>scrollToHit(el),60);return}
+    }
   });
   const search=document.querySelector('#find'),status=document.querySelector('#searchStatus');
   let lastQuery='',matchPages=[],matchCursor=-1;
@@ -868,10 +1004,24 @@ function buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, init
     if(e.key!=='Enter') return;
     const q=search.value.trim().toLocaleLowerCase();
     if(!q){status.textContent='';return}
-    if(q!==lastQuery){lastQuery=q;matchPages=all.map((p,i)=>p.textContent.toLocaleLowerCase().includes(q)?i:-1).filter(i=>i>=0);matchCursor=-1}
-    if(matchPages.length){matchCursor=(matchCursor+1)%matchPages.length;const targetPage=matchPages[matchCursor];show(targetPage,true);status.textContent=(S.searchMatchWord+' '+nf(matchCursor+1)+' '+S.ofWord+' '+nf(matchPages.length)+' '+S.searchFoundIn+' '+nf(targetPage+1)+' '+S.searchFoundEnd).trim()}
+    if(q!==lastQuery){lastQuery=q;matchPages=all.map((p,i)=>articleOf(i).textContent.toLocaleLowerCase().includes(q)?i:-1).filter(i=>i>=0);matchCursor=-1}
+    if(matchPages.length){matchCursor=(matchCursor+1)%matchPages.length;const targetPage=matchPages[matchCursor];show(targetPage,true);revealMatch(articleOf(targetPage),q);status.textContent=(S.searchMatchWord+' '+nf(matchCursor+1)+' '+S.ofWord+' '+nf(matchPages.length)+' '+S.searchFoundIn+' '+nf(targetPage+1)+' '+S.searchFoundEnd).trim()}
     else{status.textContent=S.searchNotFound}
   };
+  function revealMatch(article,q){
+    const walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=walker.nextNode())){
+      const at=n.nodeValue.toLocaleLowerCase().indexOf(q);
+      if(at<0) continue;
+      const range=document.createRange();range.setStart(n,at);range.setEnd(n,Math.min(n.nodeValue.length,at+q.length));
+      if(window.CSS&&CSS.highlights&&window.Highlight) CSS.highlights.set('nora-search',new Highlight(range));
+      const el=n.parentElement;
+      el.classList.add('nora-search-flash');setTimeout(()=>el.classList.remove('nora-search-flash'),1800);
+      setTimeout(()=>scrollToHit(range),80);
+      return;
+    }
+  }
 })();
 `;
 }

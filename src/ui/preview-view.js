@@ -1,6 +1,7 @@
 'use strict';
 
 const { ItemView, Notice } = require('obsidian');
+const { icon, plain } = require('./components');
 const { VIEW_TYPE_NORA_PREVIEW } = require('../constants');
 const { resolveReaderLang } = require('../utils/language');
 const { resolveAttachmentsMap } = require('../attachments/resolve');
@@ -40,7 +41,8 @@ class NoraPreviewView extends ItemView {
 
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => {
       const active = this.app.workspace.getActiveFile();
-      if (active && active.extension === 'md') {
+      // Clicking around the same note must not reload the preview.
+      if (active && active.extension === 'md' && active !== this.currentFile) {
         this.currentFile = active;
         this.scheduleRefresh();
       }
@@ -64,7 +66,7 @@ class NoraPreviewView extends ItemView {
     const t = I18N[uiLang];
     const container = this.containerEl.children[1];
     container.empty();
-    container.addClass('nora-preview-root');
+    container.addClass('nora-preview-root', 'nora-ui');
     container.toggleClass('nora-rtl', t.dir === 'rtl');
     container.toggleClass('nora-ltr', t.dir === 'ltr');
 
@@ -76,16 +78,17 @@ class NoraPreviewView extends ItemView {
     const controls = toolbar.createDiv({ cls: 'nora-preview-controls' });
 
     const langBtn = controls.createEl('button', {
-      text: t.langSwitchLabel,
-      attr: { title: t.langSwitchTitle, type: 'button' }
+      cls: 'nora-btn is-icon',
+      attr: { 'aria-label': t.langSwitchTitle, type: 'button' }
     });
+    icon(langBtn, 'languages');
     langBtn.onclick = async () => {
       await this.plugin.toggleUiLanguage();
     };
 
     this.themeSel = controls.createEl('select', { attr: { title: t.fieldTheme } });
     [['light', t.optLight], ['dark', t.optDark]].forEach(([v, label]) => {
-      const o = this.themeSel.createEl('option', { value: v, text: label });
+      const o = this.themeSel.createEl('option', { value: v, text: plain(label) });
       if (v === this.viewPrefs.theme) o.selected = true;
     });
     this.themeSel.onchange = () => { this.viewPrefs.theme = this.themeSel.value; this.refresh(); };
@@ -104,7 +107,9 @@ class NoraPreviewView extends ItemView {
     });
     this.coverSel.onchange = () => { this.viewPrefs.coverStyle = this.coverSel.value; this.refresh(); };
 
-    const exportBtn = controls.createEl('button', { cls: 'nora-export-mini', text: t.viewExportBtn });
+    const exportBtn = controls.createEl('button', { cls: 'nora-btn primary', attr: { type: 'button' } });
+    icon(exportBtn, 'download');
+    exportBtn.createSpan({ text: plain(t.viewExportBtn) });
     exportBtn.onclick = () => {
       const targetFile = this.currentFile || this.app.workspace.getActiveFile();
       if (!targetFile) {
@@ -174,6 +179,13 @@ class NoraPreviewView extends ItemView {
       forExport: false
     }, attachmentsMap, mermaidMap, mathMap);
 
+    // Keep the reading position while the same note is being edited.
+    const sameNote = this.shownPath === this.currentFile.path;
+    const scrollY = sameNote && this.iframe.contentWindow ? this.iframe.contentWindow.scrollY : 0;
+    this.iframe.onload = () => {
+      if (scrollY) setTimeout(() => this.iframe.contentWindow && this.iframe.contentWindow.scrollTo(0, scrollY), 50);
+    };
+    this.shownPath = this.currentFile.path;
     this.iframe.srcdoc = html;
   }
 

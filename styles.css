@@ -1,210 +1,224 @@
-/* ===== Nora HTML Exporter v1.3.3 - Bilingual (FA / EN) Plugin Styles ===== */
+/* ===== Nora HTML Exporter v1.3.4 — plugin UI (FA / EN) ===== */
 
-.nora-modal {
-  font-family: 'Vazirmatn', 'IRANSans', var(--font-interface), system-ui, -apple-system, sans-serif;
+/* ---------- Tokens & base ---------- */
+.nora-ui, .nora-modal {
+  --nora-indigo: #6759d6;
+  --nora-teal: #19a7a0;
+  --nora-gradient: linear-gradient(135deg, var(--nora-indigo), var(--nora-teal));
+  --nora-line: var(--background-modifier-border);
+  --nora-surface: var(--background-primary);
+  --nora-raised: var(--background-secondary);
 }
+.nora-ui {font-family: 'Vazirmatn', 'IRANSans', var(--font-interface), system-ui, -apple-system, sans-serif;}
+.nora-modal.nora-rtl, .nora-preview-root.nora-rtl, .nora-settings.nora-rtl {direction: rtl; text-align: right;}
+.nora-modal.nora-ltr, .nora-preview-root.nora-ltr, .nora-settings.nora-ltr {direction: ltr; text-align: left;}
+.nora-ui :focus-visible {outline: 2px solid var(--interactive-accent); outline-offset: 2px;}
+.nora-icon {display: inline-flex; flex: none; width: 15px; height: 15px;}
+.nora-icon svg {width: 100%; height: 100%;}
 
-.nora-modal.nora-rtl,
-.nora-preview-root.nora-rtl,
-.nora-settings.nora-rtl {
-  direction: rtl;
-  text-align: right;
+/* ---------- Buttons ---------- */
+.nora-ui button.nora-btn {
+  height: auto; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  flex: 0 1 auto; min-width: 0; max-width: 100%;
+  padding: 7px 15px; border-radius: 10px; border: 1px solid var(--nora-line); background: var(--nora-surface);
+  color: var(--text-normal); font: inherit; font-size: 12.5px; font-weight: 700; box-shadow: none; cursor: pointer;
+  white-space: nowrap; transition: border-color .15s, filter .15s, background-color .15s;
 }
+.nora-ui button.nora-btn:hover:not(:disabled) {border-color: var(--interactive-accent);}
+.nora-ui button.nora-btn.primary {border-color: transparent; background: var(--nora-gradient); color: #fff; box-shadow: 0 6px 16px rgba(103, 89, 214, .28);}
+.nora-ui button.nora-btn.primary:hover:not(:disabled) {filter: brightness(1.08);}
+.nora-ui button.nora-btn:disabled {opacity: .55; cursor: default; box-shadow: none;}
+.nora-ui button.nora-btn.is-chip {min-height: 30px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px;}
+.nora-ui button.nora-btn.is-link {min-height: 0; padding: 1px 4px; border: 0; background: transparent; color: var(--text-accent); box-shadow: none;}
+.nora-ui button.nora-btn.is-warning {border-color: var(--color-orange); color: var(--color-orange);}
+.nora-ui button.nora-btn.is-icon {width: 32px; min-height: 30px; padding: 0;}
 
-.nora-modal.nora-ltr,
-.nora-preview-root.nora-ltr,
-.nora-settings.nora-ltr {
-  direction: ltr;
-  text-align: left;
-}
+/* ---------- Modal shell ---------- */
+.modal.nora-modal {width: min(720px, 94vw); max-height: 90vh; padding: 0; overflow: hidden; display: flex; flex-direction: column;}
+.modal.nora-modal .modal-header, .modal.nora-modal .modal-title {display: none;}
+.modal.nora-modal .modal-content {flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto;}
+.modal.nora-modal .modal-close-button {z-index: 5; inset-inline: auto; top: 12px;}
+.modal.nora-modal.nora-rtl .modal-close-button {left: 12px; right: auto;}
+.modal.nora-modal.nora-ltr .modal-close-button {right: 12px; left: auto;}
 
-.nora-modal .modal-content {
-  padding-top: 8px;
+.nora-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 13px; padding: 18px 20px 16px; padding-inline-end: 50px;
+  border-bottom: 1px solid var(--nora-line); background: linear-gradient(135deg, rgba(103, 89, 214, .11), rgba(25, 167, 160, .08));
 }
+/* The title bar stays put (and keeps the × on its own background) while the form scrolls. */
+.modal.nora-modal .nora-head {
+  position: sticky; top: 0; z-index: 4;
+  background: linear-gradient(135deg, rgba(103, 89, 214, .11), rgba(25, 167, 160, .08)), var(--modal-background, var(--background-primary));
+}
+.nora-logo {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px;
+  background: var(--nora-gradient); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 6px 18px rgba(103, 89, 214, .3);
+}
+.nora-head-titles {flex: 1 1 200px; min-width: 0;}
+.nora-head-titles h2 {margin: 0; font-size: 17px; line-height: 1.6;}
+.nora-head-titles p {margin: 2px 0 0; font-size: 12px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere;}
+.nora-head-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 100%;}
 
-.nora-modal-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--background-modifier-border);
+/* ---------- Cards & fields ---------- */
+.nora-ui .nora-card {margin: 14px 18px 0; border: 1px solid var(--nora-line); border-radius: 14px; background: var(--nora-surface); overflow: hidden;}
+.nora-card-head {display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--nora-line); background: var(--nora-raised);}
+.nora-card-head .nora-icon {color: var(--text-accent);}
+.nora-card-head h3 {margin: 0; font-size: 13px; font-weight: 800; line-height: 1.6;}
+.nora-card-body {display: flex; flex-direction: column; gap: 14px; padding: 14px;}
+.nora-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 12px;}
+.nora-grid.is-3 {grid-template-columns: repeat(3, minmax(0, 1fr));}
+.nora-row {display: flex; flex-wrap: wrap; gap: 14px 22px;}
+.nora-field {display: flex; flex-direction: column; gap: 5px; min-width: 0;}
+.nora-field.is-wide {grid-column: 1 / -1;}
+.nora-label {font-size: 11.5px; font-weight: 700; color: var(--text-muted);}
+.nora-ui .nora-field input[type="text"], .nora-ui .nora-field textarea, .nora-ui .nora-field select {
+  width: 100%; height: auto; min-height: 35px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--nora-line);
+  background-color: var(--nora-surface); color: var(--text-normal); font: inherit; font-size: 12.5px; line-height: 1.6;
 }
+.nora-ui .nora-field select {padding-inline-end: 28px;}
+.nora-ui .nora-field textarea {resize: vertical; min-height: 72px;}
+.nora-ui .nora-field input:focus, .nora-ui .nora-field textarea:focus, .nora-ui .nora-field select:focus {
+  border-color: var(--interactive-accent); box-shadow: 0 0 0 3px rgba(103, 89, 214, .18); outline: none;
+}
+.nora-note {display: flex; gap: 8px; padding: 9px 12px; border-radius: 10px; background: rgba(103, 89, 214, .1); font-size: 12px; line-height: 1.8;}
+.nora-note .nora-icon {margin-top: 3px; color: var(--text-accent);}
 
-.nora-modal-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #6759d6, #19a7a0);
-  color: #fff;
-  font-weight: 900;
-  font-size: 20px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  box-shadow: 0 6px 16px rgba(103, 89, 214, 0.28);
+/* ---------- Pickers ---------- */
+.nora-ui .nora-segmented {display: flex; flex-wrap: wrap; align-self: flex-start; max-width: 100%; gap: 3px; padding: 3px; border-radius: 11px; border: 1px solid var(--nora-line); background: var(--nora-raised);}
+.nora-ui .nora-segmented button {
+  flex: 1 1 auto; min-width: fit-content;
+  height: auto; min-height: 29px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 11px;
+  border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--text-muted);
+  font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
+.nora-ui .nora-segmented button.is-active {background: var(--nora-surface); color: var(--text-normal); box-shadow: 0 1px 5px rgba(0, 0, 0, .16);}
+.nora-swatches {display: flex; flex-wrap: wrap; gap: 6px;}
+.nora-ui .nora-swatches button {
+  height: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--nora-line); background: var(--nora-surface); box-shadow: none; font: inherit; font-size: 12px; cursor: pointer;
+}
+.nora-ui .nora-swatches button.is-active {border-color: var(--interactive-accent); box-shadow: 0 0 0 1px var(--interactive-accent); font-weight: 700;}
+.nora-swatch-dot {flex: none; width: 16px; height: 16px; border-radius: 50%;}
+.nora-covers {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;}
+.nora-ui .nora-covers button {
+  height: auto; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 5px 5px 7px;
+  border-radius: 11px; border: 1px solid var(--nora-line); background: var(--nora-surface); box-shadow: none;
+  font: inherit; font-size: 11px; line-height: 1.5; white-space: normal; text-align: center; cursor: pointer;
+}
+.nora-ui .nora-covers button.is-active {border-color: var(--interactive-accent); box-shadow: 0 0 0 2px var(--interactive-accent); font-weight: 700;}
+.nora-cover-preview {display: block; height: 48px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07);}
 
-.nora-modal-title-wrap {
-  flex: 1;
-  min-width: 0;
+/* ---------- Switches & pills ---------- */
+.nora-toggles {display: flex; flex-direction: column;}
+.nora-toggle {display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--nora-line); font-size: 12.5px; cursor: pointer;}
+.nora-toggle:first-child {border-top: 0;}
+.nora-toggle-text {display: flex; flex-direction: column; gap: 2px;}
+.nora-toggle-desc {font-size: 11px; color: var(--text-muted);}
+.nora-ui input[type="checkbox"].nora-switch {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0;
+  border: 0; border-radius: 999px; background: var(--background-modifier-border); cursor: pointer; transition: background .15s;
 }
+.nora-ui input[type="checkbox"].nora-switch::after {
+  content: ''; display: block; position: absolute; top: 2px; left: 2px; right: auto; bottom: auto; width: 16px; height: 16px;
+  border: 0; border-radius: 50%; background: #fff; -webkit-mask: none; mask: none; box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  transform: none; transition: transform .15s;
+}
+.nora-ui input[type="checkbox"].nora-switch:checked {background: var(--interactive-accent);}
+.nora-ui input[type="checkbox"].nora-switch:checked::after {transform: translateX(16px);}
+.nora-rtl input[type="checkbox"].nora-switch::after {left: auto; right: 2px;}
+.nora-rtl input[type="checkbox"].nora-switch:checked::after {transform: translateX(-16px);}
+.nora-pills {display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 18px 0;}
+.nora-card-body .nora-pills {margin: 0;}
+.nora-pill {display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; border: 1px solid var(--nora-line); background: var(--nora-raised); font-size: 11.5px; font-weight: 700; color: var(--text-muted); line-height: 1.8;}
+.nora-pill .nora-icon {width: 13px; height: 13px;}
 
-.nora-modal-title-wrap h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--text-normal);
+/* ---------- Sticky action bar ---------- */
+.nora-footer {
+  position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 16px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--nora-line);
+  background: var(--modal-background, var(--background-primary));
 }
+.nora-footer-group {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%;}
+.nora-footer-group.is-end {margin-inline-start: auto;}
+.nora-footer .nora-progress-box {width: 100%; margin: 0;}
 
-.nora-modal-title-wrap p {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* ---------- Changelog ---------- */
+.modal.nora-changelog-modal {width: min(580px, 94vw);}
+.nora-changelog-list {margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.9;}
 
-.nora-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+/* ---------- Theme thumbnails & badges ---------- */
+.nora-thumb {
+  position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 46px; height: 60px;
+  padding: 9px 6px 7px; overflow: hidden; border-radius: 3px 7px 7px 3px; box-shadow: 0 3px 9px rgba(0, 0, 0, .2), inset 3px 0 0 rgba(0, 0, 0, .1);
 }
+.nora-rtl .nora-thumb {border-radius: 7px 3px 3px 7px; box-shadow: 0 3px 9px rgba(0, 0, 0, .2), inset -3px 0 0 rgba(0, 0, 0, .1);}
+.nora-thumb > span {display: block; flex: none; border-radius: 99px;}
+.nora-thumb-kicker {width: 13px; height: 2px;}
+.nora-thumb-title {width: 29px; height: 5px; margin-top: 2px;}
+.nora-thumb-line {width: 26px; height: 2px; opacity: .55;}
+.nora-thumb-line.short {width: 18px;}
+.nora-thumb-dot {width: 16px; height: 6px; margin-top: auto;}
+.nora-badge {display: inline-flex; align-items: center; padding: 0 7px; border-radius: 999px; border: 1px solid var(--nora-line); background: var(--nora-raised); color: var(--text-muted); font-size: 10px; font-weight: 800; line-height: 17px; white-space: nowrap;}
+.nora-badge.is-active {border-color: transparent; background: var(--nora-gradient); color: #fff;}
+.nora-badge.is-update {border-color: var(--color-orange); color: var(--color-orange);}
+.nora-badge.is-new {border-color: var(--nora-teal); color: var(--nora-teal);}
 
-.nora-lang-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-secondary);
-  color: var(--text-normal);
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+/* ---------- Theme gallery ---------- */
+.modal.nora-gallery-modal {width: min(1120px, 96vw); height: min(780px, 90vh);}
+.modal.nora-gallery-modal .modal-content {display: flex; flex-direction: column; overflow: hidden;}
+.nora-gallery {flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);}
+.nora-gallery-side {display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--nora-line); background: var(--nora-raised);}
+.nora-gallery-status {display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 7px; row-gap: 2px; padding: 9px 12px; border-bottom: 1px solid var(--nora-line); color: var(--text-muted); font-size: 11.5px; line-height: 1.7;}
+.nora-gallery-status button.nora-btn {grid-column: 2; justify-self: start;}
+.nora-gallery-status.is-online .nora-icon {color: var(--color-green);}
+.nora-gallery-status.is-ratelimit .nora-icon, .nora-gallery-status.is-offline .nora-icon {color: var(--color-orange);}
+.nora-gallery-status.is-loading .nora-icon {animation: nora-spin 1s linear infinite;}
+@keyframes nora-spin {to {transform: rotate(360deg);}}
+.nora-gallery-list {flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px; overflow-y: auto;}
+.nora-ui .nora-gallery-list button.nora-theme-card {
+  flex: none; height: auto; width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 11px; padding: 8px 9px;
+  border-radius: 12px; border: 1px solid transparent; background: transparent; box-shadow: none; white-space: normal; text-align: start; cursor: pointer;
 }
+.nora-ui .nora-gallery-list button.nora-theme-card:hover {background: var(--background-modifier-hover);}
+.nora-ui .nora-gallery-list button.nora-theme-card.is-selected {border-color: var(--interactive-accent); background: var(--nora-surface); box-shadow: 0 4px 14px rgba(0, 0, 0, .1);}
+.nora-theme-card-text {display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.nora-theme-card-title {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-normal);}
+.nora-theme-card-desc {font-size: 10.5px; line-height: 1.7; color: var(--text-muted);}
+.nora-gallery-main {display: flex; flex-direction: column; min-width: 0; min-height: 0;}
+.nora-gallery-toolbar {display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 12px; border-bottom: 1px solid var(--nora-line);}
+.nora-gallery-stage {position: relative; direction: ltr; flex: 1; min-height: 200px; overflow: hidden; background: var(--nora-raised);}
+.nora-gallery-stage iframe {position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff;}
+.nora-gallery-detail {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px calc(11px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--nora-line);}
+.nora-gallery-detail-text {min-width: 0;}
+.nora-gallery-file {font-size: 10.5px; color: var(--text-faint);}
+.nora-rtl .nora-gallery-file {text-align: right;}
+.nora-gallery-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; max-width: 100%;}
 
-.nora-lang-switch:hover {
-  border-color: var(--interactive-accent);
-  color: var(--interactive-accent);
+/* ---------- Settings tab ---------- */
+.nora-settings-hero {display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 4px; padding: 18px; border: 1px solid var(--nora-line); border-radius: 16px; background: linear-gradient(135deg, rgba(103, 89, 214, .15), rgba(25, 167, 160, .1));}
+.nora-settings-name {display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 800;}
+.nora-theme-hero {display: flex; flex-direction: column; gap: 14px; margin: 2px 0 8px; padding: 14px; border: 1px solid var(--nora-line); border-radius: 16px; background: var(--nora-raised);}
+.nora-theme-hero-head {display: flex; flex-wrap: wrap; align-items: center; gap: 14px;}
+.nora-theme-hero-text {flex: 1 1 220px; display: flex; flex-direction: column; gap: 3px; min-width: 0;}
+.nora-theme-hero-title {font-size: 14px; font-weight: 800;}
+.nora-theme-hero-desc {font-size: 12px; line-height: 1.8; color: var(--text-muted);}
+.nora-theme-hero-current {font-size: 12px; font-weight: 700; color: var(--text-accent);}
+.nora-theme-strip {display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px;}
+.nora-ui .nora-theme-strip button.nora-theme-mini {
+  height: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 10px 6px 8px;
+  border: 1px solid var(--nora-line); border-radius: 12px; background: var(--nora-surface); box-shadow: none;
+  font: inherit; font-size: 10.5px; line-height: 1.6; white-space: normal; text-align: center; cursor: pointer; transition: transform .15s, border-color .15s;
 }
-
-.nora-section-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--interactive-accent);
-  margin: 16px 0 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nora-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px 14px;
-}
-
-.nora-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 12px;
-}
-
-.nora-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.nora-field.wide {
-  grid-column: 1 / -1;
-}
-
-.nora-field label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.nora-field input[type="text"],
-.nora-field select,
-.nora-field textarea {
-  width: 100%;
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-primary);
-  color: var(--text-normal);
-  border-radius: 9px;
-  padding: 7px 10px;
-  font-size: 13px;
-  font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.nora-field textarea {
-  resize: vertical;
-  min-height: 68px;
-  line-height: 1.7;
-}
-
-.nora-field input:focus,
-.nora-field select:focus,
-.nora-field textarea:focus {
-  border-color: var(--interactive-accent);
-  box-shadow: 0 0 0 2px rgba(103, 89, 214, 0.16);
-  outline: none;
-}
-
-.nora-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  flex-wrap: wrap;
-  padding: 10px 12px;
-  margin-top: 12px;
-  border-radius: 10px;
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  font-size: 12.5px;
-}
-
-.nora-toggle-row label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: var(--text-normal);
-  font-weight: 600;
-}
-
-.nora-stats-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--background-secondary-alt);
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.nora-stat-pill {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  color: var(--text-normal);
-  font-weight: 600;
-}
+.nora-ui .nora-theme-strip button.nora-theme-mini:hover {transform: translateY(-2px); border-color: var(--interactive-accent);}
+.nora-ui .nora-theme-strip button.nora-theme-mini.is-active {border-color: var(--interactive-accent); box-shadow: 0 0 0 2px var(--interactive-accent); font-weight: 700;}
+.nora-settings .setting-item.nora-css-setting {flex-direction: column; align-items: stretch; gap: 10px;}
+.nora-settings .nora-css-setting .setting-item-info {margin-inline-end: 0;}
+.nora-settings .nora-css-setting .setting-item-control {justify-content: stretch;}
+.nora-settings .nora-css-setting textarea {width: 100%; min-height: 120px; resize: vertical; direction: ltr; text-align: left; font-family: var(--font-monospace); font-size: 12px; line-height: 1.6;}
+.nora-guides {margin-block: 28px 24px; color: var(--text-normal);}
+.nora-guides-heading {margin: 0 0 6px; font-size: 1.05em; font-weight: 650;}
+.nora-guides-desc {margin: 0 0 12px; font-size: .86em; line-height: 1.8; color: var(--text-muted);}
+.nora-guide-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 8px;}
 
 .nora-progress-box {
   margin-top: 14px;
@@ -246,62 +260,13 @@
   transition: width 0.18s ease;
 }
 
-.nora-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--background-modifier-border);
-}
-
-.nora-actions-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.nora-btn {
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-secondary);
-  color: var(--text-normal);
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.14s, border-color 0.14s, opacity 0.14s;
-}
-
-.nora-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: var(--interactive-accent);
-}
-
-.nora-btn:disabled {
-  opacity: 0.48;
-  cursor: not-allowed;
-}
-
-.nora-btn.primary {
-  background: linear-gradient(135deg, #6759d6, #19a7a0);
-  border: 0;
-  color: #fff;
-  box-shadow: 0 5px 15px rgba(103, 89, 214, 0.3);
-}
-
-.nora-btn.primary:hover:not(:disabled) {
-  opacity: 0.94;
-}
-
 /* ===== Live Preview Side View ===== */
 .nora-preview-root {
   display: flex;
   flex-direction: column;
   height: 100%;
+  container-type: inline-size;
+  container-name: nora-preview;
   font-family: 'Vazirmatn', 'IRANSans', var(--font-interface), system-ui, -apple-system, sans-serif;
   background: var(--background-secondary);
 }
@@ -341,29 +306,41 @@
 .nora-preview-controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .nora-preview-controls select,
 .nora-preview-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 30px;
+  white-space: nowrap;
   font-family: inherit;
   font-size: 11.5px;
   border: 1px solid var(--background-modifier-border);
   background: var(--background-secondary);
   color: var(--text-normal);
   border-radius: 8px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   cursor: pointer;
 }
 
-.nora-preview-controls button.nora-export-mini {
-  background: linear-gradient(135deg, #6759d6, #19a7a0);
-  color: #fff;
-  border: 0;
-  font-weight: 700;
-  padding: 5px 10px;
+@container nora-preview (max-width: 520px) {
+  .nora-preview-brand {flex: 1 1 100%;}
+  .nora-preview-controls {width: 100%; justify-content: stretch;}
+  .nora-preview-controls select,
+  .nora-preview-controls button {flex: 1 1 110px; min-height: 34px; text-align: center;}
 }
+
 
 .nora-preview-iframe {
   flex: 1;
@@ -408,9 +385,12 @@
 
 .nora-order-sort-btn {
   flex: 1 1 auto;
+  min-width: fit-content;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   padding: 5px 9px;
   border-radius: 8px;
   border: 1px solid var(--background-modifier-border);
@@ -538,81 +518,15 @@
   justify-content: flex-end;
 }
 
-@media (max-width: 640px) {
-  .nora-grid,
-  .nora-grid-3 {
-    grid-template-columns: 1fr;
-  }
+.nora-ui button.nora-order-sort-btn, .nora-ui button.nora-order-move-btn {height: auto; box-shadow: none;}
+.nora-ui button.nora-order-sort-btn.is-end {margin-inline-start: auto; flex: 0 0 auto;}
+.nora-ui button.nora-order-move-btn {display: inline-grid; place-items: center; width: 26px; height: 26px;}
+.nora-order-grip {cursor: grab; color: var(--text-faint);}
+.nora-order-item.is-dragging {opacity: .35;}
+.nora-order-item.is-drop-target {border-style: dashed; border-color: var(--interactive-accent);}
+.nora-ui .nora-card .nora-order-list {max-height: 250px;}
 
-  .nora-modal-header {
-    flex-wrap: wrap;
-  }
-
-  .nora-header-actions {
-    width: 100%;
-    display: flex;
-    gap: 8px;
-  }
-
-  .nora-header-actions .nora-lang-switch {
-    flex: 1 1 0;
-    justify-content: center;
-    min-height: 36px;
-  }
-
-  .nora-actions {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .nora-actions-group {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .nora-actions-group .nora-btn {
-    flex: 1 1 100%;
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 42px;
-  }
-
-  .nora-preview-controls {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .nora-preview-controls select,
-  .nora-preview-controls button {
-    flex: 1 1 calc(50% - 6px);
-    min-height: 36px;
-    text-align: center;
-  }
-}
-
-/* ===== Guides, Changelog & Creator Support ===== */
-.nora-guides{margin-block:28px 24px;color:var(--text-normal)}
-.nora-guides-heading{margin:0 0 6px;font-size:1.05em;font-weight:650}
-.nora-guides-desc{margin:0 0 12px;font-size:.86em;line-height:1.8;color:var(--text-muted)}
-.nora-guide-actions{display:flex;flex-wrap:wrap;gap:8px}
-.nora-guide-actions a.nora-guide-button,.nora-guide-actions button.nora-guide-button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 13px;border:1px solid var(--background-modifier-border);border-radius:9px;background:var(--background-secondary);color:var(--text-normal);font-family:inherit;font-size:.82em;font-weight:650;text-decoration:none;cursor:pointer;transition:border-color .15s ease,background .15s ease}
-.nora-guide-actions a.nora-guide-button:hover,.nora-guide-actions button.nora-guide-button:hover{border-color:var(--interactive-accent);background:var(--background-modifier-hover)}
-.nora-guide-actions a.nora-guide-button.primary,.nora-guide-actions button.nora-guide-button.primary{border-color:var(--interactive-accent);color:var(--text-accent)}
-.nora-changelog-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:10px;border-top:1px solid var(--background-modifier-border)}
-.nora-changelog-label{color:var(--text-muted);font-size:.78em}
-.nora-changelog-button{padding:3px 8px;border:1px solid var(--background-modifier-border);border-radius:6px;background:transparent;color:var(--text-muted);font-size:10px;line-height:1.5;cursor:pointer}
-.nora-changelog-button:hover{border-color:var(--interactive-accent);color:var(--text-accent)}
-.nora-changelog-modal .nora-changelog-version{color:var(--text-muted);font-size:.85em;margin-top:-4px}
-.nora-changelog-modal ul{padding-inline-start:1.5em;line-height:1.9}
-.nora-changelog-modal li{margin-block:5px}
-.nora-changelog-close{margin-top:12px;padding:7px 16px;border:0;border-radius:8px;background:var(--interactive-accent);color:var(--text-on-accent);cursor:pointer}
+/* ---------- Guides, channels & support ---------- */
 .nora-support{margin-block:28px 16px;color:var(--text-normal)}
 .nora-support-heading{margin:0 0 6px;font-size:1.1em;font-weight:650;color:var(--text-normal)}
 .nora-support-intro{margin:0 0 16px;font-size:.88em;line-height:1.8;color:var(--text-muted)}
@@ -630,63 +544,45 @@
 .nora-donation-title{margin:0 0 4px;font-size:.95em;font-weight:650;color:var(--text-normal)}
 .nora-donation-desc{margin:0;font-size:.82em;line-height:1.9;color:var(--text-muted)}
 .nora-support a.nora-donation-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 18px;border-radius:9px;background:var(--interactive-accent);color:var(--text-on-accent);font-size:.85em;font-weight:600;text-decoration:none;white-space:nowrap;margin-inline-start:auto}
-.nora-support a:focus-visible,.nora-guide-actions a:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:4px}
+.nora-support a:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:4px}
 @media(max-width:480px){.nora-channel-grid{gap:6px}.nora-support a.nora-channel{padding:12px 4px 10px}.nora-channel-logo{width:36px;height:36px}.nora-channel-handle{display:none}.nora-donation{padding:12px;gap:10px}.nora-support a.nora-donation-button{width:100%}}
 
-/* ===== Remote Nora theme gallery ===== */
-.modal.nora-snippet-browser{width:min(1040px,94vw);max-width:1040px;max-height:90vh}
-.modal.nora-snippet-browser .modal-content{padding:0;overflow-y:auto;overflow-x:hidden;max-height:88vh;overscroll-behavior:contain}
-.nora-snippet-browser-content{padding:22px!important}
-.nora-snippet-browser-content.nora-snippet-rtl{direction:rtl;text-align:right}
-.nora-snippet-browser-content.nora-snippet-ltr{direction:ltr;text-align:left}
-.nora-snippet-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.nora-snippet-heading h2{margin:0 0 5px;font-size:20px;font-weight:800}
-.nora-snippet-heading p{margin:0;color:var(--text-muted);font-size:12.5px;line-height:1.7}
-.nora-snippet-layout{display:grid;grid-template-columns:minmax(220px,285px) minmax(0,1fr);gap:18px;min-height:500px}
-.nora-snippet-sidebar{min-width:0;display:flex;flex-direction:column;gap:10px}
-.nora-snippet-section-label{font-size:10px;letter-spacing:.09em;font-weight:800;color:var(--text-faint);padding:2px 3px}
-.nora-snippet-status{font-size:12px;color:var(--text-muted);padding:8px 4px}
-.nora-remote-snippet-list{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:510px;padding:1px 3px 4px 1px}
-.nora-remote-snippet-row{width:100%;display:flex;align-items:center;gap:10px;text-align:start;padding:11px 10px;border:1px solid var(--background-modifier-border);border-radius:12px;background:var(--background-secondary);color:var(--text-normal);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.nora-remote-snippet-row:hover{border-color:var(--interactive-accent);transform:translateY(-1px)}
-.nora-remote-snippet-row.is-selected{border-color:var(--interactive-accent);background:var(--background-modifier-hover);box-shadow:0 0 0 1px var(--interactive-accent)}
-.nora-snippet-swatch{width:34px;height:40px;flex:0 0 34px;border-radius:8px;background:linear-gradient(145deg,#f5e9d4 0 48%,#8c4a27 49% 53%,#fbf7ee 54%);border:1px solid var(--background-modifier-border);box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
-.nora-remote-snippet-row:nth-child(2n) .nora-snippet-swatch{background:linear-gradient(145deg,#101d32,#26b9cf 48%,#202e4c 49% 100%)}
-.nora-remote-snippet-row:nth-child(3n) .nora-snippet-swatch{background:linear-gradient(145deg,#f8f6f0,#8a3fa8 48%,#f0e5f4 49%)}
-.nora-remote-snippet-row:nth-child(4n) .nora-snippet-swatch{background:linear-gradient(145deg,#e6f2e9,#227a56 48%,#f5f8ed 49%)}
-.nora-snippet-row-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
-.nora-snippet-row-copy strong{font-size:12.5px;font-weight:750;line-height:1.45}
-.nora-snippet-filename{font-size:10px;color:var(--text-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nora-snippet-row-arrow{font-size:22px;color:var(--text-faint);line-height:1}
-.nora-snippet-stage{min-width:0;display:flex;flex-direction:column;gap:10px}
-.nora-snippet-stage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
-.nora-snippet-stage-head strong{font-size:13px;font-weight:800}
-.nora-snippet-stage-head span{font-size:10.5px;color:var(--text-faint)}
-.nora-snippet-direction-controls{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--background-modifier-border);border-radius:9px;background:var(--background-secondary);direction:ltr;flex-shrink:0}
-.nora-snippet-direction-controls button{min-height:28px;padding:3px 9px;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
-.nora-snippet-direction-controls button.is-active{background:var(--interactive-accent);color:var(--text-on-accent,#fff)}
-.nora-snippet-preview-status{font-size:11px;color:var(--text-muted);line-height:1.5;min-height:18px}
-.nora-snippet-rtl .nora-snippet-header,.nora-snippet-rtl .nora-snippet-stage-head{direction:rtl}
-.nora-snippet-ltr .nora-snippet-header,.nora-snippet-ltr .nora-snippet-stage-head{direction:ltr}
-.nora-snippet-rtl .nora-snippet-row-arrow{transform:scaleX(-1)}
-.nora-remote-snippet-row{min-height:58px}
-.nora-remote-snippet-row:focus-visible,.nora-snippet-direction-controls button:focus-visible,.nora-remote-snippet-actions button:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:2px}
-.nora-remote-snippet-preview{display:block;width:100%;height:430px;min-height:330px;border:1px solid var(--background-modifier-border);border-radius:13px;background:#f3f5fb}
-.nora-remote-snippet-actions{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;align-items:center;padding:10px 0 2px;background:var(--background-primary);border-top:1px solid var(--background-modifier-border)}
-.nora-remote-snippet-actions button{min-width:190px;min-height:44px;border-radius:10px;font-weight:750}
-@media(max-width:720px){
-  .modal.nora-snippet-browser{width:calc(100vw - 20px);max-width:none}
-  .nora-snippet-browser-content{padding:15px!important}
-  .nora-snippet-layout{grid-template-columns:1fr;gap:12px;min-height:0}
-  .nora-remote-snippet-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px;overflow:auto}
-  .nora-remote-snippet-row{padding:8px;gap:7px}
-  .nora-snippet-swatch{width:27px;height:34px;flex-basis:27px}
-  .nora-snippet-row-copy strong{font-size:11px}
-  .nora-snippet-filename{display:none}
-  .nora-snippet-stage-head span{display:none}
-  .nora-snippet-stage-head{flex-wrap:wrap}
-  .nora-snippet-direction-controls{margin-inline-start:auto}
-  .nora-remote-snippet-preview{height:320px;min-height:260px}
-  .nora-remote-snippet-actions{padding:9px 0 calc(8px + env(safe-area-inset-bottom))}
-  .nora-remote-snippet-actions button{width:100%;min-height:46px}
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+  .modal.nora-gallery-modal {width: 100vw; max-width: 100vw; height: 92vh; max-height: 92vh;}
+  .nora-gallery {grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);}
+  .nora-gallery-side {border-inline-end: 0; border-bottom: 1px solid var(--nora-line);}
+  .nora-gallery-list {flex-direction: row; overflow-x: auto; overflow-y: hidden;}
+  .nora-ui .nora-gallery-list button.nora-theme-card {width: 200px; flex: 0 0 200px;}
+  .nora-theme-card-desc, .nora-gallery-modal .nora-head p, .nora-gallery-file {display: none;}
+  .nora-gallery-modal .nora-head {padding-block: 12px;}
+}
+@media (max-width: 640px) {
+  .modal.nora-modal .nora-head {padding: 10px 12px; padding-inline-end: 44px; gap: 9px;}
+  .modal.nora-modal .nora-head p {display: none;}
+  .nora-head-actions {width: 100%;}
+  .nora-head-actions button.nora-btn {flex: 1 1 auto;}
+  .nora-modal .nora-logo {width: 34px; height: 34px; border-radius: 10px; font-size: 17px;}
+  .nora-grid, .nora-grid.is-3 {grid-template-columns: minmax(0, 1fr);}
+  .nora-covers {grid-template-columns: repeat(3, minmax(0, 1fr));}
+  .nora-ui .nora-card {margin-inline: 10px;}
+  .nora-pills {margin-inline: 10px;}
+  .nora-footer {padding-inline: 12px;}
+  .nora-footer-group, .nora-footer-group.is-end {display: contents;}
+  .nora-footer button.nora-btn {flex: 1 1 120px; min-height: 40px;}
+  .nora-footer button.nora-btn.primary {order: 2; flex: 1 1 100%;}
+  .nora-gallery-toolbar button.nora-btn {flex: 1 1 auto;}
+  .nora-gallery-actions {width: 100%; margin-inline-start: 0;}
+  .nora-gallery-actions button.nora-btn {flex: 1 1 120px;}
+  .nora-guide-actions button.nora-btn {flex: 1 1 140px;}
+  .nora-ui button.nora-order-sort-btn.is-end {margin-inline-start: 0; flex: 1 1 auto;}
+  .nora-preview-controls {width: 100%; display: flex; flex-wrap: wrap; gap: 6px;}
+  .nora-preview-controls select, .nora-preview-controls button {flex: 1 1 calc(50% - 6px); min-height: 36px; text-align: center;}
+}
+@media (max-width: 420px) {
+  .nora-ui button.nora-btn {white-space: normal; text-align: center; line-height: 1.45;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .nora-gallery-status.is-loading .nora-icon {animation: none;}
+  .nora-ui .nora-theme-strip button.nora-theme-mini {transition: none;}
 }

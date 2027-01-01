@@ -2,10 +2,11 @@
 
 const { PluginSettingTab, Setting } = require('obsidian');
 const { listVaultCssSnippets } = require('../utils/custom-css');
+const { BUILTIN_THEMES, themeInfo, themeLook, snippetPath } = require('../utils/themes');
 const { NoraChangelogModal } = require('./changelog-modal');
 const { NoraSnippetBrowserModal } = require('./snippet-browser-modal');
 const { noraSupportLogo } = require('./support-logo');
-const { fa } = require('../i18n/fa');
+const { plain, button, themeThumb, activeThemeName } = require('./components');
 const { I18N } = require('../i18n/index');
 
 class NoraSettingTab extends PluginSettingTab {
@@ -14,18 +15,76 @@ class NoraSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
+  async save(refreshPreviews) {
+    await this.plugin.saveSettings();
+    if (refreshPreviews) this.plugin.refreshOpenPreviews();
+  }
+
+  // Typing should not rebuild the live preview on every key press.
+  refreshPreviewsSoon() {
+    clearTimeout(this.previewTimer);
+    this.previewTimer = setTimeout(() => this.plugin.refreshOpenPreviews(), 600);
+  }
+
+  heading(text) {
+    new Setting(this.containerEl).setName(text).setHeading();
+  }
+
+  dropdown(name, key, options, { desc, preview = false, parse = v => v } = {}) {
+    const setting = new Setting(this.containerEl).setName(name);
+    if (desc) setting.setDesc(desc);
+    setting.addDropdown(dd => {
+      for (const [value, label] of options) dd.addOption(value, plain(label) || label);
+      dd.setValue(String(this.plugin.settings[key] ?? ''))
+        .onChange(async val => {
+          this.plugin.settings[key] = parse(val);
+          await this.save(preview);
+        });
+    });
+  }
+
+  text(name, key, desc, placeholder) {
+    new Setting(this.containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .addText(input => input
+        .setPlaceholder(placeholder)
+        .setValue(this.plugin.settings[key] || '')
+        .onChange(async val => {
+          this.plugin.settings[key] = val.trim();
+          await this.save(false);
+        }));
+  }
+
+  toggle(name, key, desc) {
+    new Setting(this.containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .addToggle(toggle => toggle
+        .setValue(this.plugin.settings[key])
+        .onChange(async val => {
+          this.plugin.settings[key] = val;
+          await this.save(false);
+        }));
+  }
+
   display() {
     const { containerEl } = this;
-    const uiLang = this.plugin.getUiLang();
-    const t = I18N[uiLang];
+    const lang = this.plugin.getUiLang();
+    const t = I18N[lang];
+    const settings = this.plugin.settings;
+    this.lang = lang;
+    this.t = t;
 
     containerEl.empty();
-    containerEl.addClass('nora-settings');
+    containerEl.addClass('nora-settings', 'nora-ui');
     containerEl.toggleClass('nora-rtl', t.dir === 'rtl');
     containerEl.toggleClass('nora-ltr', t.dir === 'ltr');
+    containerEl.setAttribute('dir', t.dir);
 
-    containerEl.createEl('h2', { text: t.settingsHeading });
+    this.renderHero(containerEl);
 
+    this.heading(t.secLanguage);
     new Setting(containerEl)
       .setName(t.setUiLangName)
       .setDesc(t.setUiLangDesc)
@@ -33,265 +92,171 @@ class NoraSettingTab extends PluginSettingTab {
         .addOption('fa', 'فارسی (Persian)')
         .addOption('en', 'English')
         .addOption('auto', t.setUiLangAuto)
-        .setValue(this.plugin.settings.uiLanguage)
+        .setValue(settings.uiLanguage)
         .onChange(async val => {
-          this.plugin.settings.uiLanguage = val;
-          await this.plugin.saveSettings();
-          this.plugin.refreshOpenPreviews();
+          settings.uiLanguage = val;
+          await this.save(true);
           this.display();
         }));
+    this.dropdown(t.setReaderLangName, 'readerLanguage', t.readerLangs, { desc: t.setReaderLangDesc, preview: true });
 
-    new Setting(containerEl)
-      .setName(t.setReaderLangName)
-      .setDesc(t.setReaderLangDesc)
-      .addDropdown(dd => {
-        t.readerLangs.forEach(([v, label]) => dd.addOption(v, label));
-        return dd.setValue(this.plugin.settings.readerLanguage)
-          .onChange(async val => {
-            this.plugin.settings.readerLanguage = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
+    this.heading(t.secThemes);
+    this.themeCard = containerEl.createDiv({ cls: 'nora-theme-hero' });
+    this.renderThemeCard();
+    this.renderCssSettings();
+
+    this.heading(t.secAppearance);
+    this.dropdown(t.setThemeName, 'theme', [['light', t.optLight], ['dark', t.optDark]]);
+    this.dropdown(t.setPaletteName, 'palette', t.palettes);
+    this.dropdown(t.setCoverName, 'coverStyle', t.covers);
+    this.dropdown(t.setReadingModeName, 'readingMode', t.readingModes, { preview: true });
+    this.dropdown(t.setFontFamilyName, 'fontFamily', t.fontFamilies, { preview: true });
+    this.dropdown(t.fieldFontSize, 'fontSize', t.fontSizes, { preview: true, parse: Number });
+    this.dropdown(t.fieldWidth, 'width', t.widths, { preview: true });
+    this.dropdown(t.setDirName, 'direction', t.directions);
+    this.text(t.setDocTypeName, 'docType', t.setDocTypeDesc, t.phDocType);
+
+    this.heading(t.secOutput);
+    this.text(t.setFolderName, 'exportFolder', t.setFolderDesc, t.setFolderPh);
+    this.toggle(t.setEmbedName, 'embedAttachments', t.setEmbedDesc);
+    this.toggle(t.setOpenName, 'openAfterExport', t.setOpenDesc);
+    this.toggle(t.setSaveFrontmatterName, 'saveMetadataToFrontmatter', t.setSaveFrontmatterDesc);
+    this.dropdown(t.setChapterHeadingName, 'chapterHeadingLevel', [1, 2, 3, 4, 5, 6].map(n => [String(n), `H${n}`]), { desc: t.setChapterHeadingDesc });
+
+    this.addGuidesSection(containerEl);
+    this.addSupportSection(containerEl, lang === 'fa');
+  }
+
+  renderHero(container) {
+    const t = this.t;
+    const hero = container.createDiv({ cls: 'nora-settings-hero' });
+    hero.createDiv({ cls: 'nora-logo', text: t.logoChar, attr: { 'aria-hidden': 'true' } });
+    const titles = hero.createDiv({ cls: 'nora-head-titles' });
+    const name = titles.createDiv({ cls: 'nora-settings-name' });
+    name.createSpan({ text: 'Nora HTML Exporter' });
+    name.createSpan({ cls: 'nora-badge', text: `v${this.plugin.manifest.version}`, attr: { dir: 'ltr' } });
+    titles.createEl('p', { text: t.settingsTagline });
+    const actions = hero.createDiv({ cls: 'nora-head-actions' });
+    button(actions, { label: t.userGuide, iconName: 'book-open', cls: 'is-chip', onClick: () => void this.plugin.openPluginGuide(this.lang) });
+    button(actions, { label: t.changelogButton, iconName: 'sparkles', cls: 'is-chip', onClick: () => new NoraChangelogModal(this.app, this.lang, this.plugin).open() });
+  }
+
+  async useTheme(path) {
+    this.plugin.settings.customCssPath = path;
+    await this.save(true);
+    if (!this.themeCard) return;
+    this.renderThemeCard();
+    await this.populateSnippets();
+  }
+
+  openGallery(file) {
+    new NoraSnippetBrowserModal(this.app, this.plugin, path => this.useTheme(path), file).open();
+  }
+
+  renderThemeCard() {
+    const t = this.t;
+    const card = this.themeCard;
+    const settings = this.plugin.settings;
+    card.empty();
+    const activeFile = settings.customCssPath ? settings.customCssPath.split('/').pop() : '';
+    const active = BUILTIN_THEMES.find(theme => theme.file === activeFile);
+
+    const head = card.createDiv({ cls: 'nora-theme-hero-head' });
+    themeThumb(head, themeLook(active ? active.css : '').light);
+    const titles = head.createDiv({ cls: 'nora-theme-hero-text' });
+    titles.createDiv({ cls: 'nora-theme-hero-title', text: t.setRemoteSnippetsName });
+    titles.createDiv({ cls: 'nora-theme-hero-desc', text: t.setRemoteSnippetsDesc });
+    const name = activeThemeName(settings, this.lang, t);
+    titles.createDiv({ cls: 'nora-theme-hero-current', text: name ? t.themeCardActive(name) : t.themeCardNone });
+    button(head, { label: t.setRemoteSnippetsBrowse, iconName: 'palette', cls: 'primary', onClick: () => this.openGallery() });
+
+    const strip = card.createDiv({ cls: 'nora-theme-strip' });
+    for (const theme of BUILTIN_THEMES) {
+      const info = themeInfo(theme.file, this.lang);
+      const isActive = settings.customCssPath === snippetPath(this.app, theme.file);
+      const item = strip.createEl('button', {
+        cls: `nora-theme-mini${isActive ? ' is-active' : ''}`,
+        attr: { type: 'button', 'aria-label': info.name, 'aria-pressed': String(isActive) }
       });
+      themeThumb(item, themeLook(theme.css).light);
+      item.createSpan({ text: info.name });
+      item.addEventListener('click', () => this.openGallery(theme.file));
+    }
+  }
 
-    new Setting(containerEl)
-      .setName(t.setFolderName)
-      .setDesc(t.setFolderDesc)
-      .addText(text => text
-        .setPlaceholder(t.setFolderPh)
-        .setValue(this.plugin.settings.exportFolder)
-        .onChange(async val => {
-          this.plugin.settings.exportFolder = val.trim();
-          await this.plugin.saveSettings();
-        }));
+  async populateSnippets() {
+    const dd = this.cssDropdown;
+    if (!dd) return;
+    const current = this.plugin.settings.customCssPath || '';
+    const snippets = await listVaultCssSnippets(this.app);
+    dd.selectEl.empty();
+    dd.addOption('', this.t.setCustomCssNone);
+    for (const item of snippets) dd.addOption(item.path, item.label);
+    if (current && !snippets.some(item => item.path === current)) dd.addOption(current, `⚠️ ${current}`);
+    dd.setValue(current);
+  }
 
-    new Setting(containerEl)
-      .setName(t.setDocTypeName)
-      .setDesc(t.setDocTypeDesc)
-      .addText(text => text
-        .setPlaceholder(t.phDocType)
-        .setValue(this.plugin.settings.docType)
-        .onChange(async val => {
-          this.plugin.settings.docType = val.trim();
-          await this.plugin.saveSettings();
-        }));
-
-    new Setting(containerEl)
-      .setName(t.setThemeName)
-      .addDropdown(dd => dd
-        .addOption('light', t.optLight)
-        .addOption('dark', t.optDark)
-        .setValue(this.plugin.settings.theme)
-        .onChange(async val => {
-          this.plugin.settings.theme = val;
-          await this.plugin.saveSettings();
-        }));
-
-    new Setting(containerEl)
-      .setName(t.setPaletteName)
-      .addDropdown(dd => {
-        t.palettes.forEach(([v, label]) => dd.addOption(v, label));
-        return dd.setValue(this.plugin.settings.palette)
-          .onChange(async val => {
-            this.plugin.settings.palette = val;
-            await this.plugin.saveSettings();
-          });
-      });
-
-    new Setting(containerEl)
-      .setName(t.setCoverName)
-      .addDropdown(dd => {
-        t.covers.forEach(([v, label]) => dd.addOption(v, label));
-        return dd.setValue(this.plugin.settings.coverStyle)
-          .onChange(async val => {
-            this.plugin.settings.coverStyle = val;
-            await this.plugin.saveSettings();
-          });
-      });
-
-    new Setting(containerEl)
-      .setName(t.setDirName)
-      .addDropdown(dd => {
-        t.directions.forEach(([v, label]) => dd.addOption(v, label));
-        return dd.setValue(this.plugin.settings.direction)
-          .onChange(async val => {
-            this.plugin.settings.direction = val;
-            await this.plugin.saveSettings();
-          });
-      });
-
-    new Setting(containerEl)
-      .setName(t.setFontFamilyName)
-      .addDropdown(dd => {
-        t.fontFamilies.forEach(([v, label]) => dd.addOption(v, label));
-        return dd.setValue(this.plugin.settings.fontFamily || 'Vazirmatn')
-          .onChange(async val => {
-            this.plugin.settings.fontFamily = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-      });
-
-    new Setting(containerEl)
-      .setName(t.setReadingModeName)
-      .addDropdown(dd => {
-        t.readingModes.forEach(([v, label]) => dd.addOption(v, label));
-        return dd.setValue(this.plugin.settings.readingMode || 'paginated')
-          .onChange(async val => {
-            this.plugin.settings.readingMode = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
-          });
-      });
-
-    new Setting(containerEl)
-      .setName(t.setEmbedName)
-      .setDesc(t.setEmbedDesc)
-      .addToggle(toggle => toggle
-        .setValue(this.plugin.settings.embedAttachments)
-        .onChange(async val => {
-          this.plugin.settings.embedAttachments = val;
-          await this.plugin.saveSettings();
-        }));
-
-    new Setting(containerEl)
-      .setName(t.setOpenName)
-      .setDesc(t.setOpenDesc)
-      .addToggle(toggle => toggle
-        .setValue(this.plugin.settings.openAfterExport)
-        .onChange(async val => {
-          this.plugin.settings.openAfterExport = val;
-          await this.plugin.saveSettings();
-        }));
-
-    new Setting(containerEl)
-      .setName(t.setSaveFrontmatterName)
-      .setDesc(t.setSaveFrontmatterDesc)
-      .addToggle(toggle => toggle
-        .setValue(this.plugin.settings.saveMetadataToFrontmatter)
-        .onChange(async val => {
-          this.plugin.settings.saveMetadataToFrontmatter = val;
-          await this.plugin.saveSettings();
-        }));
-
-    new Setting(containerEl)
-      .setName(t.setChapterHeadingName)
-      .setDesc(t.setChapterHeadingDesc)
-      .addDropdown(dd => {
-        for (let level = 1; level <= 6; level++) {
-          dd.addOption(String(level), `H${level}`);
-        }
-        return dd.setValue(String(this.plugin.settings.chapterHeadingLevel || '1'))
-          .onChange(async val => {
-            this.plugin.settings.chapterHeadingLevel = val;
-            await this.plugin.saveSettings();
-          });
-      });
-
-    const cssFileSetting = new Setting(containerEl)
+  renderCssSettings() {
+    const t = this.t;
+    const settings = this.plugin.settings;
+    new Setting(this.containerEl)
       .setName(t.setCustomCssFileName)
-      .setDesc(t.setCustomCssFileDesc);
-
-    let cssDropdown = null;
-    const populateSnippets = async () => {
-      if (!cssDropdown) return;
-      const selectEl = cssDropdown.selectEl;
-      const currentVal = this.plugin.settings.customCssPath || '';
-      const snippets = await listVaultCssSnippets(this.app);
-      selectEl.empty();
-      cssDropdown.addOption('', t.setCustomCssNone);
-      let foundCurrent = !currentVal;
-      for (const item of snippets) {
-        cssDropdown.addOption(item.path, item.label);
-        if (item.path === currentVal) foundCurrent = true;
-      }
-      if (currentVal && !foundCurrent) {
-        cssDropdown.addOption(currentVal, `⚠️ ${currentVal}`);
-      }
-      cssDropdown.setValue(currentVal);
-    };
-
-    cssFileSetting
+      .setDesc(t.setCustomCssFileDesc)
       .addDropdown(dd => {
-        cssDropdown = dd;
+        this.cssDropdown = dd;
+        const current = settings.customCssPath || '';
         dd.addOption('', t.setCustomCssNone);
-        const currentVal = this.plugin.settings.customCssPath || '';
-        if (currentVal) dd.addOption(currentVal, currentVal);
-        dd.setValue(currentVal);
+        if (current) dd.addOption(current, current);
+        dd.setValue(current);
         dd.onChange(async val => {
-          this.plugin.settings.customCssPath = val;
-          await this.plugin.saveSettings();
-          this.plugin.refreshOpenPreviews();
+          settings.customCssPath = val;
+          await this.save(true);
+          this.renderThemeCard();
         });
-        return dd;
       })
       .addExtraButton(btn => btn
         .setIcon('refresh-cw')
         .setTooltip(t.setCustomCssRefresh)
-        .onClick(() => { void populateSnippets(); }));
+        .onClick(() => { void this.populateSnippets(); }));
+    void this.populateSnippets();
 
-    void populateSnippets();
-
-    new Setting(containerEl)
-      .setName(t.setRemoteSnippetsName)
-      .setDesc(t.setRemoteSnippetsDesc)
-      .addButton(button => button.setButtonText(t.setRemoteSnippetsBrowse).setCta().onClick(() => new NoraSnippetBrowserModal(this.app, this.plugin, async path => {
-        this.plugin.settings.customCssPath = path;
-        await this.plugin.saveSettings();
-        this.plugin.refreshOpenPreviews();
-        this.display();
-      }).open()));
-
-    new Setting(containerEl)
+    new Setting(this.containerEl)
       .setName(t.setCustomCssName)
       .setDesc(t.setCustomCssDesc)
-      .addTextArea(text => {
-        text
+      .setClass('nora-css-setting')
+      .addTextArea(area => {
+        area
           .setPlaceholder(t.setCustomCssPh)
-          .setValue(this.plugin.settings.customCss || '')
+          .setValue(settings.customCss || '')
           .onChange(async val => {
-            this.plugin.settings.customCss = val;
-            await this.plugin.saveSettings();
-            this.plugin.refreshOpenPreviews();
+            settings.customCss = val;
+            await this.save(false);
+            this.refreshPreviewsSoon();
           });
-        text.inputEl.rows = 6;
-        text.inputEl.dir = 'ltr';
-        text.inputEl.style.width = '100%';
-        text.inputEl.style.minWidth = '240px';
-        text.inputEl.style.fontFamily = 'var(--font-monospace, ui-monospace, SFMono-Regular, Consolas, monospace)';
-        text.inputEl.style.fontSize = '12px';
-        return text;
+        area.inputEl.rows = 7;
+        area.inputEl.dir = 'ltr';
+        area.inputEl.spellcheck = false;
       });
-
-    this.addGuidesSection(containerEl, uiLang === 'fa');
-    this.addSupportSection(containerEl, uiLang === 'fa');
   }
 
-  addGuidesSection(container, fa) {
-    const t = I18N[fa ? 'fa' : 'en'];
+  addGuidesSection(container) {
+    const t = this.t;
     const root = container.createDiv({ cls: 'nora-guides' });
-    root.setAttribute('dir', fa ? 'rtl' : 'ltr');
     root.createEl('h3', { cls: 'nora-guides-heading', text: t.guideHeading });
     root.createEl('p', { cls: 'nora-guides-desc', text: t.guideIntro });
     const actions = root.createDiv({ cls: 'nora-guide-actions' });
     const guides = [
-      { label: t.guideFa, lang: 'fa', primary: fa },
-      { label: t.guideEn, lang: 'en', primary: !fa }
+      { label: t.guideFa, lang: 'fa' },
+      { label: t.guideEn, lang: 'en' }
     ];
     for (const guide of guides) {
-      const btn = actions.createEl('button', {
-        cls: guide.primary ? 'nora-guide-button primary' : 'nora-guide-button',
-        text: guide.label
+      button(actions, {
+        label: guide.label,
+        iconName: 'book-open',
+        cls: guide.lang === this.lang ? 'primary' : '',
+        onClick: () => { void this.plugin.openPluginGuide(guide.lang); }
       });
-      btn.type = 'button';
-      btn.setAttribute('aria-label', guide.label);
-      btn.addEventListener('click', () => { void this.plugin.openPluginGuide(guide.lang); });
     }
-    const row = root.createDiv({ cls: 'nora-changelog-row' });
-    row.createSpan({ cls: 'nora-changelog-label', text: t.changelogTitle });
-    const button = row.createEl('button', { cls: 'nora-changelog-button', text: t.changelogButton });
-    button.type = 'button';
-    button.addEventListener('click', () => new NoraChangelogModal(this.app, this.plugin.getUiLang()).open());
   }
 
   addSupportSection(container, fa) {
@@ -326,10 +291,10 @@ class NoraSettingTab extends PluginSettingTab {
     const copy = donation.createDiv({ cls: 'nora-donation-copy' });
     copy.createEl('h4', { cls: 'nora-donation-title', text: t.supportDonationTitle });
     copy.createEl('p', { cls: 'nora-donation-desc', text: t.supportDonationDesc });
-    const button = donation.createEl('a', { cls: 'nora-donation-button', text: t.supportDonate });
-    button.href = this.plugin.manifest.fundingUrl || 'https://reymit.ir/singhaf9270';
-    button.setAttribute('target', '_blank');
-    button.setAttribute('rel', 'noopener noreferrer');
+    const link = donation.createEl('a', { cls: 'nora-donation-button', text: t.supportDonate });
+    link.href = this.plugin.manifest.fundingUrl || 'https://reymit.ir/singhaf9270';
+    link.setAttribute('target', '_blank');
+    link.setAttribute('rel', 'noopener noreferrer');
   }
 }
 

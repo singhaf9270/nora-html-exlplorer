@@ -1,7 +1,10 @@
 'use strict';
 
+const { PALETTE_SWATCHES } = require('../constants');
+
 const { resolveReaderLang } = require('../utils/language');
 const { cleanTitle, esc, stripFrontmatter } = require('../utils/text');
+const { stripHiddenSyntax } = require('../utils/preprocess');
 const { shortHash } = require('../utils/hash');
 const { calcStats, buildMetaChipsHtml } = require('../metadata/stats');
 const { renderMarkdown } = require('../markdown/render');
@@ -32,8 +35,9 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
   const initReadingMode = ['scroll', 'book', 'focus'].includes(options.readingMode) ? options.readingMode : 'paginated';
   const splitMarkedChaptersOnly = options.splitMarkedChaptersOnly === true;
   const maxW = initWidth === '100%' ? '100%' : initWidth + 'px';
-  const bodyMd = stripFrontmatter(mdText);
-  const rendered = renderMarkdown(mdText, { forExport: options.forExport !== false, attachmentsMap, lang, mermaidMap, mathMap, autoDir });
+  // Comments and block IDs never reach the exported file.
+  const bodyMd = stripHiddenSyntax(stripFrontmatter(mdText));
+  const rendered = renderMarkdown(bodyMd, { forExport: options.forExport !== false, attachmentsMap, lang, mermaidMap, mathMap, autoDir });
   const content = rendered.html;
   const footnotes = rendered.footnotes;
   const title = cleanTitle(options.title) || (bodyMd.match(/^#\s+(.+)$/m) || [])[1] || r.defaultTitle;
@@ -49,24 +53,17 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
   const safeTitle = esc(title);
   const safeDocType = esc(meta.docType);
   const metaHtml = buildMetaChipsHtml(meta, stats, lang);
-  const bookUid = shortHash(title + '::' + bodyMd.slice(0, 500));
+  const bookUid = shortHash(title + '::' + stripFrontmatter(mdText).slice(0, 500));
+  // Highlights, bookmarks and task checks must survive edits, so their key ignores the text.
+  const noteUid = shortHash(title + '::' + (options.fileName || ''));
 
-  const paletteSwatches = {
-    default: ['#5849c7', '#15948f'],
-    ocean: ['#156fa3', '#129a95'],
-    forest: ['#227a56', '#a47f2f'],
-    sunset: ['#c2513d', '#c78328'],
-    royal: ['#393c97', '#be8534'],
-    plum: ['#8a3fa8', '#c9507f'],
-    mono: ['#454f5e', '#8a7248']
-  };
 
   const customChipHtml = hasCustomCss
     ? `<button type="button" class="swatch-btn" data-palette-val="custom" title="${esc(customThemeLabel)}"><span class="swatch-dot" style="background:linear-gradient(135deg,#ff5c8a,#ffd166,#00b8a9)"></span><span class="swatch-label">✨ ${esc(customThemeLabel)}</span></button>`
     : '';
 
   const paletteChipsHtml = customChipHtml + t.palettes.map(([v, label]) => {
-    const [c1, c2] = paletteSwatches[v] || ['#5849c7', '#15948f'];
+    const [c1, c2] = PALETTE_SWATCHES[v] || ['#5849c7', '#15948f'];
     return `<button type="button" class="swatch-btn" data-palette-val="${esc(v)}" title="${esc(label)}"><span class="swatch-dot" style="background:linear-gradient(135deg,${c1},${c2})"></span><span class="swatch-label">${esc(label)}</span></button>`;
   }).join('');
 
@@ -107,6 +104,11 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
     clearAllMarks: r.clearAllMarks,
     clearAllConfirm: r.clearAllConfirm,
     delMarkTitle: r.delMarkTitle,
+    dialogCancel: r.dialogCancel,
+    dialogSave: r.dialogSave,
+    dialogDelete: r.dialogDelete,
+    dialogClose: r.dialogClose,
+    noteDialogTitle: r.noteDialogTitle,
     alertBookmarkSection: r.alertBookmarkSection,
     alertAnnotateSection: r.alertAnnotateSection,
     alertSelectText: r.alertSelectText,
@@ -326,7 +328,7 @@ function buildStandaloneHtml(mdText, options, attachmentsMap, mermaidMap = null,
   <button id="next">${esc(r.next)}</button>
 </div>
 <script>
-${buildReaderScript({ readerStrings, footnotes, bookUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette })}${scriptClose}
+${buildReaderScript({ readerStrings, footnotes, bookUid, noteUid, meta, dark, initPalette, initCover, size, initWidth, initReadingMode, content, splitMarkedChaptersOnly, hasCustomCss, customCssText, options, fallbackPalette })}${scriptClose}
 </body>
 </html>`;
 }

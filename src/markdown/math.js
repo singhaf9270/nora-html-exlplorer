@@ -2,6 +2,7 @@
 
 const { loadMathJax, renderMath, finishRenderMath } = require('obsidian');
 const { stripFrontmatter } = require('../utils/text');
+const { fenceOpen, isFenceClose } = require('../utils/preprocess');
 
 /* =========================================================
    رندر برداری و کاملاً آفلاین فرمول‌های LaTeX (بدون افت کیفیت)
@@ -27,9 +28,10 @@ function collectMathExpressions(md) {
   while (i < lines.length) {
     const t = lines[i].trim();
     // Skip fenced code blocks
-    if (/^```/.test(t)) {
+    const fence = fenceOpen(t);
+    if (fence) {
       i++;
-      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) i++;
+      while (i < lines.length && !isFenceClose(lines[i], fence)) i++;
       if (i < lines.length) i++;
       continue;
     }

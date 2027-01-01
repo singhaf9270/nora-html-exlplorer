@@ -3,6 +3,9 @@
 const { Modal, Notice, TFile, TFolder, normalizePath } = require('obsidian');
 const { fmtNum } = require('../utils/language');
 const { safeFileName } = require('../utils/text');
+const {
+  plain, prepareModal, modalHeader, section, field, textInput, toggle, pill, button, footer, icon, appearanceSection
+} = require('./components');
 const { I18N } = require('../i18n/index');
 
 /* =========================================================
@@ -99,289 +102,244 @@ class NoraFolderExportModal extends Modal {
     this.renderForm();
   }
 
+  getDestBase() {
+    const state = this.state;
+    const base = (state.exportFolder || '').trim() || 'Nora Exports';
+    const folderName = state.folderPath === '/' ? 'Vault-Root' : safeFileName(state.folderPath.split('/').pop());
+    return normalizePath(`${base}/${folderName}`);
+  }
+
+  moveItem(from, to) {
+    if (to < 0 || to >= this.noteItems.length || from === to) return;
+    const [item] = this.noteItems.splice(from, 1);
+    this.noteItems.splice(to, 0, item);
+    this.renderOrderList();
+  }
+
+  refreshStats() {
+    const t = this.t;
+    const count = this.getSelectedOrderedFiles().length;
+    this.countEl.textContent = plain(t.statFolderNotes(fmtNum(count, this.lang)));
+    this.destEl.textContent = plain(t.statExportDest(this.getDestBase()));
+    this.startLabel.textContent = t.btnBuildBook(fmtNum(count, this.lang));
+    this.startBtn.disabled = count === 0 || Boolean(this.busy);
+  }
+
+  renderOrderList() {
+    const t = this.t;
+    const list = this.orderListEl;
+    const scroll = list.scrollTop;
+    list.empty();
+    if (!this.noteItems.length) {
+      list.createDiv({ cls: 'nora-order-empty', text: t.batchNoNotes });
+      this.refreshStats();
+      return;
+    }
+    const basePrefix = this.state.folderPath === '/' ? '' : this.state.folderPath + '/';
+    this.noteItems.forEach((item, idx) => {
+      const row = list.createDiv({ cls: 'nora-order-item' + (item.included ? '' : ' is-excluded'), attr: { draggable: 'true' } });
+      icon(row, 'grip-vertical', 'nora-order-grip');
+      const cb = row.createEl('input', { type: 'checkbox', cls: 'nora-order-cb', attr: { 'aria-label': item.file.basename } });
+      cb.checked = item.included;
+      cb.addEventListener('change', () => {
+        item.included = cb.checked;
+        row.toggleClass('is-excluded', !item.included);
+        this.refreshStats();
+      });
+
+      row.createSpan({ cls: 'nora-order-idx', text: fmtNum(idx + 1, this.lang) });
+      const nameWrap = row.createDiv({ cls: 'nora-order-name' });
+      nameWrap.createSpan({ text: item.file.basename, attr: { dir: 'auto' } });
+      const rel = basePrefix && item.file.path.startsWith(basePrefix) ? item.file.path.slice(basePrefix.length) : item.file.path;
+      if (rel.includes('/')) nameWrap.createSpan({ cls: 'nora-order-sub', text: rel.slice(0, rel.lastIndexOf('/')) });
+
+      const moves = row.createDiv({ cls: 'nora-order-moves' });
+      const move = (iconName, label, to, disabled) => {
+        const btn = moves.createEl('button', { cls: 'nora-order-move-btn', attr: { type: 'button', 'aria-label': label } });
+        icon(btn, iconName);
+        btn.disabled = disabled;
+        btn.addEventListener('click', () => this.moveItem(idx, to));
+      };
+      move('arrow-up', t.btnMoveUp, idx - 1, idx === 0);
+      move('arrow-down', t.btnMoveDown, idx + 1, idx === this.noteItems.length - 1);
+
+      row.addEventListener('dragstart', event => {
+        this.dragIndex = idx;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', item.file.path);
+        row.addClass('is-dragging');
+      });
+      row.addEventListener('dragend', () => {
+        this.dragIndex = null;
+        row.removeClass('is-dragging');
+      });
+      row.addEventListener('dragover', event => {
+        if (this.dragIndex === null || this.dragIndex === undefined) return;
+        event.preventDefault();
+        row.addClass('is-drop-target');
+      });
+      row.addEventListener('dragleave', () => row.removeClass('is-drop-target'));
+      row.addEventListener('drop', event => {
+        if (this.dragIndex === null || this.dragIndex === undefined) return;
+        event.preventDefault();
+        this.moveItem(this.dragIndex, idx);
+      });
+    });
+    list.scrollTop = scroll;
+    this.refreshStats();
+  }
+
   renderForm() {
     const { contentEl } = this;
-    const uiLang = this.plugin.getUiLang();
-    const t = I18N[uiLang];
+    this.lang = this.plugin.getUiLang();
+    const t = I18N[this.lang];
+    this.t = t;
     const state = this.state;
+    const scroll = contentEl.scrollTop;
 
-    contentEl.empty();
-    this.modalEl.addClass('nora-modal');
-    this.modalEl.toggleClass('nora-rtl', t.dir === 'rtl');
-    this.modalEl.toggleClass('nora-ltr', t.dir === 'ltr');
+    prepareModal(this, 'nora-folder-modal', t.dir);
 
-    const header = contentEl.createDiv({ cls: 'nora-modal-header' });
-    header.createDiv({ cls: 'nora-modal-logo', text: t.logoChar });
-    const titleWrap = header.createDiv({ cls: 'nora-modal-title-wrap' });
-    titleWrap.createEl('h2', { text: t.folderModalTitle });
-    titleWrap.createEl('p', { text: t.folderModalDesc });
-
-    const headerActions = header.createDiv({ cls: 'nora-header-actions' });
-    const langBtn = headerActions.createEl('button', {
-      cls: 'nora-lang-switch',
-      text: t.langSwitchLabel,
-      attr: { title: t.langSwitchTitle, type: 'button' }
-    });
-    langBtn.addEventListener('click', async () => {
-      await this.plugin.toggleUiLanguage();
-      this.renderForm();
-    });
-
-    // انتخاب پوشه و محل ذخیره
-    const folderGrid = contentEl.createDiv({ cls: 'nora-grid' });
-    const folderWrap = folderGrid.createDiv({ cls: 'nora-field' });
-    folderWrap.createEl('label', { text: t.fieldSelectFolder });
-    const folderSel = folderWrap.createEl('select');
-    this.getAllFolders().forEach(f => {
-      const label = f.path === '/' ? t.vaultRootLabel : f.path;
-      const opt = folderSel.createEl('option', { value: f.path, text: label });
-      if (f.path === state.folderPath) opt.selected = true;
-    });
-
-    const destWrap = folderGrid.createDiv({ cls: 'nora-field' });
-    destWrap.createEl('label', { text: t.fieldExportFolder });
-    const destInput = destWrap.createEl('input', { type: 'text', attr: { placeholder: t.phExportFolder } });
-    destInput.value = state.exportFolder || '';
-
-    const folderOptsRow = contentEl.createDiv({ cls: 'nora-toggle-row' });
-    const subLabel = folderOptsRow.createEl('label');
-    const subCb = subLabel.createEl('input', { type: 'checkbox' });
-    subCb.checked = state.includeSubfolders;
-    subLabel.appendText(t.toggleSubfolders);
-
-    // آمار زنده فایل‌ها و مسیر خروجی
-    const statsBar = contentEl.createDiv({ cls: 'nora-stats-bar' });
-    const countPill = statsBar.createSpan({ cls: 'nora-stat-pill' });
-    const destPill = statsBar.createSpan({ cls: 'nora-stat-pill' });
-
-    // بخش ترتیب و انتخاب یادداشت‌ها
-    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionNoteOrder });
-    const orderBox = contentEl.createDiv({ cls: 'nora-order-box' });
-    const orderToolbar = orderBox.createDiv({ cls: 'nora-order-toolbar' });
-    const orderListEl = orderBox.createDiv({ cls: 'nora-order-list' });
-
-    // بخش مشخصات جلد و معرفی اثر
-    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionCover });
-    const metaGrid = contentEl.createDiv({ cls: 'nora-grid' });
-
-    const addInput = (parent, label, key, placeholder = '', wide = false, multiline = false, onChangeCb = null) => {
-      const wrap = parent.createDiv({ cls: 'nora-field' + (wide ? ' wide' : '') });
-      wrap.createEl('label', { text: label });
-      const el = multiline
-        ? wrap.createEl('textarea', { attr: { placeholder, rows: '3' } })
-        : wrap.createEl('input', { type: 'text', attr: { placeholder } });
-      el.value = state[key] || '';
-      el.addEventListener('input', () => {
-        state[key] = el.value;
-        if (onChangeCb) onChangeCb(el.value);
-      });
-      return el;
-    };
-
-    const titleInput = addInput(metaGrid, t.fieldTitle, 'title', t.phTitle, false, false, () => { this.userEditedTitle = true; });
-    const fileNameInput = addInput(metaGrid, t.fieldFileName, 'fileName', t.phFileName, false, false, () => { this.userEditedFileName = true; });
-    addInput(metaGrid, t.fieldDocType, 'docType', t.phDocType);
-    addInput(metaGrid, t.fieldAuthor, 'author', t.phAuthor);
-    addInput(metaGrid, t.fieldSubtitle, 'subtitle', t.phSubtitle);
-    addInput(metaGrid, t.fieldCategory, 'category', t.phCategory);
-    addInput(metaGrid, t.fieldYear, 'year', t.phYear);
-    addInput(metaGrid, t.fieldDescription, 'description', t.phDescription, true, true);
-
-    // تنظیمات ظاهر
-    contentEl.createDiv({ cls: 'nora-section-title', text: t.sectionStyle });
-    const styleGrid = contentEl.createDiv({ cls: 'nora-grid-3' });
-
-    const addSelect = (parent, label, key, options, wide = false) => {
-      const wrap = parent.createDiv({ cls: 'nora-field' + (wide ? ' wide' : '') });
-      wrap.createEl('label', { text: label });
-      const sel = wrap.createEl('select');
-      options.forEach(([val, text]) => {
-        const opt = sel.createEl('option', { value: val, text });
-        if (val === state[key]) opt.selected = true;
-      });
-      sel.addEventListener('change', () => { state[key] = sel.value; });
-      return sel;
-    };
-
-    addSelect(styleGrid, t.fieldTheme, 'theme', [['light', t.optLight], ['dark', t.optDark]]);
-    addSelect(styleGrid, t.fieldPalette, 'palette', t.palettes);
-    addSelect(styleGrid, t.fieldCoverStyle, 'coverStyle', t.covers);
-    addSelect(styleGrid, t.fieldDirection, 'direction', t.directions);
-    addSelect(styleGrid, t.fieldFontFamily, 'fontFamily', t.fontFamilies);
-    addSelect(styleGrid, t.fieldFontSize, 'fontSize', t.fontSizes);
-    addSelect(styleGrid, t.fieldWidth, 'width', t.widths);
-    addSelect(styleGrid, t.fieldReadingMode, 'readingMode', t.readingModes);
-    addSelect(styleGrid, t.fieldReaderLang, 'readerLanguage', t.readerLangs);
-
-    const extraRow = contentEl.createDiv({ cls: 'nora-toggle-row' });
-    const embedLabel = extraRow.createEl('label');
-    const embedCb = embedLabel.createEl('input', { type: 'checkbox' });
-    embedCb.checked = state.embedAttachments;
-    embedCb.addEventListener('change', () => { state.embedAttachments = embedCb.checked; });
-    embedLabel.appendText(t.toggleEmbed);
-
-    const openDirLabel = extraRow.createEl('label');
-    const openDirCb = openDirLabel.createEl('input', { type: 'checkbox' });
-    openDirCb.checked = state.openFolderAfter;
-    openDirCb.addEventListener('change', () => { state.openFolderAfter = openDirCb.checked; });
-    openDirLabel.appendText(t.toggleOpenFolder);
-
-    // نوار پیشرفت
-    const progressBox = contentEl.createDiv({ cls: 'nora-progress-box' });
-    const progressText = progressBox.createDiv({ cls: 'nora-progress-text' });
-    const progressTrack = progressBox.createDiv({ cls: 'nora-progress-track' });
-    const progressFill = progressTrack.createDiv({ cls: 'nora-progress-fill' });
-
-    // دکمه‌ها
-    const actions = contentEl.createDiv({ cls: 'nora-actions' });
-    const rightGroup = actions.createDiv({ cls: 'nora-actions-group nora-actions-full' });
-    const startBtn = rightGroup.createEl('button', { cls: 'nora-btn primary', text: t.btnStartBatch });
-
-    const getDestBase = () => {
-      const baseExport = (state.exportFolder || '').trim() || 'Nora Exports';
-      const folderName = state.folderPath === '/' ? 'Vault-Root' : safeFileName(state.folderPath.split('/').pop());
-      return normalizePath(`${baseExport}/${folderName}`);
-    };
-
-    const refreshStats = () => {
-      const selectedCount = this.getSelectedOrderedFiles().length;
-      countPill.textContent = t.statFolderNotes(fmtNum(selectedCount, uiLang));
-      destPill.textContent = t.statExportDest(getDestBase());
-      startBtn.disabled = selectedCount === 0;
-    };
-
-    const renderOrderList = () => {
-      orderListEl.empty();
-      if (!this.noteItems.length) {
-        orderListEl.createDiv({ cls: 'nora-order-empty', text: t.batchNoNotes });
-        refreshStats();
-        return;
-      }
-      const basePrefix = state.folderPath === '/' ? '' : state.folderPath + '/';
-      this.noteItems.forEach((item, idx) => {
-        const row = orderListEl.createDiv({ cls: 'nora-order-item' + (item.included ? '' : ' is-excluded') });
-        const cb = row.createEl('input', { type: 'checkbox', cls: 'nora-order-cb' });
-        cb.checked = item.included;
-        cb.addEventListener('change', () => {
-          item.included = cb.checked;
-          row.toggleClass('is-excluded', !item.included);
-          refreshStats();
-        });
-
-        row.createSpan({ cls: 'nora-order-idx', text: fmtNum(idx + 1, uiLang) });
-        const nameWrap = row.createDiv({ cls: 'nora-order-name' });
-        nameWrap.createSpan({ text: item.file.basename });
-        const rel = basePrefix && item.file.path.startsWith(basePrefix)
-          ? item.file.path.slice(basePrefix.length)
-          : item.file.path;
-        if (rel.includes('/')) {
-          nameWrap.createSpan({ cls: 'nora-order-sub', text: rel.slice(0, rel.lastIndexOf('/')) });
+    modalHeader(contentEl, {
+      logo: t.logoChar,
+      title: t.folderModalTitle,
+      subtitle: t.folderModalDesc,
+      actions: [{
+        label: this.lang === 'fa' ? 'English' : 'فارسی',
+        iconName: 'languages',
+        title: t.langSwitchTitle,
+        onClick: async () => {
+          await this.plugin.toggleUiLanguage();
+          this.renderForm();
         }
+      }]
+    });
 
-        const moveBtns = row.createDiv({ cls: 'nora-order-moves' });
-        const upBtn = moveBtns.createEl('button', {
-          cls: 'nora-order-move-btn',
-          text: '↑',
-          attr: { type: 'button', title: t.btnMoveUp }
-        });
-        upBtn.disabled = idx === 0;
-        upBtn.addEventListener('click', () => {
-          if (idx <= 0) return;
-          const tmp = this.noteItems[idx - 1];
-          this.noteItems[idx - 1] = this.noteItems[idx];
-          this.noteItems[idx] = tmp;
-          renderOrderList();
-        });
+    // انتخاب پوشه و یادداشت‌ها
+    const source = section(contentEl, t.sectionNoteOrder, 'folder');
+    const sourceGrid = source.createDiv({ cls: 'nora-grid' });
+    const folderSel = field(sourceGrid, t.fieldSelectFolder).createEl('select', { cls: 'dropdown' });
+    for (const folder of this.getAllFolders()) {
+      folderSel.createEl('option', { value: folder.path, text: folder.path === '/' ? t.vaultRootLabel : folder.path });
+    }
+    folderSel.value = state.folderPath;
+    this.folderSel = folderSel;
+    textInput(sourceGrid, t.fieldExportFolder, state, 'exportFolder', { placeholder: t.phExportFolder, onInput: () => this.refreshStats() });
+    toggle(source.createDiv({ cls: 'nora-toggles' }), {
+      label: t.toggleSubfolders,
+      checked: state.includeSubfolders,
+      onChange: v => {
+        state.includeSubfolders = v;
+        this.syncNoteItems();
+        this.renderOrderList();
+      }
+    });
 
-        const downBtn = moveBtns.createEl('button', {
-          cls: 'nora-order-move-btn',
-          text: '↓',
-          attr: { type: 'button', title: t.btnMoveDown }
-        });
-        downBtn.disabled = idx === this.noteItems.length - 1;
-        downBtn.addEventListener('click', () => {
-          if (idx >= this.noteItems.length - 1) return;
-          const tmp = this.noteItems[idx + 1];
-          this.noteItems[idx + 1] = this.noteItems[idx];
-          this.noteItems[idx] = tmp;
-          renderOrderList();
-        });
-      });
-      refreshStats();
-    };
+    const orderBox = source.createDiv({ cls: 'nora-order-box' });
+    const toolbar = orderBox.createDiv({ cls: 'nora-order-toolbar' });
+    this.orderListEl = orderBox.createDiv({ cls: 'nora-order-list' });
+    const pills = source.createDiv({ cls: 'nora-pills' });
+    this.countEl = pill(pills, 'list', '');
+    this.destEl = pill(pills, 'folder', '');
 
-    const addSortBtn = (label, comparator) => {
-      const btn = orderToolbar.createEl('button', { cls: 'nora-order-sort-btn', text: label, attr: { type: 'button' } });
+    const mtime = item => (item.file.stat ? item.file.stat.mtime : 0);
+    const byName = (a, b) => a.file.basename.localeCompare(b.file.basename, undefined, { numeric: true });
+    const sorters = [
+      [t.sortAlphaAsc, byName],
+      [t.sortAlphaDesc, (a, b) => byName(b, a)],
+      [t.sortMtimeDesc, (a, b) => mtime(b) - mtime(a)],
+      [t.sortMtimeAsc, (a, b) => mtime(a) - mtime(b)]
+    ];
+    for (const [label, comparator] of sorters) {
+      const btn = toolbar.createEl('button', { cls: 'nora-order-sort-btn', text: label, attr: { type: 'button' } });
       btn.addEventListener('click', () => {
         this.noteItems.sort(comparator);
-        renderOrderList();
+        this.renderOrderList();
       });
-    };
-    addSortBtn(t.sortAlphaAsc, (a, b) => a.file.basename.localeCompare(b.file.basename, undefined, { numeric: true }));
-    addSortBtn(t.sortAlphaDesc, (a, b) => b.file.basename.localeCompare(a.file.basename, undefined, { numeric: true }));
-    addSortBtn(t.sortMtimeDesc, (a, b) => (b.file.stat ? b.file.stat.mtime : 0) - (a.file.stat ? a.file.stat.mtime : 0));
-    addSortBtn(t.sortMtimeAsc, (a, b) => (a.file.stat ? a.file.stat.mtime : 0) - (b.file.stat ? b.file.stat.mtime : 0));
-
-    const toggleAllBtn = orderToolbar.createEl('button', { cls: 'nora-order-sort-btn', text: t.toggleSelectAll, attr: { type: 'button' } });
-    toggleAllBtn.addEventListener('click', () => {
+    }
+    const toggleAll = toolbar.createEl('button', { cls: 'nora-order-sort-btn is-end', text: t.toggleSelectAll, attr: { type: 'button' } });
+    toggleAll.addEventListener('click', () => {
       const allChecked = this.noteItems.every(x => x.included);
-      this.noteItems.forEach(x => { x.included = !allChecked; });
-      renderOrderList();
+      for (const item of this.noteItems) item.included = !allChecked;
+      this.renderOrderList();
     });
 
-    destInput.addEventListener('input', () => {
-      state.exportFolder = destInput.value;
-      refreshStats();
-    });
+    // مشخصات جلد
+    const cover = section(contentEl, t.sectionCover, 'book-open').createDiv({ cls: 'nora-grid' });
+    const titleInput = textInput(cover, t.fieldTitle, state, 'title', { placeholder: t.phTitle, wide: true, onInput: () => { this.userEditedTitle = true; } });
+    textInput(cover, t.fieldSubtitle, state, 'subtitle', { placeholder: t.phSubtitle, wide: true });
+    textInput(cover, t.fieldAuthor, state, 'author', { placeholder: t.phAuthor });
+    textInput(cover, t.fieldCategory, state, 'category', { placeholder: t.phCategory });
+    textInput(cover, t.fieldDocType, state, 'docType', { placeholder: t.phDocType });
+    textInput(cover, t.fieldYear, state, 'year', { placeholder: t.phYear });
+    textInput(cover, t.fieldDescription, state, 'description', { placeholder: t.phDescription, wide: true, multiline: true });
+
+    appearanceSection(contentEl, { t, lang: this.lang, state, settings: this.plugin.settings });
+
+    const output = section(contentEl, t.sectionOutput, 'download');
+    const outputGrid = output.createDiv({ cls: 'nora-grid' });
+    const fileNameInput = textInput(outputGrid, t.fieldFileName, state, 'fileName', { placeholder: t.phFileName, wide: true, onInput: () => { this.userEditedFileName = true; } });
+    const toggles = output.createDiv({ cls: 'nora-toggles' });
+    toggle(toggles, { label: t.toggleEmbed, checked: state.embedAttachments, onChange: v => { state.embedAttachments = v; } });
+    toggle(toggles, { label: t.toggleOpenFolder, checked: state.openFolderAfter, onChange: v => { state.openFolderAfter = v; } });
+
+    // نوار پایین: پیشرفت و دکمهٔ ساخت
+    const bar = footer(contentEl);
+    const progressBox = bar.bar.createDiv({ cls: 'nora-progress-box' });
+    bar.bar.prepend(progressBox);
+    const progressText = progressBox.createDiv({ cls: 'nora-progress-text' });
+    const progressFill = progressBox.createDiv({ cls: 'nora-progress-track' }).createDiv({ cls: 'nora-progress-fill' });
+    this.startBtn = button(bar.end, { label: '', iconName: 'book-open', cls: 'primary', onClick: () => void this.start(progressBox, progressText, progressFill) });
+    this.startLabel = this.startBtn.querySelector('.nora-btn-label');
+
     folderSel.addEventListener('change', () => {
       state.folderPath = folderSel.value;
-      const newLabel = state.folderPath === '/' ? 'Vault' : state.folderPath.split('/').pop();
+      const label = state.folderPath === '/' ? 'Vault' : state.folderPath.split('/').pop();
       if (!this.userEditedTitle) {
-        state.title = newLabel || 'Nora Collection';
+        state.title = label || 'Nora Collection';
         titleInput.value = state.title;
       }
       if (!this.userEditedFileName) {
-        state.fileName = safeFileName(newLabel || 'Nora-Collection') + '-Complete';
+        state.fileName = safeFileName(label || 'Nora-Collection') + '-Complete';
         fileNameInput.value = state.fileName;
       }
       this.syncNoteItems();
-      renderOrderList();
-    });
-    subCb.addEventListener('change', () => {
-      state.includeSubfolders = subCb.checked;
-      this.syncNoteItems();
-      renderOrderList();
+      this.renderOrderList();
     });
 
-    renderOrderList();
+    this.renderOrderList();
+    contentEl.scrollTop = scroll;
+  }
 
-    startBtn.addEventListener('click', async () => {
-      const files = this.getSelectedOrderedFiles();
-      if (!files.length) {
-        new Notice(t.batchNoNotes);
-        return;
-      }
+  async start(progressBox, progressText, progressFill) {
+    const t = this.t;
+    const state = this.state;
+    const files = this.getSelectedOrderedFiles();
+    if (!files.length) {
+      new Notice(t.batchNoNotes);
+      return;
+    }
+    this.busy = true;
+    this.startBtn.disabled = true;
+    this.folderSel.disabled = true;
+    progressBox.addClass('active');
 
-      startBtn.disabled = true;
-      folderSel.disabled = true;
-      progressBox.addClass('active');
-
-      try {
-        await this.plugin.exportMergedFolder(files, state, {
-          folderPath: state.folderPath,
-          onProgress: (index, total, file) => {
-            progressText.textContent = t.batchProgress(fmtNum(index, uiLang), fmtNum(total, uiLang), file.basename);
-            progressFill.style.width = `${Math.round((index / total) * 100)}%`;
-          }
-        });
-        this.close();
-      } catch (err) {
-        console.error('[Nora HTML Exporter] Merged folder export error:', err);
-        new Notice(t.noticeError(err.message || err));
-        startBtn.disabled = false;
-        folderSel.disabled = false;
-      }
-    });
+    try {
+      await this.plugin.exportMergedFolder(files, state, {
+        folderPath: state.folderPath,
+        onProgress: (index, total, file) => {
+          progressText.textContent = t.batchProgress(fmtNum(index, this.lang), fmtNum(total, this.lang), file.basename);
+          progressFill.style.width = `${Math.round((index / total) * 100)}%`;
+        }
+      });
+      this.close();
+    } catch (err) {
+      console.error('[Nora HTML Exporter] Merged folder export error:', err);
+      new Notice(t.noticeError(err.message || err));
+      this.startBtn.disabled = false;
+      this.folderSel.disabled = false;
+    } finally {
+      this.busy = false;
+    }
   }
 
   onClose() {
