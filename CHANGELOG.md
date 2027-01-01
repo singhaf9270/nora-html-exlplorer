@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.6
+
+### Fixes
+- Community Plugins manifest description no longer includes the product name, so the community listing review passes.
+
 ## 1.3.5
 
 ### Theme gallery
