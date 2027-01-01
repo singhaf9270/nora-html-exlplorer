@@ -2494,20 +2494,22 @@ button,input,select{font-family:inherit}
 
 /* ===== نوار بالای مینیمال و شیشه‌ای ===== */
 .readerbar{
-  position:sticky;top:10px;z-index:25;max-width:var(--reader-maxw);margin:0 auto 14px;padding:8px 12px;
+  position:sticky;top:10px;z-index:25;width:100%;max-width:var(--reader-maxw);margin:0 auto 14px;padding:8px 12px;
   background:var(--paper);background:color-mix(in srgb,var(--paper) 88%,transparent);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border:1px solid var(--line);border-radius:16px;
-  display:flex;gap:8px;align-items:center;justify-content:space-between;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  container-type:inline-size;container-name:readerbar;
   box-shadow:0 8px 26px rgba(15,20,45,.07);
   transition:max-width .22s ease;
 }
 body.night .readerbar{box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.bar-start,.bar-end{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.bar-center{flex:1;display:flex;justify-content:center;min-width:120px;max-width:260px}
+.bar-start,.bar-end{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%}
+.bar-center{flex:1 1 160px;display:flex;justify-content:center;min-width:130px;max-width:260px}
 .brand{
   font-weight:900;color:var(--accent);font-size:13.5px;cursor:pointer;
   background:none;border:0;padding:5px 6px;border-radius:9px;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;
   transition:background .15s;
 }
 .brand:hover{background:var(--quote-bg)}
@@ -2519,7 +2521,8 @@ body.night .readerbar{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 }
 .search-wrap input:focus{border-color:var(--accent);background:var(--paper)}
 .bar-btn{
-  display:inline-flex;align-items:center;gap:5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  flex:0 1 auto;min-width:fit-content;max-width:100%;
   font-size:12px;font-weight:600;border:1px solid var(--line);
   background:var(--paper);color:var(--ink);border-radius:10px;padding:6.5px 10px;
   cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s;
@@ -2533,7 +2536,7 @@ body.night .readerbar{box-shadow:0 10px 30px rgba(0,0,0,.35)}
   color:var(--accent);font-weight:700;
 }
 .bar-btn.settings-trigger:hover{background:color-mix(in srgb,var(--accent) 16%,var(--paper))}
-.hl-indicator{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.18)}
+.hl-indicator{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;border:1px solid rgba(0,0,0,.18)}
 
 .search-status{display:block;max-width:var(--reader-maxw);margin:0 auto 10px;font-size:12px;color:var(--muted);padding:0 6px}
 .search-status:empty{display:none}
@@ -2565,12 +2568,13 @@ body.night .readerbar{box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .set-val{font-size:11.5px;font-weight:700;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 
 .seg-control{
-  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;
+  display:flex;flex-wrap:wrap;gap:4px;
   padding:4px;border-radius:11px;background:var(--bg);border:1px solid var(--line);
 }
 .seg-btn{
-  border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;
-  padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;
+  flex:1 1 auto;min-width:fit-content;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;
+  padding:7px 10px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;
 }
 .seg-btn:hover{color:var(--ink)}
 .seg-btn.active{background:var(--paper);color:var(--accent);box-shadow:0 2px 8px rgba(15,20,45,.08)}
@@ -2614,7 +2618,7 @@ body.night .seg-btn.active{box-shadow:0 2px 8px rgba(0,0,0,.32)}
 .pill-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 body.night .pill-btn.active{color:#121524}
 
-.hl-dots{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.hl-dots{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px}
 .hl-dot{
   width:28px;height:28px;border-radius:50%;border:2px solid transparent;
   background:var(--dot);cursor:pointer;transition:transform .15s,box-shadow .15s;
@@ -2628,7 +2632,8 @@ body.night .pill-btn.active{color:#121524}
   display:flex;gap:8px;flex-wrap:wrap;
 }
 .settings-foot button{
-  flex:1;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
+  flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  padding:9px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
   border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .15s,color .15s;
 }
 .settings-foot button:hover{border-color:var(--accent);color:var(--accent)}
@@ -2707,14 +2712,15 @@ body.focus-mode .article pre,body.focus-mode .article table,body.focus-mode .art
 @media(max-width:600px){body.focus-mode .book-viewport>.article{padding:28px 20px 52px;max-width:100%;font-size:clamp(16px,4.4vw,var(--reader-font));line-height:1.95}body.focus-mode .article h1{font-size:1.65em}body.focus-mode .article h2{font-size:1.35em;margin-top:1.7em}body.focus-mode .article img,body.focus-mode .article video{max-width:100%;height:auto}}
 .focus-controls{
   position:fixed;z-index:42;inset-inline-start:50%;bottom:max(18px,env(safe-area-inset-bottom));
-  transform:translate(-50%,18px);display:flex;align-items:center;gap:8px;
-  padding:7px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  transform:translate(-50%,18px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+  max-width:calc(100vw - 24px);padding:7px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
   border-radius:999px;background:color-mix(in srgb,var(--paper) 86%,transparent);
   box-shadow:0 10px 34px rgba(0,0,0,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s;
 }
 .focus-controls.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
 .focus-controls button{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;
   min-width:44px;min-height:42px;padding:7px 13px;border:0;border-radius:999px;
   background:transparent;color:var(--ink);font:700 14px/1 var(--reader-family);cursor:pointer;
 }
@@ -2909,8 +2915,8 @@ body.night .article mark.note{background:rgba(56,192,182,.26);color:#d8fffb;bord
 body.night .bm-del:hover{background:rgba(255,107,107,.22);color:#ff8f8f}
 .bm-clear{margin-inline-start:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer}
 .bm-clear:hover{border-color:#d93838;color:#d93838}
-.navrow{max-width:var(--reader-maxw);margin:12px auto 24px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:max-width .22s ease}
-.navrow button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:11px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:13px;transition:border-color .15s,color .15s}
+.navrow{max-width:var(--reader-maxw);margin:12px auto 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;transition:max-width .22s ease}
+.navrow button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:0 1 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:11px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:13px;transition:border-color .15s,color .15s}
 .navrow button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .navrow button:disabled{opacity:.38;cursor:not-allowed}
 .page-indicator{font-size:12.5px;color:var(--muted);font-weight:700}
@@ -3016,7 +3022,8 @@ body.night .nora-mermaid-dark{display:block}
 .mmd-lightbox.open{display:flex}
 .mmd-lb-bar{
   position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:64;
-  display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  padding:6px 10px;border-radius:24px;
   background:rgba(18,22,38,.86);border:1px solid rgba(255,255,255,.18);
   box-shadow:0 8px 28px rgba(0,0,0,.38);direction:ltr;
 }
@@ -3216,14 +3223,16 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
   .nora-mermaid-dark{display:none!important}
 }
 
-@media(max-width:720px){
-  .readerbar{flex-wrap:wrap;gap:8px;padding:9px 10px}
+@container readerbar (max-width: 720px){
   .bar-start{order:1;flex:1 1 100%;min-width:0;justify-content:space-between}
-  .bar-end{order:2;display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;flex:1 1 100%;width:100%;min-width:0}
+  .bar-end{order:2;display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;flex:1 1 100%;width:100%;min-width:0}
   .bar-center{order:3;flex:1 1 100%;width:100%;max-width:none;min-width:0}
-  .bar-end .bar-btn{flex:1 1 0;min-width:0;min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:7px 6px;gap:4px}
+  .bar-end .bar-btn{flex:1 1 44px;min-width:40px;min-height:40px;padding:7px 8px;gap:4px}
   .bar-end .bar-btn.icon-only{padding:7px 6px}
   .btn-label-hide{display:none}
+}
+@media(max-width:720px){
+  .readerbar{gap:8px;padding:9px 10px}
 }
 @media(max-width:600px){
   body{padding:8px}
@@ -3236,11 +3245,11 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
   .article h2{font-size:1.35em}
   .cover{min-height:80svh;padding:30px 18px}
   .cover h1{font-size:clamp(28px,8.5vw,42px)}
-  .navrow{flex-wrap:wrap;gap:8px}
+  .navrow{gap:8px}
   .navrow .page-indicator{flex:1 0 100%;order:-1;text-align:center;padding-bottom:2px}
-  .navrow button{flex:1 1 0;min-height:42px;padding:9px 12px;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center}
-  .settings-foot{flex-direction:column}
-  .settings-foot button{width:100%;min-height:40px}
+  .navrow button{flex:1 1 130px;min-height:42px;padding:9px 12px;font-size:12.5px}
+  .settings-foot button{flex:1 1 100%;min-height:40px}
+  .nora-dialog-actions button{flex:1 1 120px}
 }
 .article blockquote>:first-child{margin-top:0}
 .article blockquote>:last-child{margin-bottom:0}
@@ -3255,8 +3264,8 @@ details.nora-callout[open]>summary .nora-callout-chevron{transform:rotate(225deg
 .nora-dialog-message{margin:0 0 14px;white-space:pre-wrap;background:var(--quote-bg);border-inline-start:3px solid var(--accent);border-radius:10px;padding:10px 12px;line-height:1.8}
 .nora-dialog-input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;margin-bottom:14px}
 .nora-dialog-input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-.nora-dialog-actions{display:flex;gap:8px;justify-content:flex-end}
-.nora-dialog-actions button{font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 18px}
+.nora-dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.nora-dialog-actions button{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;white-space:nowrap;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 18px}
 .nora-dialog-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .nora-dialog-actions button.primary.danger{background:#d9485f;border-color:#d9485f}
 .nora-toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,12px);z-index:2100;max-width:min(420px,calc(100% - 32px));background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 18px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
@@ -4719,7 +4728,7 @@ var require_Nora_Cyber_Neon = __commonJS({
 // Snippets/Nora - Editorial Minimal.css
 var require_Nora_Editorial_Minimal = __commonJS({
   "Snippets/Nora - Editorial Minimal.css"(exports2, module2) {
-    module2.exports = '/* =========================================================\r\n   Nora Reader — Editorial Minimal Snippet (Light & Dark)\r\n   ========================================================= */\r\n\r\n/* ۱. قاب کتاب با سایهٔ نرم و ظریف */\r\n.book {\r\n  border-radius: 24px;\r\n  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);\r\n}\r\nbody.night .book {\r\n  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);\r\n}\r\n\r\n/* ۲. تایپوگرافی تمیز و هم‌ترازی پاراگراف‌ها */\r\n.article p {\r\n  text-align: justify;\r\n  text-justify: inter-word;\r\n  margin: 1.05em 0;\r\n}\r\n\r\n/* ۳. تیترها با طراحی مجله‌ای و مینیمال */\r\n.article h1 {\r\n  border-bottom: 0;\r\n  padding-bottom: 14px;\r\n  position: relative;\r\n}\r\n.article h1::after {\r\n  content: "";\r\n  position: absolute;\r\n  bottom: 0;\r\n  inset-inline-start: 0;\r\n  width: 72px;\r\n  height: 4px;\r\n  border-radius: 999px;\r\n  background: linear-gradient(90deg, var(--accent), var(--accent2));\r\n}\r\n\r\n.article h2 {\r\n  border-inline-start-width: 4px;\r\n  border-radius: 4px;\r\n  padding-block: 4px;\r\n  padding-inline: 14px;\r\n  background: linear-gradient(\r\n    to inline-end,\r\n    color-mix(in srgb, var(--accent2) 9%, transparent),\r\n    transparent 75%\r\n  );\r\n}\r\n\r\n/* ۴. نقل‌قول‌های شیک و خوانا */\r\n.article blockquote {\r\n  border-radius: 16px;\r\n  padding: 18px 22px;\r\n  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));\r\n  border-inline-start: 4px solid var(--accent);\r\n  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);\r\n}\r\nbody.night .article blockquote {\r\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);\r\n}\r\n\r\n/* ۵. جداول مدرن با افکت هاور */\r\n.article table {\r\n  border-radius: 14px;\r\n  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);\r\n}\r\n.article tbody tr {\r\n  transition: background 0.15s ease;\r\n}\r\n.article tbody tr:hover td {\r\n  background: color-mix(in srgb, var(--accent) 8%, var(--paper));\r\n}\r\n\r\n/* ۶. تصاویر و نمودارهای Mermaid با قاب برجسته */\r\n.md-figure img,\r\n.nora-mermaid-wrap {\r\n  border-radius: 18px;\r\n  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);\r\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\r\n}\r\n.md-figure img:hover,\r\n.nora-mermaid-wrap:hover {\r\n  transform: translateY(-2px);\r\n  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);\r\n}\r\n\r\n/* ۷. خط جداکنندهٔ ظریف‌تر */\r\n.article hr {\r\n  height: 2px;\r\n  opacity: 0.45;\r\n  margin: 2.8em auto;\r\n  max-width: 60%;\r\n}\r\n\r\n/* ۸. دکمه‌های ناوبری پایین صفحه به شکل کپسولی */\r\n.navrow button {\r\n  border-radius: 999px;\r\n  padding: 10px 20px;\r\n  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);\r\n}';
+    module2.exports = '/* =========================================================\n   Nora Reader — Editorial Minimal Snippet (Light & Dark)\n   ========================================================= */\n\n/* ۱. قاب کتاب با سایهٔ نرم و ظریف */\n.book {\n  border-radius: 24px;\n  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);\n}\nbody.night .book {\n  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);\n}\n\n/* ۲. تایپوگرافی تمیز و هم‌ترازی پاراگراف‌ها */\n.article p {\n  text-align: justify;\n  margin: 1.05em 0;\n}\n\n/* ۳. تیترها با طراحی مجله‌ای و مینیمال */\n.article h1 {\n  border-bottom: 0;\n  padding-bottom: 14px;\n  position: relative;\n}\n.article h1::after {\n  content: "";\n  position: absolute;\n  bottom: 0;\n  inset-inline-start: 0;\n  width: 72px;\n  height: 4px;\n  border-radius: 999px;\n  background: linear-gradient(90deg, var(--accent), var(--accent2));\n}\n\n.article h2 {\n  border-inline-start-width: 4px;\n  border-radius: 4px;\n  padding-block: 4px;\n  padding-inline: 14px;\n  background: linear-gradient(\n    to inline-end,\n    color-mix(in srgb, var(--accent2) 9%, transparent),\n    transparent 75%\n  );\n}\n\n/* ۴. نقل‌قول‌های شیک و خوانا */\n.article blockquote {\n  border-radius: 16px;\n  padding: 18px 22px;\n  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));\n  border-inline-start: 4px solid var(--accent);\n  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);\n}\nbody.night .article blockquote {\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);\n}\n\n/* ۵. جداول مدرن با افکت هاور */\n.article table {\n  border-radius: 14px;\n  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);\n}\n.article tbody tr {\n  transition: background 0.15s ease;\n}\n.article tbody tr:hover td {\n  background: color-mix(in srgb, var(--accent) 8%, var(--paper));\n}\n\n/* ۶. تصاویر و نمودارهای Mermaid با قاب برجسته */\n.md-figure img,\n.nora-mermaid-wrap {\n  border-radius: 18px;\n  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);\n  transition: transform 0.2s ease, box-shadow 0.2s ease;\n}\n.md-figure img:hover,\n.nora-mermaid-wrap:hover {\n  transform: translateY(-2px);\n  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);\n}\n\n/* ۷. خط جداکنندهٔ ظریف‌تر */\n.article hr {\n  height: 2px;\n  opacity: 0.45;\n  margin: 2.8em auto;\n  max-width: 60%;\n}\n\n/* ۸. دکمه‌های ناوبری پایین صفحه به شکل کپسولی */\n.navrow button {\n  border-radius: 999px;\n  padding: 10px 20px;\n  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);\n}\n';
   }
 });
 
