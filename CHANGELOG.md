@@ -73,3 +73,18 @@ This release combines the improvements introduced during the 1.3.2 and 1.3.3 dev
 ### Compatibility
 - Minimum supported Obsidian version: 1.4.0.
 - Supports Obsidian desktop and mobile.
+
+
+## Nora HTML Exporter 1.3.7
+
+### 🎨 CSS compatibility and cleanup
+- Removed CSS mask declarations and replaced the mobile footer's `display: contents` layout with a flexible layout.
+- Replaced the gallery status spacing declarations with the standard `gap` property.
+- Removed all `!important` declarations from the six bundled reader themes and increased selector specificity to preserve their intended appearance.
+- Synchronized the plugin version across `package.json` and `manifest.json`.
+
+### تغییرات نسخه ۱.۳.۷
+- رفع هشدارهای سازگاری CSS در رابط افزونه.
+- جایگزینی چیدمان ناسازگار نوار پایینی در موبایل و اصلاح فاصله‌گذاری گالری.
+- حذف تمام `!important`ها از شش قالب نورا با حفظ اولویت و ظاهر استایل‌ها.
+- هماهنگ‌سازی شماره نسخه در فایل‌های پروژه.
